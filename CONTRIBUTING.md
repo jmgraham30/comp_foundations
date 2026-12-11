@@ -10,7 +10,7 @@ quarto preview
 
 ## Rendering and publishing the website
 
-The Python code in the tutorials runs when the site is rendered, using the environment recorded in `pyproject.toml` and `uv.lock`. The R tutorials need R with the `knitr` and `rmarkdown` packages installed. One-time setup, from the repository root:
+The Python code in the tutorials runs when the site is rendered, using the environment recorded in `pyproject.toml` and `uv.lock`. The R tutorials need R with the `knitr`, `rmarkdown`, and `tidyverse` packages installed (`install.packages(c("knitr", "rmarkdown", "tidyverse"))`). One-time setup, from the repository root:
 
 ```
 uv sync

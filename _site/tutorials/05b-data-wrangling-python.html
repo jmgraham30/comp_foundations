@@ -1,0 +1,2420 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en"><head>
+
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.11.9">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+
+<title>5b. Data Wrangling in Python (pandas) – Computational Foundations</title>
+<style>
+/* Default styles provided by pandoc.
+** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+*/
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: 1.5em;}
+div.column{flex: auto;}
+@media screen {
+div.columns{gap: min(4vw, 1.5em);}
+div.column{overflow-x: auto;}
+}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+/* CSS for syntax highlighting */
+html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+  { counter-reset: source-line 0; }
+pre.numberSource code > span
+  { position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+  { content: counter(source-line);
+    position: relative; left: -1em; text-align: right; vertical-align: baseline;
+    border: none; display: inline-block;
+    -webkit-touch-callout: none; -webkit-user-select: none;
+    -khtml-user-select: none; -moz-user-select: none;
+    -ms-user-select: none; user-select: none;
+    padding: 0 4px; width: 4em;
+  }
+pre.numberSource { margin-left: 3em;  padding-left: 4px; }
+div.sourceCode
+  {   }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+</style>
+
+
+<script src="https://cdn.jsdelivr.net/npm/jquery@3.5.1/dist/jquery.min.js" integrity="sha384-ZvpUoO/+PpLXR1lu4jmpXWu80pZlYUAfxl5NsBMWOEPSjUn/6Z/hRTt8+pR6L4N2" crossorigin="anonymous"></script><script src="../site_libs/quarto-nav/quarto-nav.js"></script>
+<script src="../site_libs/quarto-nav/headroom.min.js"></script>
+<script src="../site_libs/clipboard/clipboard.min.js"></script>
+<script src="../site_libs/quarto-search/autocomplete.umd.js"></script>
+<script src="../site_libs/quarto-search/fuse.min.js"></script>
+<script src="../site_libs/quarto-search/quarto-search.js"></script>
+<meta name="quarto:offset" content="../">
+<script src="../site_libs/quarto-html/quarto.js" type="module"></script>
+<script src="../site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="../site_libs/quarto-html/scrollable-regions/scrollable-regions.js" type="module"></script>
+<script src="../site_libs/quarto-html/popper.min.js"></script>
+<script src="../site_libs/quarto-html/tippy.umd.min.js"></script>
+<script src="../site_libs/quarto-html/anchor.min.js"></script>
+<link href="../site_libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="../site_libs/quarto-html/quarto-syntax-highlighting-63b5708e65d6cd79cd7618c58d0c21e7.css" rel="stylesheet" id="quarto-text-highlighting-styles">
+<script src="../site_libs/bootstrap/bootstrap.min.js"></script>
+<link href="../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="../site_libs/bootstrap/bootstrap-2d6878a0cbbbb92baba035c51c0899be.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<script id="quarto-search-options" type="application/json">{
+  "location": "navbar",
+  "copy-button": false,
+  "collapse-after": 3,
+  "panel-placement": "end",
+  "type": "overlay",
+  "limit": 50,
+  "keyboard-shortcut": [
+    "f",
+    "/",
+    "s"
+  ],
+  "show-item-context": false,
+  "language": {
+    "search-no-results-text": "No results",
+    "search-matching-documents-text": "matching documents",
+    "search-copy-link-title": "Copy link to search",
+    "search-hide-matches-text": "Hide additional matches",
+    "search-more-match-text": "more match in this document",
+    "search-more-matches-text": "more matches in this document",
+    "search-clear-button-title": "Clear",
+    "search-text-placeholder": "",
+    "search-detached-cancel-button-title": "Cancel",
+    "search-submit-button-title": "Submit",
+    "search-label": "Search"
+  }
+}</script>
+<script src="https://cdn.jsdelivr.net/npm/requirejs@2.3.6/require.min.js" integrity="sha384-c9c+LnTbwQ3aujuU7ULEPVvgLs+Fn6fJUvIGTsuu1ZcCf11fiEubah0ttpca4ntM sha384-6V1/AdqZRWk1KAlWbKBlGhN7VG4iE/yAZcO6NZPMF8od0vukrvr0tg4qY6NSrItx" crossorigin="anonymous"></script>
+
+<script type="application/javascript">define('jquery', [],function() {return window.jQuery;})</script>
+
+
+</head>
+
+<body class="nav-sidebar docked nav-fixed quarto-light"><a id="quarto-skip-link" class="visually-hidden-focusable" href="#quarto-document-content">Skip to main content</a>
+
+<div id="quarto-search-results"></div>
+  <header id="quarto-header" class="headroom fixed-top">
+    <nav class="navbar navbar-expand-lg " data-bs-theme="dark" aria-label="Site">
+      <div class="navbar-container container-fluid">
+      <div class="navbar-brand-container mx-auto">
+    <a class="navbar-brand" href="../index.html">
+    <span class="navbar-title">Computational Foundations</span>
+    </a>
+  </div>
+          <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarCollapse" aria-controls="navbarCollapse" aria-expanded="false" aria-label="Toggle navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+  <span class="navbar-toggler-icon"></span>
+</button>
+          <div class="collapse navbar-collapse" id="navbarCollapse">
+            <ul class="navbar-nav navbar-nav-scroll me-auto">
+  <li class="nav-item">
+    <a class="nav-link active" href="../index.html" aria-current="page"> 
+<span class="menu-text">Home</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../tutorials/index.html"> 
+<span class="menu-text">Tutorials</span></a>
+  </li>  
+</ul>
+          </div> <!-- /navcollapse -->
+            <div class="quarto-navbar-tools">
+</div>
+            <div id="quarto-search" class="" title="Search"></div>
+      </div> <!-- /container-fluid -->
+    </nav>
+  <nav class="quarto-secondary-nav" aria-label="Toolbar">
+    <div class="container-fluid d-flex">
+      <button type="button" class="quarto-btn-toggle btn" data-bs-toggle="collapse" role="button" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Toggle sidebar navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+        <i class="bi bi-layout-text-sidebar-reverse"></i>
+      </button>
+        <nav class="quarto-page-breadcrumbs" aria-label="Breadcrumbs"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="../tutorials/index.html">Tutorials</a></li><li class="breadcrumb-item"><a href="../tutorials/05b-data-wrangling-python.html">5b. Data wrangling (Python)</a></li></ol></nav>
+        <a class="flex-grow-1" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">      
+        </a>
+      <button type="button" class="btn quarto-search-button" aria-label="Search" onclick="window.quartoOpenSearch();">
+        <i class="bi bi-search"></i>
+      </button>
+    </div>
+  </nav>
+</header>
+<!-- content -->
+<div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article page-navbar">
+<!-- sidebar -->
+  <nav id="quarto-sidebar" class="sidebar collapse collapse-horizontal quarto-sidebar-collapse-item sidebar-navigation docked overflow-auto" aria-label="Section">
+        <div class="mt-2 flex-shrink-0 align-items-center">
+        <div class="sidebar-search">
+        <div id="quarto-search" class="" title="Search"></div>
+        </div>
+        </div>
+    <div class="sidebar-menu-container"> 
+    <ul class="list-unstyled mt-1">
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../index.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Home</span></a>
+  </div>
+</li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-1" aria-controls="quarto-sidebar-section-1" aria-expanded="true">
+ <span class="menu-text" id="quarto-sidebar-section-1-label">Setup</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+      </div>
+      <ul id="quarto-sidebar-section-1" aria-labelledby="quarto-sidebar-section-1-label" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../docs/01-setup-mac.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Mac setup</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../docs/01-setup-windows.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Windows setup</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-2" aria-controls="quarto-sidebar-section-2" aria-expanded="true">
+ <span class="menu-text" id="quarto-sidebar-section-2-label">Orientation guides</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+      </div>
+      <ul id="quarto-sidebar-section-2" aria-labelledby="quarto-sidebar-section-2-label" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../docs/02-filesystem-and-projects.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">File system and projects</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../docs/03-python-environments.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Python environments</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../docs/04-r-packages.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">R packages</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../docs/05-using-ai-responsibly.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Using AI responsibly</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a href="../tutorials/index.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text" id="quarto-sidebar-section-3-label">Tutorials</span></a>
+            <button type="button" class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-3" aria-controls="quarto-sidebar-section-3" aria-expanded="true" aria-label="Toggle section: Tutorials">
+              <i class="bi bi-chevron-right ms-2" aria-hidden="true"></i>
+            </button> 
+      </div>
+      <ul id="quarto-sidebar-section-3" aria-labelledby="quarto-sidebar-section-3-label" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../tutorials/01-command-line-and-file-system.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">1. Command line and file system</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../tutorials/02-git-and-github.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">2. Git and GitHub</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../tutorials/03-r-fundamentals.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">3. R fundamentals</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../tutorials/04-python-fundamentals.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">4. Python fundamentals</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../tutorials/05a-data-wrangling-r.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">5a. Data wrangling (R)</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../tutorials/05b-data-wrangling-python.html" class="sidebar-item-text sidebar-link active">
+ <span class="menu-text">5b. Data wrangling (Python)</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-4" aria-controls="quarto-sidebar-section-4" aria-expanded="true">
+ <span class="menu-text" id="quarto-sidebar-section-4-label">About</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+      </div>
+      <ul id="quarto-sidebar-section-4" aria-labelledby="quarto-sidebar-section-4-label" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../CONTRIBUTING.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Contributing</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../LICENSE.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">License</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+    </ul>
+    </div>
+</nav>
+<div id="quarto-sidebar-glass" class="quarto-sidebar-collapse-item" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item"></div>
+<!-- margin-sidebar -->
+    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
+        <nav id="TOC" role="doc-toc" aria-labelledby="toc-title" class="toc-active">
+    <h2 id="toc-title">On this page</h2>
+   
+  <ul>
+  <li><a href="#learning-goals" id="toc-learning-goals" class="nav-link active" data-scroll-target="#learning-goals">Learning goals</a></li>
+  <li><a href="#why-this-matters" id="toc-why-this-matters" class="nav-link" data-scroll-target="#why-this-matters">Why this matters</a></li>
+  <li><a href="#set-up-the-project" id="toc-set-up-the-project" class="nav-link" data-scroll-target="#set-up-the-project">Set up the project</a>
+  <ul class="collapse">
+  <li><a href="#show-every-result" id="toc-show-every-result" class="nav-link" data-scroll-target="#show-every-result">Show every result</a></li>
+  </ul></li>
+  <li><a href="#about-the-data" id="toc-about-the-data" class="nav-link" data-scroll-target="#about-the-data">About the data</a></li>
+  <li><a href="#step-1-read-and-look-before-touching-anything" id="toc-step-1-read-and-look-before-touching-anything" class="nav-link" data-scroll-target="#step-1-read-and-look-before-touching-anything">Step 1: Read and look, before touching anything</a></li>
+  <li><a href="#tidy-data" id="toc-tidy-data" class="nav-link" data-scroll-target="#tidy-data">Tidy data</a></li>
+  <li><a href="#step-2-clean-the-column-names" id="toc-step-2-clean-the-column-names" class="nav-link" data-scroll-target="#step-2-clean-the-column-names">Step 2: Clean the column names</a></li>
+  <li><a href="#step-3-fix-inconsistent-categories" id="toc-step-3-fix-inconsistent-categories" class="nav-link" data-scroll-target="#step-3-fix-inconsistent-categories">Step 3: Fix inconsistent categories</a></li>
+  <li><a href="#step-4-impossible-values-missing-codes-and-dates" id="toc-step-4-impossible-values-missing-codes-and-dates" class="nav-link" data-scroll-target="#step-4-impossible-values-missing-codes-and-dates">Step 4: Impossible values, missing codes, and dates</a></li>
+  <li><a href="#step-5-duplicates" id="toc-step-5-duplicates" class="nav-link" data-scroll-target="#step-5-duplicates">Step 5: Duplicates</a></li>
+  <li><a href="#step-6-filtering-sorting-and-new-columns" id="toc-step-6-filtering-sorting-and-new-columns" class="nav-link" data-scroll-target="#step-6-filtering-sorting-and-new-columns">Step 6: Filtering, sorting, and new columns</a></li>
+  <li><a href="#step-7-reshape-from-wide-to-long" id="toc-step-7-reshape-from-wide-to-long" class="nav-link" data-scroll-target="#step-7-reshape-from-wide-to-long">Step 7: Reshape from wide to long</a></li>
+  <li><a href="#step-8-join-tables" id="toc-step-8-join-tables" class="nav-link" data-scroll-target="#step-8-join-tables">Step 8: Join tables</a></li>
+  <li><a href="#step-9-grouped-summaries" id="toc-step-9-grouped-summaries" class="nav-link" data-scroll-target="#step-9-grouped-summaries">Step 9: Grouped summaries</a></li>
+  <li><a href="#step-10-make-it-repeatable-a-pipeline" id="toc-step-10-make-it-repeatable-a-pipeline" class="nav-link" data-scroll-target="#step-10-make-it-repeatable-a-pipeline">Step 10: Make it repeatable: a pipeline</a>
+  <ul class="collapse">
+  <li><a href="#add-checks" id="toc-add-checks" class="nav-link" data-scroll-target="#add-checks">Add checks</a></li>
+  <li><a href="#save-the-cleaned-data" id="toc-save-the-cleaned-data" class="nav-link" data-scroll-target="#save-the-cleaned-data">Save the cleaned data</a></li>
+  </ul></li>
+  <li><a href="#common-mistakes" id="toc-common-mistakes" class="nav-link" data-scroll-target="#common-mistakes">Common mistakes</a></li>
+  <li><a href="#exercises" id="toc-exercises" class="nav-link" data-scroll-target="#exercises">Exercises</a></li>
+  <li><a href="#check-your-understanding" id="toc-check-your-understanding" class="nav-link" data-scroll-target="#check-your-understanding">Check your understanding</a></li>
+  <li><a href="#using-ai-with-this-topic" id="toc-using-ai-with-this-topic" class="nav-link" data-scroll-target="#using-ai-with-this-topic">Using AI with this topic</a></li>
+  <li><a href="#learning-log" id="toc-learning-log" class="nav-link" data-scroll-target="#learning-log">Learning log</a></li>
+  <li><a href="#further-reading" id="toc-further-reading" class="nav-link" data-scroll-target="#further-reading">Further reading</a></li>
+  </ul>
+</nav>
+    </div>
+<!-- main -->
+<main class="content" id="quarto-document-content" tabindex="-1">
+
+<header id="title-block-header" class="quarto-title-block default"><nav class="quarto-page-breadcrumbs quarto-title-breadcrumbs d-none d-lg-block" aria-label="Breadcrumbs"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="../tutorials/index.html">Tutorials</a></li><li class="breadcrumb-item"><a href="../tutorials/05b-data-wrangling-python.html">5b. Data wrangling (Python)</a></li></ol></nav>
+<div class="quarto-title">
+<h1 class="title">5b. Data Wrangling in Python (pandas)</h1>
+<p class="subtitle lead">Clean, reshape, join, and summarize messy data, reproducibly</p>
+</div>
+
+
+
+<div class="quarto-title-meta">
+
+    
+  
+    
+  </div>
+  
+
+
+</header>
+
+
+<div class="callout callout-style-default callout-note callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Note</span>At a glance
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p><strong>Time:</strong> about 3 hours<br>
+<strong>You need:</strong> <a href="../tutorials/04-python-fundamentals.html">Tutorial 4 (Python fundamentals)</a>, <a href="../tutorials/02-git-and-github.html">Tutorial 2 (git)</a>, and the <a href="../docs/02-filesystem-and-projects.html">file system guide</a><br>
+<strong>You will produce:</strong> a project with raw data left untouched, a documented cleaning script, and a cleaned dataset saved in <code>data/processed</code><br>
+<strong>R version:</strong> <a href="../tutorials/05a-data-wrangling-r.html">Tutorial 5a</a> does the same job with the tidyverse</p>
+</div>
+</div>
+<section id="learning-goals" class="level2">
+<h2 class="anchored" data-anchor-id="learning-goals">Learning goals</h2>
+<p>By the end of this tutorial you will be able to:</p>
+<ol type="1">
+<li>Inspect a dataset and write down what is wrong with it <em>before</em> changing anything.</li>
+<li>Explain the three rules of tidy data, and say whether a table is tidy.</li>
+<li>Clean column names, inconsistent category labels, impossible values, missing-value codes, dates, and duplicate rows.</li>
+<li>Reshape data between wide and long formats.</li>
+<li>Combine tables with joins, and check that the join did what you intended.</li>
+<li>Compute grouped summaries.</li>
+<li>Write the whole process as a repeatable function, with checks, that reads raw data and writes cleaned data.</li>
+</ol>
+</section>
+<section id="why-this-matters" class="level2">
+<h2 class="anchored" data-anchor-id="why-this-matters">Why this matters</h2>
+<p>Real data are never clean. Analysts routinely spend more time cleaning data than modeling them. A cleaning step done by hand in a spreadsheet leaves no record; a cleaning step done in code can be read, checked, rerun on new data, and reviewed by your collaborators. In health research, undocumented data cleaning is a genuine source of irreproducible results. The principle for this entire course applies here: <strong>raw data are read-only, and every change is made by code.</strong></p>
+</section>
+<section id="set-up-the-project" class="level2">
+<h2 class="anchored" data-anchor-id="set-up-the-project">Set up the project</h2>
+<p>Create a project (see Tutorials <a href="../tutorials/02-git-and-github.html">2</a> and <a href="../tutorials/04-python-fundamentals.html">4</a>):</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="bu">cd</span> ~/projects</span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="fu">mkdir</span> wrangling-python</span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a><span class="bu">cd</span> wrangling-python</span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a><span class="fu">git</span> init</span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a><span class="ex">uv</span> init <span class="at">--bare</span></span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a><span class="ex">uv</span> add jupyter numpy pandas matplotlib</span>
+<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a><span class="fu">mkdir</span> <span class="at">-p</span> data/raw data/processed</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>Add <code>.venv/</code> to a <code>.gitignore</code> file. Next, copy the two data files for this tutorial into <code>data/raw</code>. They live in this course’s repository under <code>tutorials/data/raw/</code> (clone the repository if you have not; see Tutorial 2). If your clone is in <code>~/projects/comp_foundations</code>:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb2"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="fu">cp</span> ~/projects/comp_foundations/tutorials/data/raw/<span class="pp">*</span>.csv data/raw/</span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a><span class="fu">ls</span> data/raw</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>(The same command works on Mac and Windows PowerShell.) Create <code>wrangling.qmd</code> with <code>jupyter: python3</code> and <code>format: html</code> in its header, and type the code below into it as you go.</p>
+<section id="show-every-result" class="level3">
+<h3 class="anchored" data-anchor-id="show-every-result">Show every result</h3>
+<p>One difference from R: by default, a rendered Python chunk displays only the value of its <strong>last</strong> line, while R displays every top-level result. (In the Positron console, every line shows its result, so you may not notice.) Put this chunk at the top of your own document, right after the header, so every result is displayed:</p>
+<div id="show-every-result" class="cell" data-execution_count="1">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb3"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a>get_ipython().ast_node_interactivity <span class="op">=</span> <span class="st">"all"</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<p>Plot commands such as <code>plt.xlabel(...)</code> also return values that would be printed as clutter. Ending the <strong>last line of a chunk</strong> with a semicolon hides all of a chunk’s printed results (the figure itself still appears), which is why plotting chunks below end with <code>plt.show();</code>.</p>
+</section>
+</section>
+<section id="about-the-data" class="level2">
+<h2 class="anchored" data-anchor-id="about-the-data">About the data</h2>
+<p>The two files are <strong>simulated</strong> data from an imaginary blood-pressure trial in three clinics. No real people are described, but the problems in them are typical of real data.</p>
+<ul>
+<li><code>subjects.csv</code>: one row per participant (ID, sex, age, treatment group, site, enrollment date).</li>
+<li><code>bp_wide.csv</code>: systolic blood pressure (SBP, in mmHg) at weeks 0, 4, and 8, one row per participant.</li>
+</ul>
+</section>
+<section id="step-1-read-and-look-before-touching-anything" class="level2">
+<h2 class="anchored" data-anchor-id="step-1-read-and-look-before-touching-anything">Step 1: Read and look, before touching anything</h2>
+<div id="436867ce" class="cell" data-execution_count="2">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb4"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> numpy <span class="im">as</span> np</span>
+<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> pandas <span class="im">as</span> pd</span>
+<span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-4"><a href="#cb4-4" aria-hidden="true" tabindex="-1"></a>subjects_raw <span class="op">=</span> pd.read_csv(<span class="st">"data/raw/subjects.csv"</span>)</span>
+<span id="cb4-5"><a href="#cb4-5" aria-hidden="true" tabindex="-1"></a>bp_raw <span class="op">=</span> pd.read_csv(<span class="st">"data/raw/bp_wide.csv"</span>)</span>
+<span id="cb4-6"><a href="#cb4-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-7"><a href="#cb4-7" aria-hidden="true" tabindex="-1"></a>subjects_raw.shape, bp_raw.shape</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-display" data-execution_count="2">
+<pre><code>((60, 6), (60, 4))</code></pre>
+</div>
+</div>
+<div id="42f0f74e" class="cell" data-execution_count="3">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb6"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a>subjects_raw.head()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-display" data-execution_count="3">
+<div>
+
+
+<table class="dataframe caption-top table table-sm table-striped small" data-border="1">
+<thead>
+<tr class="header">
+<th data-quarto-table-cell-role="th"></th>
+<th data-quarto-table-cell-role="th">Subject ID</th>
+<th data-quarto-table-cell-role="th">Sex</th>
+<th data-quarto-table-cell-role="th">Age</th>
+<th data-quarto-table-cell-role="th">Treatment Group</th>
+<th data-quarto-table-cell-role="th">Site</th>
+<th data-quarto-table-cell-role="th">Enrolled</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">0</th>
+<td>S001</td>
+<td>male</td>
+<td>28.0</td>
+<td>placebo</td>
+<td>Philadelphia</td>
+<td>2026-02-12</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">1</th>
+<td>S002</td>
+<td>female</td>
+<td>49.0</td>
+<td>drug</td>
+<td>Philadelphia</td>
+<td>2026-01-29</td>
+</tr>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">2</th>
+<td>S003</td>
+<td>Male</td>
+<td>58.0</td>
+<td>drug</td>
+<td>Philadelphia</td>
+<td>2026-03-22</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">3</th>
+<td>S004</td>
+<td>male</td>
+<td>22.0</td>
+<td>DRUG</td>
+<td>Pittsburgh</td>
+<td>2026-01-28</td>
+</tr>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">4</th>
+<td>S005</td>
+<td>male</td>
+<td>NaN</td>
+<td>Drug</td>
+<td>Scranton</td>
+<td>2026-03-24</td>
+</tr>
+</tbody>
+</table>
+
+</div>
+</div>
+</div>
+<div id="3a800ce2" class="cell" data-execution_count="4">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb7"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a>subjects_raw.info()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>&lt;class 'pandas.core.frame.DataFrame'&gt;
+RangeIndex: 60 entries, 0 to 59
+Data columns (total 6 columns):
+ #   Column           Non-Null Count  Dtype  
+---  ------           --------------  -----  
+ 0   Subject ID       60 non-null     object 
+ 1   Sex              60 non-null     object 
+ 2   Age              57 non-null     float64
+ 3   Treatment Group  60 non-null     object 
+ 4   Site             60 non-null     object 
+ 5   Enrolled         58 non-null     object 
+dtypes: float64(1), object(5)
+memory usage: 2.9+ KB</code></pre>
+</div>
+</div>
+<p>Look at what values the categorical columns really contain:</p>
+<div id="a83916cf" class="cell" data-execution_count="5">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb9"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a>subjects_raw[<span class="st">"Sex"</span>].value_counts()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-display" data-execution_count="5">
+<pre><code>Sex
+F         14
+male      13
+female    10
+Male      10
+Female     9
+M          4
+Name: count, dtype: int64</code></pre>
+</div>
+</div>
+<div id="3b7f3079" class="cell" data-execution_count="6">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb11"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a>subjects_raw[<span class="st">"Treatment Group"</span>].value_counts()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-display" data-execution_count="6">
+<pre><code>Treatment Group
+drug       12
+Drug       12
+placebo    10
+PLACEBO    10
+Placebo    10
+DRUG        6
+Name: count, dtype: int64</code></pre>
+</div>
+</div>
+<div id="9a8b1517" class="cell" data-execution_count="7">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb13"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb13-1"><a href="#cb13-1" aria-hidden="true" tabindex="-1"></a>subjects_raw.describe()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-display" data-execution_count="7">
+<div>
+
+
+<table class="dataframe caption-top table table-sm table-striped small" data-border="1">
+<thead>
+<tr class="header">
+<th data-quarto-table-cell-role="th"></th>
+<th data-quarto-table-cell-role="th">Age</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">count</th>
+<td>57.000000</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">mean</th>
+<td>59.350877</td>
+</tr>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">std</th>
+<td>127.466591</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">min</th>
+<td>18.000000</td>
+</tr>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">25%</th>
+<td>32.000000</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">50%</th>
+<td>41.000000</td>
+</tr>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">75%</th>
+<td>56.000000</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">max</th>
+<td>999.000000</td>
+</tr>
+</tbody>
+</table>
+
+</div>
+</div>
+</div>
+<div id="6d409558" class="cell" data-execution_count="8">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb14"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb14-1"><a href="#cb14-1" aria-hidden="true" tabindex="-1"></a>subjects_raw.isna().<span class="bu">sum</span>()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-display" data-execution_count="8">
+<pre><code>Subject ID         0
+Sex                0
+Age                3
+Treatment Group    0
+Site               0
+Enrolled           2
+dtype: int64</code></pre>
+</div>
+</div>
+<div id="145a2f32" class="cell" data-execution_count="9">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb16"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb16-1"><a href="#cb16-1" aria-hidden="true" tabindex="-1"></a>bp_raw.head()</span>
+<span id="cb16-2"><a href="#cb16-2" aria-hidden="true" tabindex="-1"></a>bp_raw.describe()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-display" data-execution_count="9">
+<div>
+
+
+<table class="dataframe caption-top table table-sm table-striped small" data-border="1">
+<thead>
+<tr class="header">
+<th data-quarto-table-cell-role="th"></th>
+<th data-quarto-table-cell-role="th">Subject ID</th>
+<th data-quarto-table-cell-role="th">sbp_week0</th>
+<th data-quarto-table-cell-role="th">sbp_week4</th>
+<th data-quarto-table-cell-role="th">sbp_week8</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">0</th>
+<td>S001</td>
+<td>146</td>
+<td>137</td>
+<td>152</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">1</th>
+<td>S002</td>
+<td>130</td>
+<td>120</td>
+<td>110</td>
+</tr>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">2</th>
+<td>S003</td>
+<td>135</td>
+<td>123</td>
+<td>110</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">3</th>
+<td>S004</td>
+<td>140</td>
+<td>-99</td>
+<td>113</td>
+</tr>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">4</th>
+<td>S005</td>
+<td>130</td>
+<td>116</td>
+<td>120</td>
+</tr>
+</tbody>
+</table>
+
+</div>
+</div>
+<div class="cell-output cell-output-display" data-execution_count="9">
+<div>
+
+
+<table class="dataframe caption-top table table-sm table-striped small" data-border="1">
+<thead>
+<tr class="header">
+<th data-quarto-table-cell-role="th"></th>
+<th data-quarto-table-cell-role="th">sbp_week0</th>
+<th data-quarto-table-cell-role="th">sbp_week4</th>
+<th data-quarto-table-cell-role="th">sbp_week8</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">count</th>
+<td>60.000000</td>
+<td>60.000000</td>
+<td>60.000000</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">mean</th>
+<td>136.866667</td>
+<td>112.933333</td>
+<td>114.350000</td>
+</tr>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">std</th>
+<td>13.020800</td>
+<td>66.540638</td>
+<td>59.585809</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">min</th>
+<td>107.000000</td>
+<td>-99.000000</td>
+<td>-99.000000</td>
+</tr>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">25%</th>
+<td>129.000000</td>
+<td>115.750000</td>
+<td>113.000000</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">50%</th>
+<td>136.500000</td>
+<td>129.500000</td>
+<td>126.000000</td>
+</tr>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">75%</th>
+<td>145.250000</td>
+<td>142.000000</td>
+<td>141.000000</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">max</th>
+<td>170.000000</td>
+<td>171.000000</td>
+<td>158.000000</td>
+</tr>
+</tbody>
+</table>
+
+</div>
+</div>
+</div>
+<div class="callout callout-style-default callout-tip callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Tip</span>Try it: write down the problems
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>Before reading on, make a list (in your document, as text) of everything that looks wrong or inconsistent in these two tables. Hints: look at the column names, the category labels, the minimum and maximum of numeric columns, and the number of rows.</p>
+</div>
+</div>
+<div class="callout callout-style-default callout-tip callout-titled">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-3-contents" aria-controls="callout-3" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Tip</span>Problems to find
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-3" class="callout-3-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<ul>
+<li>Column names have spaces and capital letters (<code>Subject ID</code>, <code>Treatment Group</code>), and are styled differently in the two files.</li>
+<li><code>Sex</code> has six different spellings of two values; <code>Treatment Group</code> has six spellings of two values.</li>
+<li><code>Age</code> has a value of 999 (an impossible value, probably a data-entry code) and some missing values.</li>
+<li><code>Enrolled</code> is read as text, not a date, and some dates are missing.</li>
+<li>In <code>bp_wide</code>, the minimum SBP is -99 (a code for “missing”, not a measurement).</li>
+<li><code>bp_wide</code> is in <em>wide</em> format (one column per week).</li>
+<li><code>bp_wide</code> has a duplicated row.</li>
+<li>The two files do not describe the same set of participants (some IDs appear in only one).</li>
+</ul>
+</div>
+</div>
+</div>
+</section>
+<section id="tidy-data" class="level2">
+<h2 class="anchored" data-anchor-id="tidy-data">Tidy data</h2>
+<p>A dataset is <strong>tidy</strong> (Hadley Wickham’s term) when:</p>
+<ol type="1">
+<li>Each <strong>variable</strong> is a column.</li>
+<li>Each <strong>observation</strong> is a row.</li>
+<li>Each <strong>value</strong> is a cell.</li>
+</ol>
+<p><code>subjects</code> is tidy once cleaned: one row per participant. <code>bp_wide</code> is <em>not</em>: the variable “week” is hidden in the column names, so there are three observations (visits) per row. The <em>long</em> version, with one row per participant and week, is what most analysis and plotting tools expect. Tidy data are not always the best format for <em>display</em> (a wide table is nicer to read), but they are the best for <em>computing</em>.</p>
+</section>
+<section id="step-2-clean-the-column-names" class="level2">
+<h2 class="anchored" data-anchor-id="step-2-clean-the-column-names">Step 2: Clean the column names</h2>
+<p>Consistent names (lowercase, no spaces) make code easier to write. We will write a small function, since we need it twice:</p>
+<div id="d3e888fa" class="cell" data-execution_count="10">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb17"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb17-1"><a href="#cb17-1" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> clean_names(df):</span>
+<span id="cb17-2"><a href="#cb17-2" aria-hidden="true" tabindex="-1"></a>    <span class="co">"""Lowercase column names, and replace spaces and symbols with underscores."""</span></span>
+<span id="cb17-3"><a href="#cb17-3" aria-hidden="true" tabindex="-1"></a>    out <span class="op">=</span> df.copy()</span>
+<span id="cb17-4"><a href="#cb17-4" aria-hidden="true" tabindex="-1"></a>    out.columns <span class="op">=</span> (out.columns.<span class="bu">str</span>.strip()</span>
+<span id="cb17-5"><a href="#cb17-5" aria-hidden="true" tabindex="-1"></a>                              .<span class="bu">str</span>.lower()</span>
+<span id="cb17-6"><a href="#cb17-6" aria-hidden="true" tabindex="-1"></a>                              .<span class="bu">str</span>.replace(<span class="vs">r"</span><span class="dv">\W</span><span class="op">+</span><span class="vs">"</span>, <span class="st">"_"</span>, regex<span class="op">=</span><span class="va">True</span>))</span>
+<span id="cb17-7"><a href="#cb17-7" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> out</span>
+<span id="cb17-8"><a href="#cb17-8" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb17-9"><a href="#cb17-9" aria-hidden="true" tabindex="-1"></a>subjects <span class="op">=</span> clean_names(subjects_raw)</span>
+<span id="cb17-10"><a href="#cb17-10" aria-hidden="true" tabindex="-1"></a>subjects.columns.tolist()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-display" data-execution_count="10">
+<pre><code>['subject_id', 'sex', 'age', 'treatment_group', 'site', 'enrolled']</code></pre>
+</div>
+</div>
+<p>Note the habit: <code>df.copy()</code> first, so we never modify the original raw table.</p>
+</section>
+<section id="step-3-fix-inconsistent-categories" class="level2">
+<h2 class="anchored" data-anchor-id="step-3-fix-inconsistent-categories">Step 3: Fix inconsistent categories</h2>
+<p>String methods live under <code>.str</code>. Lowercasing and trimming whitespace fixes many problems; a dictionary maps what is left:</p>
+<div id="60d9531f" class="cell" data-execution_count="11">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb19"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb19-1"><a href="#cb19-1" aria-hidden="true" tabindex="-1"></a>subjects[<span class="st">"sex"</span>] <span class="op">=</span> (subjects[<span class="st">"sex"</span>].<span class="bu">str</span>.strip().<span class="bu">str</span>.lower().<span class="bu">str</span>[<span class="dv">0</span>]</span>
+<span id="cb19-2"><a href="#cb19-2" aria-hidden="true" tabindex="-1"></a>                   .<span class="bu">map</span>({<span class="st">"f"</span>: <span class="st">"female"</span>, <span class="st">"m"</span>: <span class="st">"male"</span>}))</span>
+<span id="cb19-3"><a href="#cb19-3" aria-hidden="true" tabindex="-1"></a>subjects[<span class="st">"treatment_group"</span>] <span class="op">=</span> subjects[<span class="st">"treatment_group"</span>].<span class="bu">str</span>.strip().<span class="bu">str</span>.lower()</span>
+<span id="cb19-4"><a href="#cb19-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb19-5"><a href="#cb19-5" aria-hidden="true" tabindex="-1"></a>subjects[<span class="st">"sex"</span>].value_counts()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-display" data-execution_count="11">
+<pre><code>sex
+female    33
+male      27
+Name: count, dtype: int64</code></pre>
+</div>
+</div>
+<div id="2f3e2261" class="cell" data-execution_count="12">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb21"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb21-1"><a href="#cb21-1" aria-hidden="true" tabindex="-1"></a>subjects[<span class="st">"treatment_group"</span>].value_counts()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-display" data-execution_count="12">
+<pre><code>treatment_group
+placebo    30
+drug       30
+Name: count, dtype: int64</code></pre>
+</div>
+</div>
+<p><strong>Check after every fix.</strong> If the mapping had missed a spelling, the value would have become <code>NaN</code>, and <code>value_counts()</code> (which hides <code>NaN</code> by default) might not have shown it. Use <code>dropna=False</code> when you want to see them:</p>
+<div id="4f30d4ba" class="cell" data-execution_count="13">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb23"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb23-1"><a href="#cb23-1" aria-hidden="true" tabindex="-1"></a>subjects[<span class="st">"sex"</span>].value_counts(dropna<span class="op">=</span><span class="va">False</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-display" data-execution_count="13">
+<pre><code>sex
+female    33
+male      27
+Name: count, dtype: int64</code></pre>
+</div>
+</div>
+</section>
+<section id="step-4-impossible-values-missing-codes-and-dates" class="level2">
+<h2 class="anchored" data-anchor-id="step-4-impossible-values-missing-codes-and-dates">Step 4: Impossible values, missing codes, and dates</h2>
+<div id="d8c085c1" class="cell" data-execution_count="14">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb25"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb25-1"><a href="#cb25-1" aria-hidden="true" tabindex="-1"></a><span class="co"># ages outside a plausible range (18-100) become missing</span></span>
+<span id="cb25-2"><a href="#cb25-2" aria-hidden="true" tabindex="-1"></a>subjects[<span class="st">"age"</span>] <span class="op">=</span> subjects[<span class="st">"age"</span>].where(subjects[<span class="st">"age"</span>].between(<span class="dv">18</span>, <span class="dv">100</span>))</span>
+<span id="cb25-3"><a href="#cb25-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb25-4"><a href="#cb25-4" aria-hidden="true" tabindex="-1"></a><span class="co"># text dates to real dates; blanks become NaT ("not a time")</span></span>
+<span id="cb25-5"><a href="#cb25-5" aria-hidden="true" tabindex="-1"></a>subjects[<span class="st">"enrolled"</span>] <span class="op">=</span> pd.to_datetime(subjects[<span class="st">"enrolled"</span>])</span>
+<span id="cb25-6"><a href="#cb25-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb25-7"><a href="#cb25-7" aria-hidden="true" tabindex="-1"></a>subjects[[<span class="st">"age"</span>, <span class="st">"enrolled"</span>]].describe()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-display" data-execution_count="14">
+<div>
+
+
+<table class="dataframe caption-top table table-sm table-striped small" data-border="1">
+<thead>
+<tr class="header">
+<th data-quarto-table-cell-role="th"></th>
+<th data-quarto-table-cell-role="th">age</th>
+<th data-quarto-table-cell-role="th">enrolled</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">count</th>
+<td>56.000000</td>
+<td>58</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">mean</th>
+<td>42.571429</td>
+<td>2026-02-15 08:41:22.758620672</td>
+</tr>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">min</th>
+<td>18.000000</td>
+<td>2026-01-07 00:00:00</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">25%</th>
+<td>31.250000</td>
+<td>2026-01-27 06:00:00</td>
+</tr>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">50%</th>
+<td>41.000000</td>
+<td>2026-02-09 00:00:00</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">75%</th>
+<td>55.250000</td>
+<td>2026-03-11 18:00:00</td>
+</tr>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">max</th>
+<td>64.000000</td>
+<td>2026-03-28 00:00:00</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">std</th>
+<td>14.248263</td>
+<td>NaN</td>
+</tr>
+</tbody>
+</table>
+
+</div>
+</div>
+</div>
+<div class="callout callout-style-default callout-warning callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Warning</span>Never silently delete suspicious values
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>We turned 999 into a missing value because no human is 999 years old. But for borderline cases (an age of 97?) the right choice depends on the study, and the decision should be written down in your code or notes. Do not remove data just because they are inconvenient. Keep the raw file; the cleaning script is the record of every decision.</p>
+</div>
+</div>
+<p>Dates behave like numbers you can subtract:</p>
+<div id="8b8a1229" class="cell" data-execution_count="15">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb26"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb26-1"><a href="#cb26-1" aria-hidden="true" tabindex="-1"></a>reference <span class="op">=</span> pd.Timestamp(<span class="st">"2026-04-01"</span>)</span>
+<span id="cb26-2"><a href="#cb26-2" aria-hidden="true" tabindex="-1"></a>subjects[<span class="st">"days_enrolled"</span>] <span class="op">=</span> (reference <span class="op">-</span> subjects[<span class="st">"enrolled"</span>]).dt.days</span>
+<span id="cb26-3"><a href="#cb26-3" aria-hidden="true" tabindex="-1"></a>subjects[[<span class="st">"subject_id"</span>, <span class="st">"enrolled"</span>, <span class="st">"days_enrolled"</span>]].head()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-display" data-execution_count="15">
+<div>
+
+
+<table class="dataframe caption-top table table-sm table-striped small" data-border="1">
+<thead>
+<tr class="header">
+<th data-quarto-table-cell-role="th"></th>
+<th data-quarto-table-cell-role="th">subject_id</th>
+<th data-quarto-table-cell-role="th">enrolled</th>
+<th data-quarto-table-cell-role="th">days_enrolled</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">0</th>
+<td>S001</td>
+<td>2026-02-12</td>
+<td>48.0</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">1</th>
+<td>S002</td>
+<td>2026-01-29</td>
+<td>62.0</td>
+</tr>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">2</th>
+<td>S003</td>
+<td>2026-03-22</td>
+<td>10.0</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">3</th>
+<td>S004</td>
+<td>2026-01-28</td>
+<td>63.0</td>
+</tr>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">4</th>
+<td>S005</td>
+<td>2026-03-24</td>
+<td>8.0</td>
+</tr>
+</tbody>
+</table>
+
+</div>
+</div>
+</div>
+</section>
+<section id="step-5-duplicates" class="level2">
+<h2 class="anchored" data-anchor-id="step-5-duplicates">Step 5: Duplicates</h2>
+<div id="aacad979" class="cell" data-execution_count="16">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb27"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb27-1"><a href="#cb27-1" aria-hidden="true" tabindex="-1"></a>bp <span class="op">=</span> clean_names(bp_raw)</span>
+<span id="cb27-2"><a href="#cb27-2" aria-hidden="true" tabindex="-1"></a>bp.duplicated().<span class="bu">sum</span>()            <span class="co"># number of exact duplicate rows</span></span>
+<span id="cb27-3"><a href="#cb27-3" aria-hidden="true" tabindex="-1"></a>bp[bp.duplicated(keep<span class="op">=</span><span class="va">False</span>)]    <span class="co"># show the duplicated rows</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-display" data-execution_count="16">
+<pre><code>np.int64(1)</code></pre>
+</div>
+<div class="cell-output cell-output-display" data-execution_count="16">
+<div>
+
+
+<table class="dataframe caption-top table table-sm table-striped small" data-border="1">
+<thead>
+<tr class="header">
+<th data-quarto-table-cell-role="th"></th>
+<th data-quarto-table-cell-role="th">subject_id</th>
+<th data-quarto-table-cell-role="th">sbp_week0</th>
+<th data-quarto-table-cell-role="th">sbp_week4</th>
+<th data-quarto-table-cell-role="th">sbp_week8</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">14</th>
+<td>S016</td>
+<td>144</td>
+<td>-99</td>
+<td>135</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">59</th>
+<td>S016</td>
+<td>144</td>
+<td>-99</td>
+<td>135</td>
+</tr>
+</tbody>
+</table>
+
+</div>
+</div>
+</div>
+<div id="47fc7dd5" class="cell" data-execution_count="17">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb29"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb29-1"><a href="#cb29-1" aria-hidden="true" tabindex="-1"></a>bp <span class="op">=</span> bp.drop_duplicates()</span>
+<span id="cb29-2"><a href="#cb29-2" aria-hidden="true" tabindex="-1"></a>bp.shape</span>
+<span id="cb29-3"><a href="#cb29-3" aria-hidden="true" tabindex="-1"></a>bp[<span class="st">"subject_id"</span>].is_unique       <span class="co"># now each participant appears once</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-display" data-execution_count="17">
+<pre><code>(59, 4)</code></pre>
+</div>
+<div class="cell-output cell-output-display" data-execution_count="17">
+<pre><code>True</code></pre>
+</div>
+</div>
+</section>
+<section id="step-6-filtering-sorting-and-new-columns" class="level2">
+<h2 class="anchored" data-anchor-id="step-6-filtering-sorting-and-new-columns">Step 6: Filtering, sorting, and new columns</h2>
+<div id="e5627b46" class="cell" data-execution_count="18">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb32"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb32-1"><a href="#cb32-1" aria-hidden="true" tabindex="-1"></a>subjects.query(<span class="st">"treatment_group == 'drug' and age &gt; 50"</span>).sort_values(<span class="st">"age"</span>).head()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-display" data-execution_count="18">
+<div>
+
+
+<table class="dataframe caption-top table table-sm table-striped small" data-border="1">
+<thead>
+<tr class="header">
+<th data-quarto-table-cell-role="th"></th>
+<th data-quarto-table-cell-role="th">subject_id</th>
+<th data-quarto-table-cell-role="th">sex</th>
+<th data-quarto-table-cell-role="th">age</th>
+<th data-quarto-table-cell-role="th">treatment_group</th>
+<th data-quarto-table-cell-role="th">site</th>
+<th data-quarto-table-cell-role="th">enrolled</th>
+<th data-quarto-table-cell-role="th">days_enrolled</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">54</th>
+<td>S055</td>
+<td>male</td>
+<td>54.0</td>
+<td>drug</td>
+<td>Scranton</td>
+<td>2026-01-07</td>
+<td>84.0</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">49</th>
+<td>S050</td>
+<td>male</td>
+<td>56.0</td>
+<td>drug</td>
+<td>Pittsburgh</td>
+<td>2026-03-23</td>
+<td>9.0</td>
+</tr>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">2</th>
+<td>S003</td>
+<td>male</td>
+<td>58.0</td>
+<td>drug</td>
+<td>Philadelphia</td>
+<td>2026-03-22</td>
+<td>10.0</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">20</th>
+<td>S021</td>
+<td>male</td>
+<td>58.0</td>
+<td>drug</td>
+<td>Scranton</td>
+<td>2026-02-13</td>
+<td>47.0</td>
+</tr>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">5</th>
+<td>S006</td>
+<td>female</td>
+<td>60.0</td>
+<td>drug</td>
+<td>Pittsburgh</td>
+<td>2026-01-23</td>
+<td>68.0</td>
+</tr>
+</tbody>
+</table>
+
+</div>
+</div>
+</div>
+<div id="8bb3eafb" class="cell" data-execution_count="19">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb33"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb33-1"><a href="#cb33-1" aria-hidden="true" tabindex="-1"></a>subjects[<span class="st">"age_band"</span>] <span class="op">=</span> pd.cut(subjects[<span class="st">"age"</span>],</span>
+<span id="cb33-2"><a href="#cb33-2" aria-hidden="true" tabindex="-1"></a>                              bins<span class="op">=</span>[<span class="dv">17</span>, <span class="dv">29</span>, <span class="dv">44</span>, <span class="dv">59</span>, <span class="dv">100</span>],</span>
+<span id="cb33-3"><a href="#cb33-3" aria-hidden="true" tabindex="-1"></a>                              labels<span class="op">=</span>[<span class="st">"18-29"</span>, <span class="st">"30-44"</span>, <span class="st">"45-59"</span>, <span class="st">"60+"</span>])</span>
+<span id="cb33-4"><a href="#cb33-4" aria-hidden="true" tabindex="-1"></a>subjects[<span class="st">"age_band"</span>].value_counts(dropna<span class="op">=</span><span class="va">False</span>).sort_index()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-display" data-execution_count="19">
+<pre><code>age_band
+18-29    14
+30-44    17
+45-59    15
+60+      10
+NaN       4
+Name: count, dtype: int64</code></pre>
+</div>
+</div>
+<div id="2af05a51" class="cell" data-execution_count="20">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb35"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb35-1"><a href="#cb35-1" aria-hidden="true" tabindex="-1"></a>subjects[<span class="st">"older"</span>] <span class="op">=</span> np.where(subjects[<span class="st">"age"</span>] <span class="op">&gt;=</span> <span class="dv">50</span>, <span class="st">"50+"</span>, <span class="st">"under 50"</span>)</span>
+<span id="cb35-2"><a href="#cb35-2" aria-hidden="true" tabindex="-1"></a>pd.crosstab(subjects[<span class="st">"older"</span>], subjects[<span class="st">"treatment_group"</span>])</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-display" data-execution_count="20">
+<div>
+
+
+<table class="dataframe caption-top table table-sm table-striped small" data-border="1">
+<thead>
+<tr class="header">
+<th data-quarto-table-cell-role="th">treatment_group</th>
+<th data-quarto-table-cell-role="th">drug</th>
+<th data-quarto-table-cell-role="th">placebo</th>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">older</th>
+<th data-quarto-table-cell-role="th"></th>
+<th data-quarto-table-cell-role="th"></th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">50+</th>
+<td>9</td>
+<td>11</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">under 50</th>
+<td>21</td>
+<td>19</td>
+</tr>
+</tbody>
+</table>
+
+</div>
+</div>
+</div>
+<p>(<code>np.where</code> as a row-wise <code>if</code>; <code>pd.cut</code> for bands; <code>pd.crosstab</code> for counts, as in Tutorial 4.)</p>
+</section>
+<section id="step-7-reshape-from-wide-to-long" class="level2">
+<h2 class="anchored" data-anchor-id="step-7-reshape-from-wide-to-long">Step 7: Reshape from wide to long</h2>
+<p><code>melt</code> turns the three week columns into rows:</p>
+<div id="83bdfa05" class="cell" data-execution_count="21">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb36"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb36-1"><a href="#cb36-1" aria-hidden="true" tabindex="-1"></a>bp_long <span class="op">=</span> bp.melt(id_vars<span class="op">=</span><span class="st">"subject_id"</span>, var_name<span class="op">=</span><span class="st">"visit"</span>, value_name<span class="op">=</span><span class="st">"sbp"</span>)</span>
+<span id="cb36-2"><a href="#cb36-2" aria-hidden="true" tabindex="-1"></a>bp_long.head()</span>
+<span id="cb36-3"><a href="#cb36-3" aria-hidden="true" tabindex="-1"></a>bp_long.shape</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-display" data-execution_count="21">
+<div>
+
+
+<table class="dataframe caption-top table table-sm table-striped small" data-border="1">
+<thead>
+<tr class="header">
+<th data-quarto-table-cell-role="th"></th>
+<th data-quarto-table-cell-role="th">subject_id</th>
+<th data-quarto-table-cell-role="th">visit</th>
+<th data-quarto-table-cell-role="th">sbp</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">0</th>
+<td>S001</td>
+<td>sbp_week0</td>
+<td>146</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">1</th>
+<td>S002</td>
+<td>sbp_week0</td>
+<td>130</td>
+</tr>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">2</th>
+<td>S003</td>
+<td>sbp_week0</td>
+<td>135</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">3</th>
+<td>S004</td>
+<td>sbp_week0</td>
+<td>140</td>
+</tr>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">4</th>
+<td>S005</td>
+<td>sbp_week0</td>
+<td>130</td>
+</tr>
+</tbody>
+</table>
+
+</div>
+</div>
+<div class="cell-output cell-output-display" data-execution_count="21">
+<pre><code>(177, 3)</code></pre>
+</div>
+</div>
+<p>The week number is hidden inside text like <code>sbp_week4</code>. Extract it, and convert the <code>-99</code> code to a real missing value:</p>
+<div id="61fbd398" class="cell" data-execution_count="22">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb38"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb38-1"><a href="#cb38-1" aria-hidden="true" tabindex="-1"></a>bp_long[<span class="st">"week"</span>] <span class="op">=</span> bp_long[<span class="st">"visit"</span>].<span class="bu">str</span>.extract(<span class="vs">r"week</span><span class="kw">(</span><span class="dv">\d</span><span class="op">+</span><span class="kw">)</span><span class="vs">"</span>, expand<span class="op">=</span><span class="va">False</span>).astype(<span class="bu">int</span>)</span>
+<span id="cb38-2"><a href="#cb38-2" aria-hidden="true" tabindex="-1"></a>bp_long[<span class="st">"sbp"</span>] <span class="op">=</span> bp_long[<span class="st">"sbp"</span>].replace(<span class="op">-</span><span class="dv">99</span>, np.nan)</span>
+<span id="cb38-3"><a href="#cb38-3" aria-hidden="true" tabindex="-1"></a>bp_long <span class="op">=</span> bp_long.drop(columns<span class="op">=</span><span class="st">"visit"</span>)</span>
+<span id="cb38-4"><a href="#cb38-4" aria-hidden="true" tabindex="-1"></a>bp_long.sort_values([<span class="st">"subject_id"</span>, <span class="st">"week"</span>]).head(<span class="dv">6</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-display" data-execution_count="22">
+<div>
+
+
+<table class="dataframe caption-top table table-sm table-striped small" data-border="1">
+<thead>
+<tr class="header">
+<th data-quarto-table-cell-role="th"></th>
+<th data-quarto-table-cell-role="th">subject_id</th>
+<th data-quarto-table-cell-role="th">sbp</th>
+<th data-quarto-table-cell-role="th">week</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">0</th>
+<td>S001</td>
+<td>146.0</td>
+<td>0</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">59</th>
+<td>S001</td>
+<td>137.0</td>
+<td>4</td>
+</tr>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">118</th>
+<td>S001</td>
+<td>152.0</td>
+<td>8</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">1</th>
+<td>S002</td>
+<td>130.0</td>
+<td>0</td>
+</tr>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">60</th>
+<td>S002</td>
+<td>120.0</td>
+<td>4</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">119</th>
+<td>S002</td>
+<td>110.0</td>
+<td>8</td>
+</tr>
+</tbody>
+</table>
+
+</div>
+</div>
+</div>
+<div id="13413a77" class="cell" data-execution_count="23">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb39"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb39-1"><a href="#cb39-1" aria-hidden="true" tabindex="-1"></a>bp_long[<span class="st">"sbp"</span>].isna().<span class="bu">sum</span>()      <span class="co"># missing measurements</span></span>
+<span id="cb39-2"><a href="#cb39-2" aria-hidden="true" tabindex="-1"></a>bp_long[<span class="st">"sbp"</span>].describe()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-display" data-execution_count="23">
+<pre><code>np.int64(8)</code></pre>
+</div>
+<div class="cell-output cell-output-display" data-execution_count="23">
+<pre><code>count    169.000000
+mean     132.905325
+std       15.829539
+min       94.000000
+25%      122.000000
+50%      134.000000
+75%      144.000000
+max      171.000000
+Name: sbp, dtype: float64</code></pre>
+</div>
+</div>
+<p>The opposite direction, long to wide, is <code>pivot</code>:</p>
+<div id="8eb65240" class="cell" data-execution_count="24">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb42"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb42-1"><a href="#cb42-1" aria-hidden="true" tabindex="-1"></a>bp_wide_again <span class="op">=</span> bp_long.pivot(index<span class="op">=</span><span class="st">"subject_id"</span>, columns<span class="op">=</span><span class="st">"week"</span>, values<span class="op">=</span><span class="st">"sbp"</span>)</span>
+<span id="cb42-2"><a href="#cb42-2" aria-hidden="true" tabindex="-1"></a>bp_wide_again.head()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-display" data-execution_count="24">
+<div>
+
+
+<table class="dataframe caption-top table table-sm table-striped small" data-border="1">
+<thead>
+<tr class="header">
+<th data-quarto-table-cell-role="th">week</th>
+<th data-quarto-table-cell-role="th">0</th>
+<th data-quarto-table-cell-role="th">4</th>
+<th data-quarto-table-cell-role="th">8</th>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">subject_id</th>
+<th data-quarto-table-cell-role="th"></th>
+<th data-quarto-table-cell-role="th"></th>
+<th data-quarto-table-cell-role="th"></th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">S001</th>
+<td>146.0</td>
+<td>137.0</td>
+<td>152.0</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">S002</th>
+<td>130.0</td>
+<td>120.0</td>
+<td>110.0</td>
+</tr>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">S003</th>
+<td>135.0</td>
+<td>123.0</td>
+<td>110.0</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">S004</th>
+<td>140.0</td>
+<td>NaN</td>
+<td>113.0</td>
+</tr>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">S005</th>
+<td>130.0</td>
+<td>116.0</td>
+<td>120.0</td>
+</tr>
+</tbody>
+</table>
+
+</div>
+</div>
+</div>
+</section>
+<section id="step-8-join-tables" class="level2">
+<h2 class="anchored" data-anchor-id="step-8-join-tables">Step 8: Join tables</h2>
+<p><code>merge</code> combines tables by matching a key column. The most common types of join:</p>
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th><code>how=</code></th>
+<th>Keeps</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>"inner"</code></td>
+<td>only keys present in <strong>both</strong> tables</td>
+</tr>
+<tr class="even">
+<td><code>"left"</code></td>
+<td>every row of the left table, matched where possible</td>
+</tr>
+<tr class="odd">
+<td><code>"outer"</code></td>
+<td>every row from both tables</td>
+</tr>
+</tbody>
+</table>
+<p>First, find out how well the two tables match:</p>
+<div id="86bc8d7a" class="cell" data-execution_count="25">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb43"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb43-1"><a href="#cb43-1" aria-hidden="true" tabindex="-1"></a>check <span class="op">=</span> subjects.merge(bp_long, on<span class="op">=</span><span class="st">"subject_id"</span>, how<span class="op">=</span><span class="st">"outer"</span>, indicator<span class="op">=</span><span class="va">True</span>)</span>
+<span id="cb43-2"><a href="#cb43-2" aria-hidden="true" tabindex="-1"></a>check.drop_duplicates(<span class="st">"subject_id"</span>)[<span class="st">"_merge"</span>].value_counts()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-display" data-execution_count="25">
+<pre><code>_merge
+both          57
+left_only      3
+right_only     2
+Name: count, dtype: int64</code></pre>
+</div>
+</div>
+<p><code>both</code> means the participant is in both tables; <code>left_only</code> is in <code>subjects</code> only; <code>right_only</code> is in <code>bp_long</code> only. Look at the unmatched ones directly (this is called an <em>anti-join</em>):</p>
+<div id="e30ef878" class="cell" data-execution_count="26">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb45"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb45-1"><a href="#cb45-1" aria-hidden="true" tabindex="-1"></a>subjects.loc[<span class="op">~</span>subjects[<span class="st">"subject_id"</span>].isin(bp_long[<span class="st">"subject_id"</span>]), <span class="st">"subject_id"</span>].tolist()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-display" data-execution_count="26">
+<pre><code>['S007', 'S031', 'S052']</code></pre>
+</div>
+</div>
+<div id="3984d4ef" class="cell" data-execution_count="27">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb47"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb47-1"><a href="#cb47-1" aria-hidden="true" tabindex="-1"></a>bp_long.loc[<span class="op">~</span>bp_long[<span class="st">"subject_id"</span>].isin(subjects[<span class="st">"subject_id"</span>]), <span class="st">"subject_id"</span>].unique()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-display" data-execution_count="27">
+<pre><code>array(['S061', 'S062'], dtype=object)</code></pre>
+</div>
+</div>
+<p>Now join, and tell pandas what relationship you <em>expect</em>, so that it raises an error if the data disagree:</p>
+<div id="5891a7ec" class="cell" data-execution_count="28">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb49"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb49-1"><a href="#cb49-1" aria-hidden="true" tabindex="-1"></a>analysis <span class="op">=</span> subjects.merge(bp_long, on<span class="op">=</span><span class="st">"subject_id"</span>, how<span class="op">=</span><span class="st">"inner"</span>, validate<span class="op">=</span><span class="st">"1:m"</span>)</span>
+<span id="cb49-2"><a href="#cb49-2" aria-hidden="true" tabindex="-1"></a>analysis.shape</span>
+<span id="cb49-3"><a href="#cb49-3" aria-hidden="true" tabindex="-1"></a>analysis[<span class="st">"subject_id"</span>].nunique()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-display" data-execution_count="28">
+<pre><code>(171, 11)</code></pre>
+</div>
+<div class="cell-output cell-output-display" data-execution_count="28">
+<pre><code>57</code></pre>
+</div>
+</div>
+<p><code>validate="1:m"</code> says “each subject appears once on the left and possibly many times on the right”. If a duplicate ID had survived in <code>subjects</code>, this would stop with an error instead of quietly multiplying rows.</p>
+<div class="callout callout-style-default callout-important callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Important</span>Always check row counts around a join
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>Before and after a join, ask: how many rows should there be? Here: 57 participants with BP data times 3 weeks = 171 rows. A join that silently loses or multiplies rows is a classic source of wrong results.</p>
+</div>
+</div>
+</section>
+<section id="step-9-grouped-summaries" class="level2">
+<h2 class="anchored" data-anchor-id="step-9-grouped-summaries">Step 9: Grouped summaries</h2>
+<div id="f6e53a71" class="cell" data-execution_count="29">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb52"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb52-1"><a href="#cb52-1" aria-hidden="true" tabindex="-1"></a>summary <span class="op">=</span> (analysis</span>
+<span id="cb52-2"><a href="#cb52-2" aria-hidden="true" tabindex="-1"></a>           .groupby([<span class="st">"treatment_group"</span>, <span class="st">"week"</span>])</span>
+<span id="cb52-3"><a href="#cb52-3" aria-hidden="true" tabindex="-1"></a>           .agg(n<span class="op">=</span>(<span class="st">"sbp"</span>, <span class="st">"count"</span>),</span>
+<span id="cb52-4"><a href="#cb52-4" aria-hidden="true" tabindex="-1"></a>                mean_sbp<span class="op">=</span>(<span class="st">"sbp"</span>, <span class="st">"mean"</span>),</span>
+<span id="cb52-5"><a href="#cb52-5" aria-hidden="true" tabindex="-1"></a>                sd_sbp<span class="op">=</span>(<span class="st">"sbp"</span>, <span class="st">"std"</span>))</span>
+<span id="cb52-6"><a href="#cb52-6" aria-hidden="true" tabindex="-1"></a>           .<span class="bu">round</span>(<span class="dv">1</span>)</span>
+<span id="cb52-7"><a href="#cb52-7" aria-hidden="true" tabindex="-1"></a>           .reset_index())</span>
+<span id="cb52-8"><a href="#cb52-8" aria-hidden="true" tabindex="-1"></a>summary</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-display" data-execution_count="29">
+<div>
+
+
+<table class="dataframe caption-top table table-sm table-striped small" data-border="1">
+<thead>
+<tr class="header">
+<th data-quarto-table-cell-role="th"></th>
+<th data-quarto-table-cell-role="th">treatment_group</th>
+<th data-quarto-table-cell-role="th">week</th>
+<th data-quarto-table-cell-role="th">n</th>
+<th data-quarto-table-cell-role="th">mean_sbp</th>
+<th data-quarto-table-cell-role="th">sd_sbp</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">0</th>
+<td>drug</td>
+<td>0</td>
+<td>28</td>
+<td>134.0</td>
+<td>12.7</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">1</th>
+<td>drug</td>
+<td>4</td>
+<td>25</td>
+<td>124.1</td>
+<td>16.1</td>
+</tr>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">2</th>
+<td>drug</td>
+<td>8</td>
+<td>26</td>
+<td>120.2</td>
+<td>14.2</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">3</th>
+<td>placebo</td>
+<td>0</td>
+<td>29</td>
+<td>140.2</td>
+<td>12.4</td>
+</tr>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">4</th>
+<td>placebo</td>
+<td>4</td>
+<td>28</td>
+<td>140.2</td>
+<td>14.8</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">5</th>
+<td>placebo</td>
+<td>8</td>
+<td>27</td>
+<td>139.1</td>
+<td>12.3</td>
+</tr>
+</tbody>
+</table>
+
+</div>
+</div>
+</div>
+<p><code>count</code> counts non-missing values. To see missing counts as well, use <code>size()</code> for all rows, or <code>isna().sum()</code>. As a more readable table:</p>
+<div id="71c40d58" class="cell" data-execution_count="30">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb53"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb53-1"><a href="#cb53-1" aria-hidden="true" tabindex="-1"></a>summary.pivot(index<span class="op">=</span><span class="st">"week"</span>, columns<span class="op">=</span><span class="st">"treatment_group"</span>, values<span class="op">=</span><span class="st">"mean_sbp"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-display" data-execution_count="30">
+<div>
+
+
+<table class="dataframe caption-top table table-sm table-striped small" data-border="1">
+<thead>
+<tr class="header">
+<th data-quarto-table-cell-role="th">treatment_group</th>
+<th data-quarto-table-cell-role="th">drug</th>
+<th data-quarto-table-cell-role="th">placebo</th>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">week</th>
+<th data-quarto-table-cell-role="th"></th>
+<th data-quarto-table-cell-role="th"></th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">0</th>
+<td>134.0</td>
+<td>140.2</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">4</th>
+<td>124.1</td>
+<td>140.2</td>
+</tr>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">8</th>
+<td>120.2</td>
+<td>139.1</td>
+</tr>
+</tbody>
+</table>
+
+</div>
+</div>
+</div>
+</section>
+<section id="step-10-make-it-repeatable-a-pipeline" class="level2">
+<h2 class="anchored" data-anchor-id="step-10-make-it-repeatable-a-pipeline">Step 10: Make it repeatable: a pipeline</h2>
+<p>Everything we did can be written as <strong>functions</strong> that take the raw file and return the clean table. Writing the steps as a <em>method chain</em> (each step feeds the next) makes the logic easy to read from top to bottom:</p>
+<div id="061012e4" class="cell" data-execution_count="31">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb54"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb54-1"><a href="#cb54-1" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> clean_subjects(path):</span>
+<span id="cb54-2"><a href="#cb54-2" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> (pd.read_csv(path)</span>
+<span id="cb54-3"><a href="#cb54-3" aria-hidden="true" tabindex="-1"></a>            .pipe(clean_names)</span>
+<span id="cb54-4"><a href="#cb54-4" aria-hidden="true" tabindex="-1"></a>            .assign(</span>
+<span id="cb54-5"><a href="#cb54-5" aria-hidden="true" tabindex="-1"></a>                sex<span class="op">=</span><span class="kw">lambda</span> d: d[<span class="st">"sex"</span>].<span class="bu">str</span>.strip().<span class="bu">str</span>.lower().<span class="bu">str</span>[<span class="dv">0</span>].<span class="bu">map</span>({<span class="st">"f"</span>: <span class="st">"female"</span>, <span class="st">"m"</span>: <span class="st">"male"</span>}),</span>
+<span id="cb54-6"><a href="#cb54-6" aria-hidden="true" tabindex="-1"></a>                treatment_group<span class="op">=</span><span class="kw">lambda</span> d: d[<span class="st">"treatment_group"</span>].<span class="bu">str</span>.strip().<span class="bu">str</span>.lower(),</span>
+<span id="cb54-7"><a href="#cb54-7" aria-hidden="true" tabindex="-1"></a>                age<span class="op">=</span><span class="kw">lambda</span> d: d[<span class="st">"age"</span>].where(d[<span class="st">"age"</span>].between(<span class="dv">18</span>, <span class="dv">100</span>)),</span>
+<span id="cb54-8"><a href="#cb54-8" aria-hidden="true" tabindex="-1"></a>                enrolled<span class="op">=</span><span class="kw">lambda</span> d: pd.to_datetime(d[<span class="st">"enrolled"</span>]),</span>
+<span id="cb54-9"><a href="#cb54-9" aria-hidden="true" tabindex="-1"></a>            ))</span>
+<span id="cb54-10"><a href="#cb54-10" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb54-11"><a href="#cb54-11" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> clean_bp(path):</span>
+<span id="cb54-12"><a href="#cb54-12" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> (pd.read_csv(path)</span>
+<span id="cb54-13"><a href="#cb54-13" aria-hidden="true" tabindex="-1"></a>            .pipe(clean_names)</span>
+<span id="cb54-14"><a href="#cb54-14" aria-hidden="true" tabindex="-1"></a>            .drop_duplicates()</span>
+<span id="cb54-15"><a href="#cb54-15" aria-hidden="true" tabindex="-1"></a>            .melt(id_vars<span class="op">=</span><span class="st">"subject_id"</span>, var_name<span class="op">=</span><span class="st">"visit"</span>, value_name<span class="op">=</span><span class="st">"sbp"</span>)</span>
+<span id="cb54-16"><a href="#cb54-16" aria-hidden="true" tabindex="-1"></a>            .assign(</span>
+<span id="cb54-17"><a href="#cb54-17" aria-hidden="true" tabindex="-1"></a>                week<span class="op">=</span><span class="kw">lambda</span> d: d[<span class="st">"visit"</span>].<span class="bu">str</span>.extract(<span class="vs">r"week</span><span class="kw">(</span><span class="dv">\d</span><span class="op">+</span><span class="kw">)</span><span class="vs">"</span>, expand<span class="op">=</span><span class="va">False</span>).astype(<span class="bu">int</span>),</span>
+<span id="cb54-18"><a href="#cb54-18" aria-hidden="true" tabindex="-1"></a>                sbp<span class="op">=</span><span class="kw">lambda</span> d: d[<span class="st">"sbp"</span>].replace(<span class="op">-</span><span class="dv">99</span>, np.nan),</span>
+<span id="cb54-19"><a href="#cb54-19" aria-hidden="true" tabindex="-1"></a>            )</span>
+<span id="cb54-20"><a href="#cb54-20" aria-hidden="true" tabindex="-1"></a>            .drop(columns<span class="op">=</span><span class="st">"visit"</span>))</span>
+<span id="cb54-21"><a href="#cb54-21" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb54-22"><a href="#cb54-22" aria-hidden="true" tabindex="-1"></a>subjects2 <span class="op">=</span> clean_subjects(<span class="st">"data/raw/subjects.csv"</span>)</span>
+<span id="cb54-23"><a href="#cb54-23" aria-hidden="true" tabindex="-1"></a>bp2 <span class="op">=</span> clean_bp(<span class="st">"data/raw/bp_wide.csv"</span>)</span>
+<span id="cb54-24"><a href="#cb54-24" aria-hidden="true" tabindex="-1"></a>analysis2 <span class="op">=</span> subjects2.merge(bp2, on<span class="op">=</span><span class="st">"subject_id"</span>, how<span class="op">=</span><span class="st">"inner"</span>, validate<span class="op">=</span><span class="st">"1:m"</span>)</span>
+<span id="cb54-25"><a href="#cb54-25" aria-hidden="true" tabindex="-1"></a>analysis2.shape</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-display" data-execution_count="31">
+<pre><code>(171, 8)</code></pre>
+</div>
+</div>
+<section id="add-checks" class="level3">
+<h3 class="anchored" data-anchor-id="add-checks">Add checks</h3>
+<p>A good pipeline <em>tests its own assumptions</em>, so that a surprise in new data stops the script instead of corrupting your results:</p>
+<div id="3d9e3c3a" class="cell" data-execution_count="32">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb56"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb56-1"><a href="#cb56-1" aria-hidden="true" tabindex="-1"></a><span class="cf">assert</span> subjects2[<span class="st">"subject_id"</span>].is_unique, <span class="st">"duplicate subject IDs"</span></span>
+<span id="cb56-2"><a href="#cb56-2" aria-hidden="true" tabindex="-1"></a><span class="cf">assert</span> <span class="bu">set</span>(subjects2[<span class="st">"sex"</span>].dropna()) <span class="op">&lt;=</span> {<span class="st">"female"</span>, <span class="st">"male"</span>}, <span class="st">"unexpected sex labels"</span></span>
+<span id="cb56-3"><a href="#cb56-3" aria-hidden="true" tabindex="-1"></a><span class="cf">assert</span> <span class="bu">set</span>(subjects2[<span class="st">"treatment_group"</span>]) <span class="op">==</span> {<span class="st">"drug"</span>, <span class="st">"placebo"</span>}, <span class="st">"unexpected group labels"</span></span>
+<span id="cb56-4"><a href="#cb56-4" aria-hidden="true" tabindex="-1"></a><span class="cf">assert</span> bp2[<span class="st">"sbp"</span>].dropna().between(<span class="dv">60</span>, <span class="dv">260</span>).<span class="bu">all</span>(), <span class="st">"implausible blood pressure"</span></span>
+<span id="cb56-5"><a href="#cb56-5" aria-hidden="true" tabindex="-1"></a><span class="cf">assert</span> <span class="bu">len</span>(analysis2) <span class="op">==</span> <span class="dv">171</span>, <span class="st">"unexpected number of rows after join"</span></span>
+<span id="cb56-6"><a href="#cb56-6" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">"All checks passed."</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>All checks passed.</code></pre>
+</div>
+</div>
+</section>
+<section id="save-the-cleaned-data" class="level3">
+<h3 class="anchored" data-anchor-id="save-the-cleaned-data">Save the cleaned data</h3>
+<p>Cleaned data go to <code>data/processed</code>, never over the raw files. (Here we use a temporary folder so the tutorial leaves no files behind; in your project, write to <code>data/processed</code>.)</p>
+<div id="bb1cf0e5" class="cell" data-execution_count="33">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb58"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb58-1"><a href="#cb58-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> tempfile</span>
+<span id="cb58-2"><a href="#cb58-2" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> pathlib <span class="im">import</span> Path</span>
+<span id="cb58-3"><a href="#cb58-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb58-4"><a href="#cb58-4" aria-hidden="true" tabindex="-1"></a>out_dir <span class="op">=</span> Path(tempfile.mkdtemp())</span>
+<span id="cb58-5"><a href="#cb58-5" aria-hidden="true" tabindex="-1"></a>analysis2.to_csv(out_dir <span class="op">/</span> <span class="st">"bp_analysis.csv"</span>, index<span class="op">=</span><span class="va">False</span>)</span>
+<span id="cb58-6"><a href="#cb58-6" aria-hidden="true" tabindex="-1"></a><span class="bu">sorted</span>(p.name <span class="cf">for</span> p <span class="kw">in</span> out_dir.iterdir())</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-display" data-execution_count="33">
+<pre><code>['bp_analysis.csv']</code></pre>
+</div>
+</div>
+<p>In your project, the line is:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb60"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb60-1"><a href="#cb60-1" aria-hidden="true" tabindex="-1"></a>analysis2.to_csv(<span class="st">"data/processed/bp_analysis.csv"</span>, index<span class="op">=</span><span class="va">False</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>Put the cleaning code in a Quarto document or a script, and your whole analysis can be rebuilt from <code>data/raw</code> by one command.</p>
+</section>
+</section>
+<section id="common-mistakes" class="level2">
+<h2 class="anchored" data-anchor-id="common-mistakes">Common mistakes</h2>
+<ul>
+<li><strong>Editing raw data</strong> by hand or overwriting the raw file.</li>
+<li><strong>Not looking</strong> at the data (<code>head</code>, <code>info</code>, <code>value_counts</code>, <code>describe</code>) before and after each step.</li>
+<li><strong>Hidden missing values</strong>, such as -99, 999, “N/A”, or an empty string, that pandas treats as real values (or text).</li>
+<li><strong>Joining without checking row counts</strong> and key uniqueness.</li>
+<li><strong>Chained assignment surprises:</strong> modifying a slice of a data frame can modify, or fail to modify, the original. Use <code>.copy()</code> and <code>.loc[...] = ...</code>, and read any <code>SettingWithCopyWarning</code> carefully.</li>
+<li><strong>Forgetting to handle <code>NaN</code> in comparisons:</strong> <code>NaN &gt; 50</code> is <code>False</code>, so missing rows drop out of filters silently.</li>
+<li><strong>Fixing data to get the result you want.</strong> Decide cleaning rules <em>before</em> looking at outcomes, and document them.</li>
+</ul>
+</section>
+<section id="exercises" class="level2">
+<h2 class="anchored" data-anchor-id="exercises">Exercises</h2>
+<div class="callout callout-style-default callout-important callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Important</span>Exercise 1: counts
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>How many participants are in each combination of site and treatment group? Use the cleaned <code>subjects</code> table.</p>
+</div>
+</div>
+<div class="callout callout-style-default callout-tip callout-titled">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-7-contents" aria-controls="callout-7" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Tip</span>Solution to Exercise 1
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-7" class="callout-7-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<div id="791e7791" class="cell" data-execution_count="34">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb61"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb61-1"><a href="#cb61-1" aria-hidden="true" tabindex="-1"></a>pd.crosstab(subjects[<span class="st">"site"</span>], subjects[<span class="st">"treatment_group"</span>])</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-display" data-execution_count="34">
+<div>
+
+
+<table class="dataframe caption-top table table-sm table-striped small" data-border="1">
+<thead>
+<tr class="header">
+<th data-quarto-table-cell-role="th">treatment_group</th>
+<th data-quarto-table-cell-role="th">drug</th>
+<th data-quarto-table-cell-role="th">placebo</th>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">site</th>
+<th data-quarto-table-cell-role="th"></th>
+<th data-quarto-table-cell-role="th"></th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">Philadelphia</th>
+<td>6</td>
+<td>9</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">Pittsburgh</th>
+<td>12</td>
+<td>13</td>
+</tr>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">Scranton</th>
+<td>12</td>
+<td>8</td>
+</tr>
+</tbody>
+</table>
+
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+<div class="callout callout-style-default callout-important callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Important</span>Exercise 2: change from baseline
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>For each participant with both a week 0 and a week 8 measurement, compute the change in SBP from week 0 to week 8. Summarize the change (count, mean, standard deviation) by treatment group. Describe the pattern in a sentence.</p>
+</div>
+</div>
+<div class="callout callout-style-default callout-tip callout-titled">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-9-contents" aria-controls="callout-9" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Tip</span>Solution to Exercise 2
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-9" class="callout-9-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<div id="e3ad867e" class="cell" data-execution_count="35">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb62"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb62-1"><a href="#cb62-1" aria-hidden="true" tabindex="-1"></a>wide <span class="op">=</span> bp_long.pivot(index<span class="op">=</span><span class="st">"subject_id"</span>, columns<span class="op">=</span><span class="st">"week"</span>, values<span class="op">=</span><span class="st">"sbp"</span>)</span>
+<span id="cb62-2"><a href="#cb62-2" aria-hidden="true" tabindex="-1"></a>change <span class="op">=</span> (wide[<span class="dv">8</span>] <span class="op">-</span> wide[<span class="dv">0</span>]).rename(<span class="st">"change_8wk"</span>).reset_index()</span>
+<span id="cb62-3"><a href="#cb62-3" aria-hidden="true" tabindex="-1"></a>chg <span class="op">=</span> change.merge(subjects[[<span class="st">"subject_id"</span>, <span class="st">"treatment_group"</span>]], on<span class="op">=</span><span class="st">"subject_id"</span>)</span>
+<span id="cb62-4"><a href="#cb62-4" aria-hidden="true" tabindex="-1"></a>chg.groupby(<span class="st">"treatment_group"</span>)[<span class="st">"change_8wk"</span>].agg([<span class="st">"count"</span>, <span class="st">"mean"</span>, <span class="st">"std"</span>]).<span class="bu">round</span>(<span class="dv">1</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-display" data-execution_count="35">
+<div>
+
+
+<table class="dataframe caption-top table table-sm table-striped small" data-border="1">
+<thead>
+<tr class="header">
+<th data-quarto-table-cell-role="th"></th>
+<th data-quarto-table-cell-role="th">count</th>
+<th data-quarto-table-cell-role="th">mean</th>
+<th data-quarto-table-cell-role="th">std</th>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">treatment_group</th>
+<th data-quarto-table-cell-role="th"></th>
+<th data-quarto-table-cell-role="th"></th>
+<th data-quarto-table-cell-role="th"></th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">drug</th>
+<td>26</td>
+<td>-14.2</td>
+<td>6.4</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">placebo</th>
+<td>27</td>
+<td>-0.3</td>
+<td>6.5</td>
+</tr>
+</tbody>
+</table>
+
+</div>
+</div>
+</div>
+<p>Participants with a missing week 0 or week 8 value have a missing change and are excluded from the counts. In these simulated data, the drug group’s blood pressure falls by much more, on average, than the placebo group’s; whether that is <em>evidence</em> is a question for a later modeling tutorial.</p>
+</div>
+</div>
+</div>
+<div class="callout callout-style-default callout-important callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Important</span>Exercise 3: who is missing?
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>List the participants who have no blood-pressure data at all, and count how many measurements (participant-weeks) are missing among those who do have a row.</p>
+</div>
+</div>
+<div class="callout callout-style-default callout-tip callout-titled">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-11-contents" aria-controls="callout-11" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Tip</span>Solution to Exercise 3
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-11" class="callout-11-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<div id="69b466c1" class="cell" data-execution_count="36">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb63"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb63-1"><a href="#cb63-1" aria-hidden="true" tabindex="-1"></a>no_bp <span class="op">=</span> subjects.loc[<span class="op">~</span>subjects[<span class="st">"subject_id"</span>].isin(bp_long[<span class="st">"subject_id"</span>]), <span class="st">"subject_id"</span>].tolist()</span>
+<span id="cb63-2"><a href="#cb63-2" aria-hidden="true" tabindex="-1"></a>no_bp</span>
+<span id="cb63-3"><a href="#cb63-3" aria-hidden="true" tabindex="-1"></a>bp_long[<span class="st">"sbp"</span>].isna().<span class="bu">sum</span>()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-display" data-execution_count="36">
+<pre><code>['S007', 'S031', 'S052']</code></pre>
+</div>
+<div class="cell-output cell-output-display" data-execution_count="36">
+<pre><code>np.int64(8)</code></pre>
+</div>
+</div>
+</div>
+</div>
+</div>
+<div class="callout callout-style-default callout-important callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Important</span>Exercise 4: a new check
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>Add an <code>assert</code> to the pipeline that every <code>week</code> value is one of 0, 4, or 8, and a check that no participant has more than three rows in <code>bp2</code>. Then deliberately break the data (for example, by changing one week) to see the assertion fire.</p>
+</div>
+</div>
+<div class="callout callout-style-default callout-tip callout-titled">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-13-contents" aria-controls="callout-13" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Tip</span>Solution to Exercise 4
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-13" class="callout-13-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<div id="feb51da1" class="cell" data-execution_count="37">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb66"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb66-1"><a href="#cb66-1" aria-hidden="true" tabindex="-1"></a><span class="cf">assert</span> <span class="bu">set</span>(bp2[<span class="st">"week"</span>]) <span class="op">&lt;=</span> {<span class="dv">0</span>, <span class="dv">4</span>, <span class="dv">8</span>}, <span class="st">"unexpected week"</span></span>
+<span id="cb66-2"><a href="#cb66-2" aria-hidden="true" tabindex="-1"></a><span class="cf">assert</span> bp2.groupby(<span class="st">"subject_id"</span>).size().<span class="bu">max</span>() <span class="op">&lt;=</span> <span class="dv">3</span>, <span class="st">"more than 3 rows for someone"</span></span>
+<span id="cb66-3"><a href="#cb66-3" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">"OK"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>OK</code></pre>
+</div>
+</div>
+</div>
+</div>
+</div>
+</section>
+<section id="check-your-understanding" class="level2">
+<h2 class="anchored" data-anchor-id="check-your-understanding">Check your understanding</h2>
+<ol type="1">
+<li>What are the three rules of tidy data? Is <code>bp_wide.csv</code> tidy?</li>
+<li>Why do we keep raw data unchanged and write cleaned data elsewhere?</li>
+<li>What is the difference between an inner join and a left join? Which one lost the three participants with no BP data, and which would have kept them?</li>
+<li>Why use <code>validate="1:m"</code> in <code>merge</code>?</li>
+<li>Why is <code>-99</code> dangerous in a numeric column?</li>
+<li>Why write cleaning as functions with checks, instead of editing a spreadsheet?</li>
+</ol>
+<div class="callout callout-style-default callout-tip callout-titled">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-14-contents" aria-controls="callout-14" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Tip</span>Answers
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-14" class="callout-14-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<ol type="1">
+<li>Each variable is a column, each observation is a row, each value is a cell. <code>bp_wide.csv</code> is not tidy: the variable “week” is spread across column names.</li>
+<li>So the cleaning is a recorded, repeatable, reviewable procedure, and you can always start over or fix a mistake.</li>
+<li>An inner join keeps only matches (it dropped the 3 participants without BP data); a left join would keep all <code>subjects</code> rows with missing BP values.</li>
+<li>It makes pandas raise an error when the keys do not have the expected relationship (for example, duplicate IDs), instead of silently producing the wrong number of rows.</li>
+<li>Because it looks like a real measurement: it silently drags down means and standard deviations unless it is converted to a missing value.</li>
+<li>Code is documented, repeatable, can be rerun on new data, can be reviewed, and can test its own assumptions.</li>
+</ol>
+</div>
+</div>
+</div>
+</section>
+<section id="using-ai-with-this-topic" class="level2">
+<h2 class="anchored" data-anchor-id="using-ai-with-this-topic">Using AI with this topic</h2>
+<p>Good uses: asking an assistant how to do a specific pandas operation you can describe in words (“reshape these columns into rows”), to explain a <code>SettingWithCopyWarning</code>, or to review your cleaning function for bugs and missed cases. A strong habit: ask it to <em>suggest checks</em> (assertions) for a dataset you describe. Be careful: AI-suggested cleaning rules sound sensible but can quietly change the data (dropping rows, filling in values). <strong>Check row counts and value counts before and after every step it proposes</strong>, and never share real participant data with an AI tool; describe the <em>structure</em> or use a small simulated sample. See <a href="../docs/05-using-ai-responsibly.html">Using AI responsibly</a>.</p>
+</section>
+<section id="learning-log" class="level2">
+<h2 class="anchored" data-anchor-id="learning-log">Learning log</h2>
+<p>Add an entry to your learning log:</p>
+<ul>
+<li>What data problems did you spot on your own, before the answer list? Which did you miss?</li>
+<li>Which pandas operation was hardest to understand? How did you resolve it?</li>
+<li>What cleaning decision would you want a colleague to review?</li>
+<li>Is your cleaning code committed, with <code>data/raw</code> untouched?</li>
+</ul>
+</section>
+<section id="further-reading" class="level2">
+<h2 class="anchored" data-anchor-id="further-reading">Further reading</h2>
+<ul>
+<li>Hadley Wickham, “Tidy Data”, <em>Journal of Statistical Software</em> (2014): <a href="https://www.jstatsoft.org/article/view/v059i10" class="uri">https://www.jstatsoft.org/article/view/v059i10</a>.</li>
+<li>The <a href="https://pandas.pydata.org/docs/user_guide/index.html">pandas User Guide</a>, especially “Merge, join, concatenate” and “Reshaping”.</li>
+<li><em>Python for Data Analysis</em>, 3rd edition, by Wes McKinney: <a href="https://wesmckinney.com/book/" class="uri">https://wesmckinney.com/book/</a> (chapters on data cleaning and wrangling).</li>
+<li><a href="../tutorials/05a-data-wrangling-r.html">Tutorial 5a</a>: the same dataset and steps with the R tidyverse.</li>
+</ul>
+
+
+</section>
+
+</main> <!-- /main -->
+<script id="quarto-html-after-body" type="application/javascript">
+  window.document.addEventListener("DOMContentLoaded", function (event) {
+    const icon = "";
+    const anchorJS = new window.AnchorJS();
+    anchorJS.options = {
+      placement: 'right',
+      icon: icon
+    };
+    anchorJS.add('.anchored');
+    const isCodeAnnotation = (el) => {
+      for (const clz of el.classList) {
+        if (clz.startsWith('code-annotation-')) {                     
+          return true;
+        }
+      }
+      return false;
+    }
+    const onCopySuccess = function(e) {
+      // button target
+      const button = e.trigger;
+      // don't keep focus
+      button.blur();
+      // flash "checked"
+      button.classList.add('code-copy-button-checked');
+      var currentTitle = button.getAttribute("title");
+      button.setAttribute("title", "Copied!");
+      let tooltip;
+      if (window.bootstrap) {
+        button.setAttribute("data-bs-toggle", "tooltip");
+        button.setAttribute("data-bs-placement", "left");
+        button.setAttribute("data-bs-title", "Copied!");
+        tooltip = new bootstrap.Tooltip(button, 
+          { trigger: "manual", 
+            customClass: "code-copy-button-tooltip",
+            offset: [0, -8]});
+        tooltip.show();    
+      }
+      setTimeout(function() {
+        if (tooltip) {
+          tooltip.hide();
+          button.removeAttribute("data-bs-title");
+          button.removeAttribute("data-bs-toggle");
+          button.removeAttribute("data-bs-placement");
+        }
+        button.setAttribute("title", currentTitle);
+        button.classList.remove('code-copy-button-checked');
+      }, 1000);
+      // clear code selection
+      e.clearSelection();
+    }
+    const getTextToCopy = function(trigger) {
+      const outerScaffold = trigger.parentElement.cloneNode(true);
+      const codeEl = outerScaffold.querySelector('code');
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
+        }
+      }
+      return codeEl.innerText;
+    }
+    const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+      text: getTextToCopy
+    });
+    clipboard.on('success', onCopySuccess);
+    if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+      const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+        text: getTextToCopy,
+        container: window.document.getElementById('quarto-embedded-source-code-modal')
+      });
+      clipboardModal.on('success', onCopySuccess);
+    }
+      var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+      var mailtoRegex = new RegExp(/^mailto:/);
+        var filterRegex = new RegExp('/' + window.location.host + '/');
+      var isInternal = (href) => {
+          return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+      }
+      // Inspect non-navigation links and adorn them if external
+      window.quartoDecorateExternalLinks = function (root) {
+     var links = (root || window.document).querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      for (var i=0; i<links.length; i++) {
+        const link = links[i];
+        if (!isInternal(link.href)) {
+          // undo the damage that might have been done by quarto-nav.js in the case of
+          // links that we want to consider external
+          if (link.dataset.originalHref !== undefined) {
+            link.href = link.dataset.originalHref;
+          }
+          if (!link.classList.contains('no-external-icon')) {
+          }
+        }
+      }
+      };
+      window.quartoDecorateExternalLinks(window.document);
+    // Esc closes the popup (WCAG 1.4.13) and focus leaving both trigger and
+    // popup closes it (WCAG 2.4.11); tippy handles neither for interactive popups.
+    const hideOnEscAndFocusOut = {
+      name: 'hideOnEscAndFocusOut',
+      defaultValue: true,
+      fn(instance) {
+        const dismiss = () => {
+          // A show scheduled by the trigger delay would otherwise reopen it
+          instance.clearDelayTimeouts();
+          instance.hide();
+        };
+        const onKeyDown = (event) => {
+          if (event.key !== 'Escape') {
+            return;
+          }
+          // Keep Esc from also reaching page handlers (e.g. reveal.js overview),
+          // except an open reveal.js slide menu, which Esc should close too.
+          // The menu handles keys only when its keyboard option is on.
+          const menuHandlesEsc = window.Reveal?.getPlugin?.('menu')?.isOpen() &&
+            window.Reveal.getConfig().menu?.keyboard !== false;
+          if (!menuHandlesEsc) {
+            event.stopPropagation();
+          }
+          if (instance.popper.contains(window.document.activeElement)) {
+            // Disabled while refocusing so the focus trigger does not reopen it
+            instance.disable();
+            instance.reference.focus();
+            instance.enable();
+          }
+          dismiss();
+        };
+        const onFocusOut = (event) => {
+          const target = event.relatedTarget;
+          if (target && !instance.reference.contains(target) &&
+              !instance.popper.contains(target)) {
+            dismiss();
+          }
+        };
+        // On the trigger too: a click trigger (code-annotations: select) has no
+        // blur handling. Attached for the instance's lifetime so leaving the
+        // trigger also cancels a show still pending on the trigger delay.
+        instance.reference.addEventListener('focusout', onFocusOut);
+        return {
+          onShow() {
+            window.document.addEventListener('keydown', onKeyDown, true);
+            instance.popper.addEventListener('focusout', onFocusOut);
+          },
+          onHide() {
+            window.document.removeEventListener('keydown', onKeyDown, true);
+            instance.popper.removeEventListener('focusout', onFocusOut);
+          },
+          onDestroy() {
+            instance.reference.removeEventListener('focusout', onFocusOut);
+          },
+        };
+      },
+    };
+    function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+      const config = {
+        allowHTML: true,
+        maxWidth: 500,
+        delay: 100,
+        arrow: false,
+        appendTo: function(el) {
+            return el.parentElement;
+        },
+        interactive: true,
+        interactiveBorder: 10,
+        theme: 'quarto',
+        placement: 'bottom-start',
+        plugins: [hideOnEscAndFocusOut],
+      };
+      if (contentFn) {
+        config.content = contentFn;
+      }
+      if (onTriggerFn) {
+        config.onTrigger = onTriggerFn;
+      }
+      if (onUntriggerFn) {
+        config.onUntrigger = onUntriggerFn;
+      }
+      window.tippy(el, config); 
+    }
+    const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+    for (var i=0; i<noterefs.length; i++) {
+      const ref = noterefs[i];
+      tippyHover(ref, function() {
+        // use id or data attribute instead here
+        let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+        try { href = new URL(href).hash; } catch {}
+        const id = href.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note) {
+          return note.innerHTML;
+        } else {
+          return "";
+        }
+      });
+    }
+    const xrefs = window.document.querySelectorAll('a.quarto-xref');
+    const processXRef = (id, note) => {
+      // Strip column container classes
+      const stripColumnClz = (el) => {
+        el.classList.remove("page-full", "page-columns");
+        if (el.children) {
+          for (const child of el.children) {
+            stripColumnClz(child);
+          }
+        }
+      }
+      stripColumnClz(note)
+      if (id === null || id.startsWith('sec-')) {
+        // Special case sections, only their first couple elements
+        const container = document.createElement("div");
+        if (note.children && note.children.length > 2) {
+          container.appendChild(note.children[0].cloneNode(true));
+          for (let i = 1; i < note.children.length; i++) {
+            const child = note.children[i];
+            if (child.tagName === "P" && child.innerText === "") {
+              continue;
+            } else {
+              container.appendChild(child.cloneNode(true));
+              break;
+            }
+          }
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(container);
+          }
+          return container.innerHTML
+        } else {
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(note);
+          }
+          return note.innerHTML;
+        }
+      } else {
+        // Remove any anchor links if they are present
+        const anchorLink = note.querySelector('a.anchorjs-link');
+        if (anchorLink) {
+          anchorLink.remove();
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        if (note.classList.contains("callout")) {
+          return note.outerHTML;
+        } else {
+          return note.innerHTML;
+        }
+      }
+    }
+    for (var i=0; i<xrefs.length; i++) {
+      const xref = xrefs[i];
+      tippyHover(xref, undefined, function(instance) {
+        instance.disable();
+        let url = xref.getAttribute('href');
+        let hash = undefined; 
+        if (url.startsWith('#')) {
+          hash = url;
+        } else {
+          try { hash = new URL(url).hash; } catch {}
+        }
+        if (hash) {
+          const id = hash.replace(/^#\/?/, "");
+          const note = window.document.getElementById(id);
+          if (note !== null) {
+            try {
+              const html = processXRef(id, note.cloneNode(true));
+              instance.setContent(html);
+            } finally {
+              instance.enable();
+              instance.show();
+            }
+          } else {
+            // See if we can fetch this
+            fetch(url.split('#')[0])
+            .then(res => res.text())
+            .then(html => {
+              const parser = new DOMParser();
+              const htmlDoc = parser.parseFromString(html, "text/html");
+              const note = htmlDoc.getElementById(id);
+              if (note !== null) {
+                const html = processXRef(id, note);
+                instance.setContent(html);
+              } 
+            }).finally(() => {
+              instance.enable();
+              instance.show();
+            });
+          }
+        } else {
+          // See if we can fetch a full url (with no hash to target)
+          // This is a special case and we should probably do some content thinning / targeting
+          fetch(url)
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.querySelector('main.content');
+            if (note !== null) {
+              // This should only happen for chapter cross references
+              // (since there is no id in the URL)
+              // remove the first header
+              if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+                note.children[0].remove();
+              }
+              const html = processXRef(null, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      }, function(instance) {
+      });
+    }
+        let selectedAnnoteEl;
+        const selectorForAnnotation = ( cell, annotation) => {
+          let cellAttr = 'data-code-cell="' + cell + '"';
+          let lineAttr = 'data-code-annotation="' +  annotation + '"';
+          const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+          return selector;
+        }
+        const selectCodeLines = (annoteEl) => {
+          const doc = window.document;
+          const targetCell = annoteEl.getAttribute("data-target-cell");
+          const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+          const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+          const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+          const lineIds = lines.map((line) => {
+            return targetCell + "-" + line;
+          })
+          // Each band is positioned against its own containing block, which is
+          // not the offsetParent of the lines, so place it from client rects.
+          const placeBand = (band, firstEl, lastEl, codeBlock) => {
+            const container = band.offsetParent;
+            if (container === null) {
+              return;
+            }
+            const containerRect = container.getBoundingClientRect();
+            // Reveal.js scales slides with a transform, so convert client
+            // pixels back to the CSS pixels of the container.
+            const scale = containerRect.height / container.offsetHeight || 1;
+            const firstRect = firstEl.getBoundingClientRect();
+            const lastRect = lastEl.getBoundingClientRect();
+            const top = (firstRect.top - containerRect.top) / scale - container.clientTop + container.scrollTop;
+            const height = (lastRect.bottom - firstRect.top) / scale;
+            band.style.top = top - 2 + "px";
+            band.style.height = height + 4 + "px";
+            if (codeBlock) {
+              // Without the copy button wrapper, the containing block is wider
+              // than the code block, so span the code block explicitly.
+              const blockRect = codeBlock.getBoundingClientRect();
+              band.style.left = (blockRect.left - containerRect.left) / scale - container.clientLeft + container.scrollLeft + "px";
+              band.style.width = blockRect.width / scale + "px";
+            }
+          };
+          if (lineIds.length > 0) {
+            const el = window.document.getElementById(lineIds[0]);
+            const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+            const parent = el.parentElement.parentElement;
+            // cook up a div (if necessary) and position it
+            let div = window.document.getElementById("code-annotation-line-highlight");
+            if (div === null) {
+              div = window.document.createElement("div");
+              div.setAttribute("id", "code-annotation-line-highlight");
+              div.style.position = 'absolute';
+              parent.appendChild(div);
+            }
+            placeBand(div, el, lastEl, parent.closest("div.sourceCode") || parent);
+            let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+            if (gutterDiv === null) {
+              gutterDiv = window.document.createElement("div");
+              gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+              gutterDiv.style.position = 'absolute';
+              const codeCell = window.document.getElementById(targetCell);
+              const gutter = codeCell.querySelector('.code-annotation-gutter');
+              gutter.appendChild(gutterDiv);
+            }
+            placeBand(gutterDiv, el, lastEl);
+            selectedAnnoteEl = annoteEl;
+          }
+        };
+        const unselectCodeLines = () => {
+          const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+          elementsIds.forEach((elId) => {
+            const div = window.document.getElementById(elId);
+            if (div) {
+              div.remove();
+            }
+          });
+          selectedAnnoteEl = undefined;
+        };
+          // Handle positioning of the toggle
+      window.addEventListener(
+        "resize",
+        throttle(() => {
+          elRect = undefined;
+          if (selectedAnnoteEl) {
+            selectCodeLines(selectedAnnoteEl);
+          }
+        }, 10)
+      );
+      function throttle(fn, ms) {
+      let throttle = false;
+      let timer;
+        return (...args) => {
+          if(!throttle) { // first call gets through
+              fn.apply(this, args);
+              throttle = true;
+          } else { // all the others get throttled
+              if(timer) clearTimeout(timer); // cancel #2
+              timer = setTimeout(() => {
+                fn.apply(this, args);
+                timer = throttle = false;
+              }, ms);
+          }
+        };
+      }
+        // Attach click handler to the DT
+        const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+        for (const annoteDlNode of annoteDls) {
+          annoteDlNode.addEventListener('click', (event) => {
+            const clickedEl = event.target;
+            if (clickedEl !== selectedAnnoteEl) {
+              unselectCodeLines();
+              const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+              if (activeEl) {
+                activeEl.classList.remove('code-annotation-active');
+              }
+              selectCodeLines(clickedEl);
+              clickedEl.classList.add('code-annotation-active');
+            } else {
+              // Unselect the line
+              unselectCodeLines();
+              clickedEl.classList.remove('code-annotation-active');
+            }
+          });
+        }
+    const findCites = (el) => {
+      const parentEl = el.parentElement;
+      if (parentEl) {
+        const cites = parentEl.dataset.cites;
+        if (cites) {
+          return {
+            el,
+            cites: cites.split(' ')
+          };
+        } else {
+          return findCites(el.parentElement)
+        }
+      } else {
+        return undefined;
+      }
+    };
+    var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+    for (var i=0; i<bibliorefs.length; i++) {
+      const ref = bibliorefs[i];
+      const citeInfo = findCites(ref);
+      if (citeInfo) {
+        tippyHover(citeInfo.el, function() {
+          var popup = window.document.createElement('div');
+          citeInfo.cites.forEach(function(cite) {
+            var citeDiv = window.document.createElement('div');
+            citeDiv.classList.add('hanging-indent');
+            citeDiv.classList.add('csl-entry');
+            var biblioDiv = window.document.getElementById('ref-' + cite);
+            if (biblioDiv) {
+              citeDiv.innerHTML = biblioDiv.innerHTML;
+            }
+            popup.appendChild(citeDiv);
+          });
+          return popup.innerHTML;
+        });
+      }
+    }
+  });
+  </script>
+  <script type="application/javascript">
+  window.quartoScrollableRegionsLabels = {"code":"Scrollable code","output":"Scrollable output"};
+  </script>
+</div> <!-- /content -->
+
+
+
+
+</body></html>

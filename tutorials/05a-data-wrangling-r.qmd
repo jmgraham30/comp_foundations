@@ -1,0 +1,592 @@
+---
+title: "5a. Data Wrangling in R (tidyverse)"
+subtitle: "Clean, reshape, join, and summarize messy data, reproducibly"
+format:
+  html:
+    toc: true
+---
+
+::: {.callout-note}
+## At a glance
+**Time:** about 3 hours  
+**You need:** [Tutorial 3 (R fundamentals)](03-r-fundamentals.qmd), [Tutorial 2 (git)](02-git-and-github.qmd), and the [file system guide](../docs/02-filesystem-and-projects.md)  
+**You will produce:** a project with raw data left untouched, a documented cleaning script, and a cleaned dataset saved in `data/processed`  
+**Python version:** [Tutorial 5b](05b-data-wrangling-python.qmd) does the same job with pandas
+:::
+
+## Learning goals
+
+By the end of this tutorial you will be able to:
+
+1. Inspect a dataset and write down what is wrong with it *before* changing anything.
+2. Explain the three rules of tidy data, and say whether a table is tidy.
+3. Use the core `dplyr` verbs and the pipe to select, filter, arrange, create, and summarize.
+4. Clean column names, inconsistent category labels, impossible values, missing-value codes, dates, and duplicate rows.
+5. Reshape data between wide and long formats with `tidyr`.
+6. Combine tables with joins, and check that the join did what you intended.
+7. Write the whole process as repeatable functions, with checks, that read raw data and write cleaned data.
+
+## Why this matters
+
+Real data are never clean. Analysts routinely spend more time cleaning data than modeling them. A cleaning step done by hand in a spreadsheet leaves no record; a cleaning step done in code can be read, checked, rerun on new data, and reviewed by your collaborators. In health research, undocumented data cleaning is a genuine source of irreproducible results. The principle for this entire course applies here: **raw data are read-only, and every change is made by code.**
+
+## Set up the project
+
+Create a project (see Tutorials [2](02-git-and-github.qmd) and [3](03-r-fundamentals.qmd)):
+
+```bash
+cd ~/projects
+mkdir wrangling-r
+cd wrangling-r
+git init
+mkdir -p data/raw data/processed
+```
+
+Open the folder in Positron, and in the R console run:
+
+```r
+renv::init()
+install.packages("tidyverse")
+renv::snapshot()
+```
+
+Next, copy the two data files for this tutorial into `data/raw`. They live in this course's repository under `tutorials/data/raw/` (clone the repository if you have not; see Tutorial 2). If your clone is in `~/projects/comp_foundations`:
+
+```bash
+cp ~/projects/comp_foundations/tutorials/data/raw/*.csv data/raw/
+ls data/raw
+```
+
+(The same command works on Mac and Windows PowerShell.) Create `wrangling.qmd` and type the code below into it as you go.
+
+## The tidyverse, and the pipe
+
+The **tidyverse** is a family of R packages that share a design and work well together. Loading `tidyverse` attaches the ones we use most: `dplyr` (transforming tables), `tidyr` (reshaping), `readr` (reading files), `stringr` (text), `lubridate` (dates), `ggplot2` (graphics), and others.
+
+```{r}
+#| message: false
+#| warning: false
+library(tidyverse)
+```
+
+The **pipe** `|>` passes the result on its left to the first argument of the function on its right, so you can write a sequence of steps that reads top to bottom:
+
+```{r}
+x <- c(4, 9, 16)
+
+sqrt(x) |> sum()      # same as sum(sqrt(x)): "take x, then sqrt, then sum"
+```
+
+Think of `|>` as "and then". Most tidyverse code is a pipeline of verbs.
+
+## About the data
+
+The two files are **simulated** data from an imaginary blood-pressure trial in three clinics. No real people are described, but the problems in them are typical of real data.
+
+- `subjects.csv`: one row per participant (ID, sex, age, treatment group, site, enrollment date).
+- `bp_wide.csv`: systolic blood pressure (SBP, in mmHg) at weeks 0, 4, and 8, one row per participant.
+
+## Step 1: Read and look, before touching anything
+
+```{r}
+subjects_raw <- read_csv("data/raw/subjects.csv")
+bp_raw <- read_csv("data/raw/bp_wide.csv")
+```
+
+`read_csv()` reports how it *guessed* each column's type. Read that message: wrong guesses are a common source of trouble. Now look at the data:
+
+```{r}
+dim(subjects_raw)
+dim(bp_raw)
+glimpse(subjects_raw)
+```
+
+```{r}
+head(subjects_raw)
+```
+
+Look at what values the categorical columns really contain. (Column names with spaces need backticks.)
+
+```{r}
+count(subjects_raw, Sex)
+```
+
+```{r}
+count(subjects_raw, `Treatment Group`)
+```
+
+```{r}
+summary(subjects_raw)
+```
+
+```{r}
+colSums(is.na(subjects_raw))
+```
+
+```{r}
+head(bp_raw)
+summary(bp_raw)
+```
+
+::: {.callout-tip}
+## Try it: write down the problems
+Before reading on, make a list (in your document, as text) of everything that looks wrong or inconsistent in these two tables. Hints: look at the column names, the category labels, the minimum and maximum of numeric columns, and the number of rows.
+:::
+
+::: {.callout-tip collapse="true"}
+## Problems to find
+- Column names have spaces and capital letters (`Subject ID`, `Treatment Group`), and are styled differently in the two files.
+- `Sex` has six different spellings of two values; `Treatment Group` has six spellings of two values.
+- `Age` has a value of 999 (an impossible value, probably a data-entry code) and some missing values.
+- `Enrolled` has some missing dates. (`read_csv()` was able to recognize the rest as dates; always confirm with `glimpse()`.)
+- In `bp_wide`, the minimum SBP is -99 (a code for "missing", not a measurement).
+- `bp_wide` is in *wide* format (one column per week).
+- `bp_wide` has a duplicated row.
+- The two files do not describe the same set of participants (some IDs appear in only one).
+:::
+
+## Tidy data
+
+A dataset is **tidy** (Hadley Wickham's term) when:
+
+1. Each **variable** is a column.
+2. Each **observation** is a row.
+3. Each **value** is a cell.
+
+`subjects` is tidy once cleaned: one row per participant. `bp_wide` is *not*: the variable "week" is hidden in the column names, so there are three observations (visits) per row. The *long* version, with one row per participant and week, is what most analysis and plotting tools expect (including `ggplot2`). Tidy data are not always the best format for *display* (a wide table is nicer to read), but they are the best for *computing*.
+
+## Step 2: Clean the column names
+
+Consistent names (lowercase, no spaces) make code easier to write. We will write a small function, since we need it twice. (The `janitor` package has a ready-made `clean_names()`; writing our own shows how it works.)
+
+```{r}
+clean_names <- function(df) {
+  names(df) <- names(df) |>
+    str_trim() |>
+    str_to_lower() |>
+    str_replace_all("\\W+", "_")
+  df
+}
+
+subjects <- clean_names(subjects_raw)
+names(subjects)
+```
+
+Because R copies data when you modify them, `subjects_raw` is untouched.
+
+## Step 3: Fix inconsistent categories
+
+`mutate()` creates or changes columns. `str_*()` functions work on text. `case_when()` is a multi-way `if`:
+
+```{r}
+subjects <- subjects |>
+  mutate(
+    sex = str_sub(str_to_lower(str_trim(sex)), 1, 1),
+    sex = case_when(sex == "f" ~ "female",
+                    sex == "m" ~ "male"),
+    treatment_group = str_to_lower(str_trim(treatment_group))
+  )
+
+count(subjects, sex)
+```
+
+```{r}
+count(subjects, treatment_group)
+```
+
+**Check after every fix.** If a spelling had not matched any rule in `case_when()`, the value would have become `NA`; `count()` shows `NA` as its own row, so you would see it.
+
+## Step 4: Impossible values, missing codes, and dates
+
+```{r}
+# ages outside a plausible range (18-100) become missing
+subjects <- subjects |>
+  mutate(age = if_else(between(age, 18, 100), age, NA_real_))
+
+summary(subjects$age)
+```
+
+::: {.callout-warning}
+## Never silently delete suspicious values
+We turned 999 into a missing value because no human is 999 years old. But for borderline cases (an age of 97?) the right choice depends on the study, and the decision should be written down in your code or notes. Do not remove data just because they are inconvenient. Keep the raw file; the cleaning script is the record of every decision.
+:::
+
+Dates are a special type that you can subtract and compare. If a column of dates were read as text, `lubridate` functions such as `ymd()` convert it. Here `Enrolled` is already a date:
+
+```{r}
+class(subjects$enrolled)
+ymd("2026-04-01")                 # converting text to a date
+
+reference <- ymd("2026-04-01")
+subjects <- subjects |>
+  mutate(days_enrolled = as.numeric(reference - enrolled))
+
+subjects |> select(subject_id, enrolled, days_enrolled) |> head()
+```
+
+## Step 5: Duplicates
+
+```{r}
+bp <- clean_names(bp_raw)
+
+sum(duplicated(bp))                                      # number of duplicate rows
+bp[duplicated(bp) | duplicated(bp, fromLast = TRUE), ]   # show the duplicated rows
+```
+
+```{r}
+bp <- distinct(bp)
+nrow(bp)
+n_distinct(bp$subject_id) == nrow(bp)    # now each participant appears once
+```
+
+## Step 6: The core verbs: select, filter, arrange, mutate
+
+| Verb | What it does |
+|---|---|
+| `select()` | choose columns |
+| `filter()` | choose rows by a condition |
+| `arrange()` | sort rows |
+| `mutate()` | create or modify columns |
+| `summarize()` | collapse rows to a summary |
+| `group_by()` | do the next step separately for each group |
+
+```{r}
+subjects |>
+  filter(treatment_group == "drug", age > 50) |>
+  arrange(age) |>
+  select(subject_id, sex, age, site) |>
+  head()
+```
+
+Note that `filter()` drops rows where the condition is `NA`: participants with a missing age vanish silently. Check how many rows you have before and after.
+
+```{r}
+subjects <- subjects |>
+  mutate(
+    age_band = cut(age, breaks = c(17, 29, 44, 59, 100),
+                   labels = c("18-29", "30-44", "45-59", "60+")),
+    older = if_else(age >= 50, "50+", "under 50")
+  )
+
+count(subjects, age_band)
+```
+
+```{r}
+count(subjects, older, treatment_group)
+```
+
+## Step 7: Reshape from wide to long
+
+`pivot_longer()` turns the three week columns into rows:
+
+```{r}
+bp_long <- bp |>
+  pivot_longer(
+    cols = starts_with("sbp_week"),
+    names_to = "week",
+    names_prefix = "sbp_week",
+    names_transform = list(week = as.integer),
+    values_to = "sbp"
+  )
+
+head(bp_long)
+dim(bp_long)
+```
+
+Read the arguments: *which columns* to gather, what to call the new *names* column, how to *clean* the names (strip the prefix and convert to integer), and what to call the *values* column. Now convert the `-99` code to a real missing value:
+
+```{r}
+bp_long <- bp_long |>
+  mutate(sbp = na_if(sbp, -99))
+
+bp_long |> arrange(subject_id, week) |> head(6)
+```
+
+```{r}
+sum(is.na(bp_long$sbp))        # missing measurements
+summary(bp_long$sbp)
+```
+
+The opposite direction, long to wide, is `pivot_wider()`:
+
+```{r}
+bp_long |>
+  pivot_wider(names_from = week, values_from = sbp, names_prefix = "week_") |>
+  head()
+```
+
+## Step 8: Join tables
+
+A **join** combines tables by matching a key column. The most common types:
+
+| Function | Keeps |
+|---|---|
+| `inner_join()` | only keys present in **both** tables |
+| `left_join()` | every row of the left table, matched where possible |
+| `full_join()` | every row from both tables |
+| `anti_join(x, y)` | rows of `x` with **no** match in `y` |
+
+First, find out how well the two tables match:
+
+```{r}
+tibble(
+  in_both       = length(intersect(subjects$subject_id, bp_long$subject_id)),
+  subjects_only = length(setdiff(subjects$subject_id, bp_long$subject_id)),
+  bp_only       = length(setdiff(bp_long$subject_id, subjects$subject_id))
+)
+```
+
+Look at the unmatched ones directly with `anti_join()`:
+
+```{r}
+anti_join(subjects, bp_long, by = "subject_id") |> pull(subject_id)
+```
+
+```{r}
+anti_join(bp_long, subjects, by = "subject_id") |> distinct(subject_id)
+```
+
+Now join, and tell `dplyr` what relationship you *expect*, so that it stops with an error if the data disagree:
+
+```{r}
+analysis <- inner_join(subjects, bp_long, by = "subject_id",
+                       relationship = "one-to-many")
+dim(analysis)
+n_distinct(analysis$subject_id)
+```
+
+`relationship = "one-to-many"` says "each subject appears once on the left and possibly many times on the right". If a duplicate ID had survived in `subjects`, this would raise an error instead of quietly multiplying rows.
+
+::: {.callout-important}
+## Always check row counts around a join
+Before and after a join, ask: how many rows should there be? Here: 57 participants with BP data times 3 weeks = 171 rows. A join that silently loses or multiplies rows is a classic source of wrong results.
+:::
+
+## Step 9: Grouped summaries
+
+```{r}
+summary_tbl <- analysis |>
+  group_by(treatment_group, week) |>
+  summarize(
+    n = sum(!is.na(sbp)),
+    mean_sbp = round(mean(sbp, na.rm = TRUE), 1),
+    sd_sbp = round(sd(sbp, na.rm = TRUE), 1),
+    .groups = "drop"
+  )
+
+summary_tbl
+```
+
+`n` counts non-missing values. Remember `na.rm = TRUE`, from Tutorial 3, and report how many values were dropped. As a more readable table:
+
+```{r}
+summary_tbl |>
+  select(treatment_group, week, mean_sbp) |>
+  pivot_wider(names_from = treatment_group, values_from = mean_sbp)
+```
+
+## Step 10: Make it repeatable: a pipeline
+
+Everything we did can be written as **functions** that take the raw file and return the clean table. The pipe makes the logic easy to read from top to bottom:
+
+```{r}
+clean_subjects <- function(path) {
+  read_csv(path, show_col_types = FALSE) |>
+    clean_names() |>
+    mutate(
+      sex = str_sub(str_to_lower(str_trim(sex)), 1, 1),
+      sex = case_when(sex == "f" ~ "female", sex == "m" ~ "male"),
+      treatment_group = str_to_lower(str_trim(treatment_group)),
+      age = if_else(between(age, 18, 100), age, NA_real_)
+    )
+}
+
+clean_bp <- function(path) {
+  read_csv(path, show_col_types = FALSE) |>
+    clean_names() |>
+    distinct() |>
+    pivot_longer(
+      cols = starts_with("sbp_week"),
+      names_to = "week",
+      names_prefix = "sbp_week",
+      names_transform = list(week = as.integer),
+      values_to = "sbp"
+    ) |>
+    mutate(sbp = na_if(sbp, -99))
+}
+
+subjects2 <- clean_subjects("data/raw/subjects.csv")
+bp2 <- clean_bp("data/raw/bp_wide.csv")
+analysis2 <- inner_join(subjects2, bp2, by = "subject_id",
+                        relationship = "one-to-many")
+dim(analysis2)
+```
+
+### Add checks
+
+A good pipeline *tests its own assumptions*, so that a surprise in new data stops the script instead of corrupting your results. `stopifnot()` does this; the name before `=` is the error message:
+
+```{r}
+stopifnot(
+  "duplicate subject IDs"       = !anyDuplicated(subjects2$subject_id),
+  "unexpected sex labels"       = all(subjects2$sex %in% c("female", "male")),
+  "unexpected group labels"     = setequal(subjects2$treatment_group, c("drug", "placebo")),
+  "implausible blood pressure"  = all(bp2$sbp >= 60 & bp2$sbp <= 260, na.rm = TRUE),
+  "unexpected rows after join"  = nrow(analysis2) == 171
+)
+cat("All checks passed.\n")
+```
+
+### Save the cleaned data
+
+Cleaned data go to `data/processed`, never over the raw files. (Here we use a temporary folder so the tutorial leaves no files behind; in your project, write to `data/processed`.)
+
+```{r}
+out_dir <- tempfile("processed")
+dir.create(out_dir)
+write_csv(analysis2, file.path(out_dir, "bp_analysis.csv"))
+list.files(out_dir)
+```
+
+In your project, the line is:
+
+```r
+write_csv(analysis2, "data/processed/bp_analysis.csv")
+```
+
+Put the cleaning code in a Quarto document or a script, and your whole analysis can be rebuilt from `data/raw` by one command.
+
+## Common mistakes
+
+- **Editing raw data** by hand or overwriting the raw file.
+- **Not looking** at the data (`glimpse`, `count`, `summary`) before and after each step.
+- **Hidden missing values**, such as -99, 999, "N/A", or an empty string, that R treats as real values (or text).
+- **Joining without checking row counts** and key uniqueness.
+- **Forgetting that `filter()` drops `NA`s** in the condition, so missing rows disappear silently.
+- **Forgetting `na.rm = TRUE`** in `mean()` and `sd()`, or using it without reporting how many values were dropped.
+- **Trusting `read_csv()`'s guesses** without checking the column types.
+- **Fixing data to get the result you want.** Decide cleaning rules *before* looking at outcomes, and document them.
+
+## Exercises
+
+::: {.callout-important}
+## Exercise 1: counts
+How many participants are in each combination of site and treatment group? Use the cleaned `subjects` table.
+:::
+
+::: {.callout-tip collapse="true"}
+## Solution to Exercise 1
+```{r}
+count(subjects, site, treatment_group)
+```
+:::
+
+::: {.callout-important}
+## Exercise 2: change from baseline
+For each participant with both a week 0 and a week 8 measurement, compute the change in SBP from week 0 to week 8. Summarize the change (count, mean, standard deviation) by treatment group. Describe the pattern in a sentence.
+:::
+
+::: {.callout-tip collapse="true"}
+## Solution to Exercise 2
+```{r}
+bp_long |>
+  pivot_wider(names_from = week, values_from = sbp, names_prefix = "week_") |>
+  mutate(change_8wk = week_8 - week_0) |>
+  inner_join(select(subjects, subject_id, treatment_group), by = "subject_id") |>
+  group_by(treatment_group) |>
+  summarize(
+    count = sum(!is.na(change_8wk)),
+    mean = round(mean(change_8wk, na.rm = TRUE), 1),
+    sd = round(sd(change_8wk, na.rm = TRUE), 1)
+  )
+```
+Participants with a missing week 0 or week 8 value have a missing change and are excluded from the counts. In these simulated data, the drug group's blood pressure falls by much more, on average, than the placebo group's; whether that is *evidence* is a question for a later modeling tutorial.
+:::
+
+::: {.callout-important}
+## Exercise 3: who is missing?
+List the participants who have no blood-pressure data at all, and count how many measurements (participant-weeks) are missing among those who do have a row.
+:::
+
+::: {.callout-tip collapse="true"}
+## Solution to Exercise 3
+```{r}
+anti_join(subjects, bp_long, by = "subject_id") |> pull(subject_id)
+sum(is.na(bp_long$sbp))
+```
+:::
+
+::: {.callout-important}
+## Exercise 4: a new check
+Add a `stopifnot()` check to the pipeline that every `week` value is one of 0, 4, or 8, and a check that no participant has more than three rows in `bp2`. Then deliberately break the data (for example, by changing one week) to see the check fire.
+:::
+
+::: {.callout-tip collapse="true"}
+## Solution to Exercise 4
+```{r}
+stopifnot(
+  "unexpected week"              = all(bp2$week %in% c(0, 4, 8)),
+  "more than 3 rows for someone" = max(count(bp2, subject_id)$n) <= 3
+)
+cat("OK\n")
+```
+:::
+
+## Check your understanding
+
+1. What are the three rules of tidy data? Is `bp_wide.csv` tidy?
+2. Why do we keep raw data unchanged and write cleaned data elsewhere?
+3. What is the difference between `inner_join()` and `left_join()`? Which one lost the three participants with no BP data, and which would have kept them?
+4. What does `relationship = "one-to-many"` do in a join?
+5. Why is `-99` dangerous in a numeric column?
+6. What does the pipe `|>` do?
+7. Why write cleaning as functions with checks, instead of editing a spreadsheet?
+
+::: {.callout-tip collapse="true"}
+## Answers
+1. Each variable is a column, each observation is a row, each value is a cell. `bp_wide.csv` is not tidy: the variable "week" is spread across column names.
+2. So the cleaning is a recorded, repeatable, reviewable procedure, and you can always start over or fix a mistake.
+3. An inner join keeps only matches (it dropped the 3 participants without BP data); a left join would keep all `subjects` rows with missing BP values.
+4. It makes `dplyr` raise an error when the keys do not have the expected relationship (for example, duplicate IDs), instead of silently producing the wrong number of rows.
+5. Because it looks like a real measurement: it silently drags down means and standard deviations unless it is converted to `NA`.
+6. It passes the result on its left as the first argument of the function on its right, so a sequence of steps reads from top to bottom ("and then").
+7. Code is documented, repeatable, can be rerun on new data, can be reviewed, and can test its own assumptions.
+:::
+
+## R and pandas side by side
+
+| Task | tidyverse (R) | pandas (Python) |
+|---|---|---|
+| Read a CSV | `read_csv("f.csv")` | `pd.read_csv("f.csv")` |
+| Look at a table | `glimpse(df)`, `summary(df)` | `df.info()`, `df.describe()` |
+| Count categories | `count(df, x)` | `df["x"].value_counts()` |
+| Choose columns | `select(df, a, b)` | `df[["a", "b"]]` |
+| Filter rows | `filter(df, a > 5)` | `df.query("a > 5")` |
+| Sort | `arrange(df, a)` | `df.sort_values("a")` |
+| New column | `mutate(df, c = a / b)` | `df.assign(c=df["a"] / df["b"])` |
+| Group summary | `group_by(g) \|> summarize(...)` | `df.groupby("g").agg(...)` |
+| Wide to long | `pivot_longer()` | `df.melt()` |
+| Long to wide | `pivot_wider()` | `df.pivot()` |
+| Join | `left_join(x, y, by = "id")` | `x.merge(y, on="id", how="left")` |
+| Drop duplicates | `distinct(df)` | `df.drop_duplicates()` |
+| Missing value | `NA`, `is.na()` | `NaN`, `isna()` |
+
+## Using AI with this topic
+
+Good uses: asking an assistant how to do a specific tidyverse operation you can describe in words ("reshape these columns into rows"), to explain an error or a join warning, or to review your cleaning function for bugs and missed cases. A strong habit: ask it to *suggest checks* for a dataset you describe. Be careful: AI-suggested cleaning rules sound sensible but can quietly change the data (dropping rows, filling in values), and AI often mixes old and new tidyverse syntax (for example `gather()` and `spread()`, which are superseded by `pivot_longer()` and `pivot_wider()`). **Check row counts and counts of values before and after every step it proposes**, and never share real participant data with an AI tool; describe the *structure* or use a small simulated sample. See [Using AI responsibly](../docs/05-using-ai-responsibly.md).
+
+## Learning log
+
+Add an entry to your learning log:
+
+- What data problems did you spot on your own, before the answer list? Which did you miss?
+- Which tidyverse verb was hardest to understand? How did you resolve it?
+- What cleaning decision would you want a colleague to review?
+- Is your cleaning code committed, with `data/raw` untouched?
+
+## Further reading
+
+- Hadley Wickham, "Tidy Data", *Journal of Statistical Software* (2014): <https://www.jstatsoft.org/article/view/v059i10>.
+- *R for Data Science* (2nd edition): <https://r4ds.hadley.nz/>, especially the chapters on data transformation, tidying, and joins.
+- The [dplyr](https://dplyr.tidyverse.org/) and [tidyr](https://tidyr.tidyverse.org/) documentation, including their cheat sheets.
+- [Tutorial 5b](05b-data-wrangling-python.qmd): the same dataset and steps with pandas.

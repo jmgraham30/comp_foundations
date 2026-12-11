@@ -1,0 +1,508 @@
+---
+title: "5b. Data Wrangling in Python (pandas)"
+subtitle: "Clean, reshape, join, and summarize messy data, reproducibly"
+jupyter: python3
+format:
+  html:
+    toc: true
+---
+
+::: {.callout-note}
+## At a glance
+**Time:** about 3 hours  
+**You need:** [Tutorial 4 (Python fundamentals)](04-python-fundamentals.qmd), [Tutorial 2 (git)](02-git-and-github.qmd), and the [file system guide](../docs/02-filesystem-and-projects.md)  
+**You will produce:** a project with raw data left untouched, a documented cleaning script, and a cleaned dataset saved in `data/processed`  
+**R version:** [Tutorial 5a](05a-data-wrangling-r.qmd) does the same job with the tidyverse
+:::
+
+## Learning goals
+
+By the end of this tutorial you will be able to:
+
+1. Inspect a dataset and write down what is wrong with it *before* changing anything.
+2. Explain the three rules of tidy data, and say whether a table is tidy.
+3. Clean column names, inconsistent category labels, impossible values, missing-value codes, dates, and duplicate rows.
+4. Reshape data between wide and long formats.
+5. Combine tables with joins, and check that the join did what you intended.
+6. Compute grouped summaries.
+7. Write the whole process as a repeatable function, with checks, that reads raw data and writes cleaned data.
+
+## Why this matters
+
+Real data are never clean. Analysts routinely spend more time cleaning data than modeling them. A cleaning step done by hand in a spreadsheet leaves no record; a cleaning step done in code can be read, checked, rerun on new data, and reviewed by your collaborators. In health research, undocumented data cleaning is a genuine source of irreproducible results. The principle for this entire course applies here: **raw data are read-only, and every change is made by code.**
+
+## Set up the project
+
+Create a project (see Tutorials [2](02-git-and-github.qmd) and [4](04-python-fundamentals.qmd)):
+
+```bash
+cd ~/projects
+mkdir wrangling-python
+cd wrangling-python
+git init
+uv init --bare
+uv add jupyter numpy pandas matplotlib
+mkdir -p data/raw data/processed
+```
+
+Add `.venv/` to a `.gitignore` file. Next, copy the two data files for this tutorial into `data/raw`. They live in this course's repository under `tutorials/data/raw/` (clone the repository if you have not; see Tutorial 2). If your clone is in `~/projects/comp_foundations`:
+
+```bash
+cp ~/projects/comp_foundations/tutorials/data/raw/*.csv data/raw/
+ls data/raw
+```
+
+(The same command works on Mac and Windows PowerShell.) Create `wrangling.qmd` with `jupyter: python3` and `format: html` in its header, and type the code below into it as you go.
+
+### Show every result
+
+One difference from R: by default, a rendered Python chunk displays only the value of its **last** line, while R displays every top-level result. (In the Positron console, every line shows its result, so you may not notice.) Put this chunk at the top of your own document, right after the header, so every result is displayed:
+
+```{python}
+#| label: show-every-result
+get_ipython().ast_node_interactivity = "all"
+```
+
+Plot commands such as `plt.xlabel(...)` also return values that would be printed as clutter. Ending the **last line of a chunk** with a semicolon hides all of a chunk's printed results (the figure itself still appears), which is why plotting chunks below end with `plt.show();`.
+
+## About the data
+
+The two files are **simulated** data from an imaginary blood-pressure trial in three clinics. No real people are described, but the problems in them are typical of real data.
+
+- `subjects.csv`: one row per participant (ID, sex, age, treatment group, site, enrollment date).
+- `bp_wide.csv`: systolic blood pressure (SBP, in mmHg) at weeks 0, 4, and 8, one row per participant.
+
+## Step 1: Read and look, before touching anything
+
+```{python}
+import numpy as np
+import pandas as pd
+
+subjects_raw = pd.read_csv("data/raw/subjects.csv")
+bp_raw = pd.read_csv("data/raw/bp_wide.csv")
+
+subjects_raw.shape, bp_raw.shape
+```
+
+```{python}
+subjects_raw.head()
+```
+
+```{python}
+subjects_raw.info()
+```
+
+Look at what values the categorical columns really contain:
+
+```{python}
+subjects_raw["Sex"].value_counts()
+```
+
+```{python}
+subjects_raw["Treatment Group"].value_counts()
+```
+
+```{python}
+subjects_raw.describe()
+```
+
+```{python}
+subjects_raw.isna().sum()
+```
+
+```{python}
+bp_raw.head()
+bp_raw.describe()
+```
+
+::: {.callout-tip}
+## Try it: write down the problems
+Before reading on, make a list (in your document, as text) of everything that looks wrong or inconsistent in these two tables. Hints: look at the column names, the category labels, the minimum and maximum of numeric columns, and the number of rows.
+:::
+
+::: {.callout-tip collapse="true"}
+## Problems to find
+- Column names have spaces and capital letters (`Subject ID`, `Treatment Group`), and are styled differently in the two files.
+- `Sex` has six different spellings of two values; `Treatment Group` has six spellings of two values.
+- `Age` has a value of 999 (an impossible value, probably a data-entry code) and some missing values.
+- `Enrolled` is read as text, not a date, and some dates are missing.
+- In `bp_wide`, the minimum SBP is -99 (a code for "missing", not a measurement).
+- `bp_wide` is in *wide* format (one column per week).
+- `bp_wide` has a duplicated row.
+- The two files do not describe the same set of participants (some IDs appear in only one).
+:::
+
+## Tidy data
+
+A dataset is **tidy** (Hadley Wickham's term) when:
+
+1. Each **variable** is a column.
+2. Each **observation** is a row.
+3. Each **value** is a cell.
+
+`subjects` is tidy once cleaned: one row per participant. `bp_wide` is *not*: the variable "week" is hidden in the column names, so there are three observations (visits) per row. The *long* version, with one row per participant and week, is what most analysis and plotting tools expect. Tidy data are not always the best format for *display* (a wide table is nicer to read), but they are the best for *computing*.
+
+## Step 2: Clean the column names
+
+Consistent names (lowercase, no spaces) make code easier to write. We will write a small function, since we need it twice:
+
+```{python}
+def clean_names(df):
+    """Lowercase column names, and replace spaces and symbols with underscores."""
+    out = df.copy()
+    out.columns = (out.columns.str.strip()
+                              .str.lower()
+                              .str.replace(r"\W+", "_", regex=True))
+    return out
+
+subjects = clean_names(subjects_raw)
+subjects.columns.tolist()
+```
+
+Note the habit: `df.copy()` first, so we never modify the original raw table.
+
+## Step 3: Fix inconsistent categories
+
+String methods live under `.str`. Lowercasing and trimming whitespace fixes many problems; a dictionary maps what is left:
+
+```{python}
+subjects["sex"] = (subjects["sex"].str.strip().str.lower().str[0]
+                   .map({"f": "female", "m": "male"}))
+subjects["treatment_group"] = subjects["treatment_group"].str.strip().str.lower()
+
+subjects["sex"].value_counts()
+```
+
+```{python}
+subjects["treatment_group"].value_counts()
+```
+
+**Check after every fix.** If the mapping had missed a spelling, the value would have become `NaN`, and `value_counts()` (which hides `NaN` by default) might not have shown it. Use `dropna=False` when you want to see them:
+
+```{python}
+subjects["sex"].value_counts(dropna=False)
+```
+
+## Step 4: Impossible values, missing codes, and dates
+
+```{python}
+# ages outside a plausible range (18-100) become missing
+subjects["age"] = subjects["age"].where(subjects["age"].between(18, 100))
+
+# text dates to real dates; blanks become NaT ("not a time")
+subjects["enrolled"] = pd.to_datetime(subjects["enrolled"])
+
+subjects[["age", "enrolled"]].describe()
+```
+
+::: {.callout-warning}
+## Never silently delete suspicious values
+We turned 999 into a missing value because no human is 999 years old. But for borderline cases (an age of 97?) the right choice depends on the study, and the decision should be written down in your code or notes. Do not remove data just because they are inconvenient. Keep the raw file; the cleaning script is the record of every decision.
+:::
+
+Dates behave like numbers you can subtract:
+
+```{python}
+reference = pd.Timestamp("2026-04-01")
+subjects["days_enrolled"] = (reference - subjects["enrolled"]).dt.days
+subjects[["subject_id", "enrolled", "days_enrolled"]].head()
+```
+
+## Step 5: Duplicates
+
+```{python}
+bp = clean_names(bp_raw)
+bp.duplicated().sum()            # number of exact duplicate rows
+bp[bp.duplicated(keep=False)]    # show the duplicated rows
+```
+
+```{python}
+bp = bp.drop_duplicates()
+bp.shape
+bp["subject_id"].is_unique       # now each participant appears once
+```
+
+## Step 6: Filtering, sorting, and new columns
+
+```{python}
+subjects.query("treatment_group == 'drug' and age > 50").sort_values("age").head()
+```
+
+```{python}
+subjects["age_band"] = pd.cut(subjects["age"],
+                              bins=[17, 29, 44, 59, 100],
+                              labels=["18-29", "30-44", "45-59", "60+"])
+subjects["age_band"].value_counts(dropna=False).sort_index()
+```
+
+```{python}
+subjects["older"] = np.where(subjects["age"] >= 50, "50+", "under 50")
+pd.crosstab(subjects["older"], subjects["treatment_group"])
+```
+
+(`np.where` as a row-wise `if`; `pd.cut` for bands; `pd.crosstab` for counts, as in Tutorial 4.)
+
+## Step 7: Reshape from wide to long
+
+`melt` turns the three week columns into rows:
+
+```{python}
+bp_long = bp.melt(id_vars="subject_id", var_name="visit", value_name="sbp")
+bp_long.head()
+bp_long.shape
+```
+
+The week number is hidden inside text like `sbp_week4`. Extract it, and convert the `-99` code to a real missing value:
+
+```{python}
+bp_long["week"] = bp_long["visit"].str.extract(r"week(\d+)", expand=False).astype(int)
+bp_long["sbp"] = bp_long["sbp"].replace(-99, np.nan)
+bp_long = bp_long.drop(columns="visit")
+bp_long.sort_values(["subject_id", "week"]).head(6)
+```
+
+```{python}
+bp_long["sbp"].isna().sum()      # missing measurements
+bp_long["sbp"].describe()
+```
+
+The opposite direction, long to wide, is `pivot`:
+
+```{python}
+bp_wide_again = bp_long.pivot(index="subject_id", columns="week", values="sbp")
+bp_wide_again.head()
+```
+
+## Step 8: Join tables
+
+`merge` combines tables by matching a key column. The most common types of join:
+
+| `how=` | Keeps |
+|---|---|
+| `"inner"` | only keys present in **both** tables |
+| `"left"` | every row of the left table, matched where possible |
+| `"outer"` | every row from both tables |
+
+First, find out how well the two tables match:
+
+```{python}
+check = subjects.merge(bp_long, on="subject_id", how="outer", indicator=True)
+check.drop_duplicates("subject_id")["_merge"].value_counts()
+```
+
+`both` means the participant is in both tables; `left_only` is in `subjects` only; `right_only` is in `bp_long` only. Look at the unmatched ones directly (this is called an *anti-join*):
+
+```{python}
+subjects.loc[~subjects["subject_id"].isin(bp_long["subject_id"]), "subject_id"].tolist()
+```
+
+```{python}
+bp_long.loc[~bp_long["subject_id"].isin(subjects["subject_id"]), "subject_id"].unique()
+```
+
+Now join, and tell pandas what relationship you *expect*, so that it raises an error if the data disagree:
+
+```{python}
+analysis = subjects.merge(bp_long, on="subject_id", how="inner", validate="1:m")
+analysis.shape
+analysis["subject_id"].nunique()
+```
+
+`validate="1:m"` says "each subject appears once on the left and possibly many times on the right". If a duplicate ID had survived in `subjects`, this would stop with an error instead of quietly multiplying rows.
+
+::: {.callout-important}
+## Always check row counts around a join
+Before and after a join, ask: how many rows should there be? Here: 57 participants with BP data times 3 weeks = 171 rows. A join that silently loses or multiplies rows is a classic source of wrong results.
+:::
+
+## Step 9: Grouped summaries
+
+```{python}
+summary = (analysis
+           .groupby(["treatment_group", "week"])
+           .agg(n=("sbp", "count"),
+                mean_sbp=("sbp", "mean"),
+                sd_sbp=("sbp", "std"))
+           .round(1)
+           .reset_index())
+summary
+```
+
+`count` counts non-missing values. To see missing counts as well, use `size()` for all rows, or `isna().sum()`. As a more readable table:
+
+```{python}
+summary.pivot(index="week", columns="treatment_group", values="mean_sbp")
+```
+
+## Step 10: Make it repeatable: a pipeline
+
+Everything we did can be written as **functions** that take the raw file and return the clean table. Writing the steps as a *method chain* (each step feeds the next) makes the logic easy to read from top to bottom:
+
+```{python}
+def clean_subjects(path):
+    return (pd.read_csv(path)
+            .pipe(clean_names)
+            .assign(
+                sex=lambda d: d["sex"].str.strip().str.lower().str[0].map({"f": "female", "m": "male"}),
+                treatment_group=lambda d: d["treatment_group"].str.strip().str.lower(),
+                age=lambda d: d["age"].where(d["age"].between(18, 100)),
+                enrolled=lambda d: pd.to_datetime(d["enrolled"]),
+            ))
+
+def clean_bp(path):
+    return (pd.read_csv(path)
+            .pipe(clean_names)
+            .drop_duplicates()
+            .melt(id_vars="subject_id", var_name="visit", value_name="sbp")
+            .assign(
+                week=lambda d: d["visit"].str.extract(r"week(\d+)", expand=False).astype(int),
+                sbp=lambda d: d["sbp"].replace(-99, np.nan),
+            )
+            .drop(columns="visit"))
+
+subjects2 = clean_subjects("data/raw/subjects.csv")
+bp2 = clean_bp("data/raw/bp_wide.csv")
+analysis2 = subjects2.merge(bp2, on="subject_id", how="inner", validate="1:m")
+analysis2.shape
+```
+
+### Add checks
+
+A good pipeline *tests its own assumptions*, so that a surprise in new data stops the script instead of corrupting your results:
+
+```{python}
+assert subjects2["subject_id"].is_unique, "duplicate subject IDs"
+assert set(subjects2["sex"].dropna()) <= {"female", "male"}, "unexpected sex labels"
+assert set(subjects2["treatment_group"]) == {"drug", "placebo"}, "unexpected group labels"
+assert bp2["sbp"].dropna().between(60, 260).all(), "implausible blood pressure"
+assert len(analysis2) == 171, "unexpected number of rows after join"
+print("All checks passed.")
+```
+
+### Save the cleaned data
+
+Cleaned data go to `data/processed`, never over the raw files. (Here we use a temporary folder so the tutorial leaves no files behind; in your project, write to `data/processed`.)
+
+```{python}
+import tempfile
+from pathlib import Path
+
+out_dir = Path(tempfile.mkdtemp())
+analysis2.to_csv(out_dir / "bp_analysis.csv", index=False)
+sorted(p.name for p in out_dir.iterdir())
+```
+
+In your project, the line is:
+
+```python
+analysis2.to_csv("data/processed/bp_analysis.csv", index=False)
+```
+
+Put the cleaning code in a Quarto document or a script, and your whole analysis can be rebuilt from `data/raw` by one command.
+
+## Common mistakes
+
+- **Editing raw data** by hand or overwriting the raw file.
+- **Not looking** at the data (`head`, `info`, `value_counts`, `describe`) before and after each step.
+- **Hidden missing values**, such as -99, 999, "N/A", or an empty string, that pandas treats as real values (or text).
+- **Joining without checking row counts** and key uniqueness.
+- **Chained assignment surprises:** modifying a slice of a data frame can modify, or fail to modify, the original. Use `.copy()` and `.loc[...] = ...`, and read any `SettingWithCopyWarning` carefully.
+- **Forgetting to handle `NaN` in comparisons:** `NaN > 50` is `False`, so missing rows drop out of filters silently.
+- **Fixing data to get the result you want.** Decide cleaning rules *before* looking at outcomes, and document them.
+
+## Exercises
+
+::: {.callout-important}
+## Exercise 1: counts
+How many participants are in each combination of site and treatment group? Use the cleaned `subjects` table.
+:::
+
+::: {.callout-tip collapse="true"}
+## Solution to Exercise 1
+```{python}
+pd.crosstab(subjects["site"], subjects["treatment_group"])
+```
+:::
+
+::: {.callout-important}
+## Exercise 2: change from baseline
+For each participant with both a week 0 and a week 8 measurement, compute the change in SBP from week 0 to week 8. Summarize the change (count, mean, standard deviation) by treatment group. Describe the pattern in a sentence.
+:::
+
+::: {.callout-tip collapse="true"}
+## Solution to Exercise 2
+```{python}
+wide = bp_long.pivot(index="subject_id", columns="week", values="sbp")
+change = (wide[8] - wide[0]).rename("change_8wk").reset_index()
+chg = change.merge(subjects[["subject_id", "treatment_group"]], on="subject_id")
+chg.groupby("treatment_group")["change_8wk"].agg(["count", "mean", "std"]).round(1)
+```
+Participants with a missing week 0 or week 8 value have a missing change and are excluded from the counts. In these simulated data, the drug group's blood pressure falls by much more, on average, than the placebo group's; whether that is *evidence* is a question for a later modeling tutorial.
+:::
+
+::: {.callout-important}
+## Exercise 3: who is missing?
+List the participants who have no blood-pressure data at all, and count how many measurements (participant-weeks) are missing among those who do have a row.
+:::
+
+::: {.callout-tip collapse="true"}
+## Solution to Exercise 3
+```{python}
+no_bp = subjects.loc[~subjects["subject_id"].isin(bp_long["subject_id"]), "subject_id"].tolist()
+no_bp
+bp_long["sbp"].isna().sum()
+```
+:::
+
+::: {.callout-important}
+## Exercise 4: a new check
+Add an `assert` to the pipeline that every `week` value is one of 0, 4, or 8, and a check that no participant has more than three rows in `bp2`. Then deliberately break the data (for example, by changing one week) to see the assertion fire.
+:::
+
+::: {.callout-tip collapse="true"}
+## Solution to Exercise 4
+```{python}
+assert set(bp2["week"]) <= {0, 4, 8}, "unexpected week"
+assert bp2.groupby("subject_id").size().max() <= 3, "more than 3 rows for someone"
+print("OK")
+```
+:::
+
+## Check your understanding
+
+1. What are the three rules of tidy data? Is `bp_wide.csv` tidy?
+2. Why do we keep raw data unchanged and write cleaned data elsewhere?
+3. What is the difference between an inner join and a left join? Which one lost the three participants with no BP data, and which would have kept them?
+4. Why use `validate="1:m"` in `merge`?
+5. Why is `-99` dangerous in a numeric column?
+6. Why write cleaning as functions with checks, instead of editing a spreadsheet?
+
+::: {.callout-tip collapse="true"}
+## Answers
+1. Each variable is a column, each observation is a row, each value is a cell. `bp_wide.csv` is not tidy: the variable "week" is spread across column names.
+2. So the cleaning is a recorded, repeatable, reviewable procedure, and you can always start over or fix a mistake.
+3. An inner join keeps only matches (it dropped the 3 participants without BP data); a left join would keep all `subjects` rows with missing BP values.
+4. It makes pandas raise an error when the keys do not have the expected relationship (for example, duplicate IDs), instead of silently producing the wrong number of rows.
+5. Because it looks like a real measurement: it silently drags down means and standard deviations unless it is converted to a missing value.
+6. Code is documented, repeatable, can be rerun on new data, can be reviewed, and can test its own assumptions.
+:::
+
+## Using AI with this topic
+
+Good uses: asking an assistant how to do a specific pandas operation you can describe in words ("reshape these columns into rows"), to explain a `SettingWithCopyWarning`, or to review your cleaning function for bugs and missed cases. A strong habit: ask it to *suggest checks* (assertions) for a dataset you describe. Be careful: AI-suggested cleaning rules sound sensible but can quietly change the data (dropping rows, filling in values). **Check row counts and value counts before and after every step it proposes**, and never share real participant data with an AI tool; describe the *structure* or use a small simulated sample. See [Using AI responsibly](../docs/05-using-ai-responsibly.md).
+
+## Learning log
+
+Add an entry to your learning log:
+
+- What data problems did you spot on your own, before the answer list? Which did you miss?
+- Which pandas operation was hardest to understand? How did you resolve it?
+- What cleaning decision would you want a colleague to review?
+- Is your cleaning code committed, with `data/raw` untouched?
+
+## Further reading
+
+- Hadley Wickham, "Tidy Data", *Journal of Statistical Software* (2014): <https://www.jstatsoft.org/article/view/v059i10>.
+- The [pandas User Guide](https://pandas.pydata.org/docs/user_guide/index.html), especially "Merge, join, concatenate" and "Reshaping".
+- *Python for Data Analysis*, 3rd edition, by Wes McKinney: <https://wesmckinney.com/book/> (chapters on data cleaning and wrangling).
+- [Tutorial 5a](05a-data-wrangling-r.qmd): the same dataset and steps with the R tidyverse.

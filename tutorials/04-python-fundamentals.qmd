@@ -72,6 +72,17 @@ Python code lives in a fenced chunk like this one. Everything in the chunk below
 ```
 :::
 
+### Show every result
+
+One difference from R: by default, a rendered Python chunk displays only the value of its **last** line, while R displays every top-level result. (In the Positron console, every line shows its result, so you may not notice.) Put this chunk at the top of your own document, right after the header, so every result is displayed:
+
+```{python}
+#| label: show-every-result
+get_ipython().ast_node_interactivity = "all"
+```
+
+Plot commands such as `plt.xlabel(...)` also return values that would be printed as clutter. Ending the **last line of a chunk** with a semicolon hides all of a chunk's printed results (the figure itself still appears), which is why plotting chunks below end with `plt.show();`.
+
 ## Python as a calculator, and variables
 
 ```{python}
@@ -417,7 +428,7 @@ plt.hist(df["mean_area"], bins=30)
 plt.xlabel("Mean nucleus area")
 plt.ylabel("Number of samples")
 plt.title("Distribution of mean area")
-plt.show()
+plt.show();
 ```
 
 ```{python}
@@ -426,14 +437,14 @@ labels = [name for name, _ in df.groupby("diagnosis")]
 plt.boxplot(groups, tick_labels=labels)
 plt.xlabel("Diagnosis")
 plt.ylabel("Mean nucleus area")
-plt.show()
+plt.show();
 ```
 
 ```{python}
 plt.scatter(df["mean_radius"], df["mean_area"], s=10)
 plt.xlabel("Mean radius")
 plt.ylabel("Mean area")
-plt.show()
+plt.show();
 ```
 
 (Later we use `seaborn` and `plotnine` for polished statistical graphics. Always label axes and say what the points are.)
@@ -446,8 +457,11 @@ Python's modern approach is a random number **generator object** created with a 
 rng = np.random.default_rng(2027)
 x = rng.normal(loc=50, scale=10, size=100)    # 100 draws from a normal distribution
 x.mean(), x.std(ddof=1)
+```
+
+```{python}
 plt.hist(x, bins=15)
-plt.show()
+plt.show();
 ```
 
 The sample mean and sd are close to, but not exactly, the true values 50 and 10: that is **sampling variability**. We can study it by repeating the experiment 1000 times:
@@ -599,13 +613,15 @@ For `mean_texture`, compute the count, mean, and standard deviation in each diag
 ## Solution to Exercise 3
 ```{python}
 df.groupby("diagnosis")["mean_texture"].agg(["count", "mean", "std"])
+```
 
+```{python}
 groups = [g["mean_texture"].values for _, g in df.groupby("diagnosis")]
 labels = [name for name, _ in df.groupby("diagnosis")]
 plt.boxplot(groups, tick_labels=labels)
 plt.xlabel("Diagnosis")
 plt.ylabel("Mean nucleus texture")
-plt.show()
+plt.show();
 ```
 Describe the difference using the printed means and the overlap of the boxes. For example: the groups differ on average, but the distributions overlap substantially.
 :::

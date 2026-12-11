@@ -10,5 +10,7 @@ Work through these in order. Each tutorial lists how long it should take, what y
 | 2 | [Git and GitHub](02-git-and-github.qmd) |
 | 3 | [R fundamentals](03-r-fundamentals.qmd) |
 | 4 | [Python fundamentals](04-python-fundamentals.qmd) |
+| 5a | [Data wrangling in R (tidyverse)](05a-data-wrangling-r.qmd) |
+| 5b | [Data wrangling in Python (pandas)](05b-data-wrangling-python.qmd) |
 
 More tutorials will be added over time. See the full [topic list](../index.qmd#topics).

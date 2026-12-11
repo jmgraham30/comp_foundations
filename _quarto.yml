@@ -52,6 +52,10 @@ website:
             href: tutorials/03-r-fundamentals.qmd
           - text: "4. Python fundamentals"
             href: tutorials/04-python-fundamentals.qmd
+          - text: "5a. Data wrangling (R)"
+            href: tutorials/05a-data-wrangling-r.qmd
+          - text: "5b. Data wrangling (Python)"
+            href: tutorials/05b-data-wrangling-python.qmd
       - section: "About"
         contents:
           - text: "Contributing"

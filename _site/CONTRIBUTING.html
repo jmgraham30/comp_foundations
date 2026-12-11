@@ -225,6 +225,18 @@ ul.task-list li input[type="checkbox"] {
  <span class="menu-text">4. Python fundamentals</span></a>
   </div>
 </li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./tutorials/05a-data-wrangling-r.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">5a. Data wrangling (R)</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./tutorials/05b-data-wrangling-python.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">5b. Data wrangling (Python)</span></a>
+  </div>
+</li>
       </ul>
   </li>
         <li class="sidebar-item sidebar-item-section">
@@ -283,7 +295,7 @@ ul.task-list li input[type="checkbox"] {
 </section>
 <section id="rendering-and-publishing-the-website" class="level2">
 <h2 class="anchored" data-anchor-id="rendering-and-publishing-the-website">Rendering and publishing the website</h2>
-<p>The Python code in the tutorials runs when the site is rendered, using the environment recorded in <code>pyproject.toml</code> and <code>uv.lock</code>. The R tutorials need R with the <code>knitr</code> and <code>rmarkdown</code> packages installed. One-time setup, from the repository root:</p>
+<p>The Python code in the tutorials runs when the site is rendered, using the environment recorded in <code>pyproject.toml</code> and <code>uv.lock</code>. The R tutorials need R with the <code>knitr</code>, <code>rmarkdown</code>, and <code>tidyverse</code> packages installed (<code>install.packages(c("knitr", "rmarkdown", "tidyverse"))</code>). One-time setup, from the repository root:</p>
 <pre><code>uv sync</code></pre>
 <p>Then render with:</p>
 <pre><code>uv run quarto render</code></pre>
