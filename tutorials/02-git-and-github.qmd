@@ -1,0 +1,615 @@
+---
+title: "2. Git and GitHub"
+subtitle: "Record your work, undo mistakes, back it up online, and work on ideas safely"
+format:
+  html:
+    toc: true
+---
+
+::: {.callout-note}
+## At a glance
+**Time:** about 2.5 hours  
+**You need:** a finished [setup](../README.md#setup) (including `gh auth login`) and [Tutorial 1](01-command-line-and-file-system.qmd)  
+**You will produce:** a practice repository with a clean history, a branch merged through a pull request, and a resolved merge conflict, all on GitHub
+:::
+
+## Learning goals
+
+By the end of this tutorial you will be able to:
+
+1. Explain what a repository, a commit, a branch, and a remote are.
+2. Turn a project folder into a git repository and record its history with meaningful commits.
+3. See what has changed, and undo changes safely.
+4. Tell git which files never to track, and say why that matters for research data and passwords.
+5. Put a repository on GitHub, and clone, push, and pull.
+6. Work on a branch, open a pull request, and merge it.
+7. Read and resolve a merge conflict without panicking.
+
+## Why this matters
+
+Version control is the single most useful professional habit in scientific computing. It gives you a complete, searchable history of your analysis (so you can answer "what did I change when the result moved?"), a safety net for experiments, a backup, and the standard way research groups share code. You will also use GitHub as a portfolio for graduate school applications. Nearly every lab you might join uses git.
+
+## The mental model
+
+Git does not store "versions of files" so much as a chain of **snapshots** of your whole project, called **commits**. You decide when to take one. Your files live in three places at once:
+
+```
+ working folder  --git add-->  staging area  --git commit-->  repository   --git push-->  GitHub
+ (files you edit)              (the next snapshot,            (the history on              (the copy online,
+                                 being assembled)               your computer)                called the remote)
+                                                                                   <--git pull--
+```
+
+- **Working folder:** the files as you see and edit them.
+- **Staging area:** a waiting room where you choose *which* changes go into the next commit.
+- **Repository (repo):** the saved history of commits, stored in a hidden `.git` folder inside your project.
+- **Remote:** a copy of the repository on another computer, usually on GitHub. By convention it is named `origin`.
+- **Branch:** a movable label for a line of work. The default branch is called `main`.
+
+::: {.callout-important}
+## Git is not GitHub
+**git** is the program on your computer that tracks history. **GitHub** is a website that hosts copies of git repositories and adds tools for collaboration. You can use git with no GitHub at all.
+:::
+
+## Check your setup
+
+```bash
+git --version
+git config --global user.name
+git config --global user.email
+gh auth status
+```
+
+All four should print something sensible. If not, go back to the git and GitHub step of your setup guide. Your name and email are attached to every commit you make.
+
+## Your first repository
+
+We will use a throwaway project called `git-practice`.
+
+```bash
+cd ~/projects
+mkdir git-practice
+cd git-practice
+git init
+```
+
+`git init` creates the hidden `.git` folder. The project is now a repository. Now make a file, and ask git what it sees:
+
+::: {.panel-tabset}
+
+### Mac
+
+```bash
+echo "# Git practice" > README.md
+git status
+```
+
+### Windows
+
+```powershell
+Set-Content README.md "# Git practice"
+git status
+```
+
+:::
+
+`git status` is the command you will use most. It reports that `README.md` is **untracked**: it is in your folder, but git is not recording it. Run `git status` often; it tells you where you are and often what to do next.
+
+### Make a commit
+
+A commit takes two steps: **stage** what you want, then **commit**.
+
+```bash
+git add README.md
+git status
+git commit -m "Add README"
+git log --oneline
+```
+
+`git add` puts the change in the staging area. `git commit -m "..."` saves a snapshot with a message. `git log --oneline` lists the history, one line per commit.
+
+::: {.callout-warning}
+## Always use `-m` while you are learning
+If you run `git commit` without `-m`, git opens a text editor (often `vim`) and you may feel stuck. If that happens, press `Esc`, then type `:q!` and press Enter to leave without committing, and try again with `-m "message"`.
+:::
+
+### Write good commit messages
+
+A commit message is a note to your future self and your collaborators.
+
+| Weak | Better |
+|---|---|
+| `update` | `Add histogram of reaction times` |
+| `fix` | `Handle missing ages in cleaning script` |
+| `stuff` | `Remove outlier subject S07 (see notes)` |
+
+Good habits: one logical change per commit; start with a verb; say what and, when it isn't obvious, *why*; keep the first line under about 60 characters.
+
+## The core cycle: edit, status, add, commit
+
+Change the file, and look at what git reports:
+
+::: {.panel-tabset}
+
+### Mac
+
+```bash
+echo "This repository is for practicing git." >> README.md
+```
+
+### Windows
+
+```powershell
+Add-Content README.md "This repository is for practicing git."
+```
+
+:::
+
+```bash
+git status          # README.md is "modified"
+git diff            # shows exactly which lines changed
+git add README.md
+git diff --staged   # shows what is staged for the next commit
+git commit -m "Describe the purpose of the repository"
+git log --oneline
+```
+
+In `git diff`, lines starting with `+` were added and lines starting with `-` were removed. **Reading your diff before every commit** catches accidental changes, debugging leftovers, and secrets.
+
+::: {.callout-tip}
+## Try it
+Make three more small edits, committing after each one with a different message. Then run `git log` (without `--oneline`) and find the author, date, and message of each.
+:::
+
+## Telling git what to ignore: `.gitignore`
+
+Some files must never be committed:
+
+- **Sensitive data:** human-subjects data, anything with identifiers, passwords, tokens, API keys. Once pushed to GitHub, secrets should be considered exposed forever, even if you delete them later.
+- **Generated or reproducible files:** virtual environments (`.venv/`), `renv/library/`, rendered output, caches.
+- **Large files** and operating-system clutter (`.DS_Store`, `Thumbs.db`).
+
+List patterns in a file named `.gitignore` at the project root:
+
+::: {.panel-tabset}
+
+### Mac
+
+```bash
+printf '.DS_Store\n.env\ndata/raw/\n' > .gitignore
+touch .env
+git status
+```
+
+### Windows
+
+```powershell
+Set-Content .gitignore ".DS_Store", ".env", "data/raw/"
+New-Item .env -ItemType File
+git status
+```
+
+:::
+
+Notice that git shows `.gitignore` but **does not mention `.env`**, because it is ignored. Commit the `.gitignore` itself:
+
+```bash
+git add .gitignore
+git commit -m "Add .gitignore"
+```
+
+::: {.callout-important}
+## Ignoring comes first
+`.gitignore` only prevents *new* files from being tracked. If you commit a file and then add it to `.gitignore`, git keeps tracking it, and it remains in your history. Set up `.gitignore` **before** the first commit of a real project. The [Python](../docs/03-python-environments.md) and [R](../docs/04-r-packages.md) guides list what to ignore in each.
+:::
+
+## Undoing things
+
+Because every commit is saved, most mistakes are recoverable. Which command you need depends on what you want to undo.
+
+| Situation | Command |
+|---|---|
+| I edited a file and want to throw those edits away (not committed yet) | `git restore README.md` |
+| I staged a file by mistake and want to unstage it | `git restore --staged README.md` |
+| A past commit was a mistake, and I want to cancel its effect | `git revert <commit>` |
+| I want to look at an earlier commit | `git log --oneline`, then `git show <commit>` |
+
+Try the first one. Make a bad edit, then discard it:
+
+::: {.panel-tabset}
+
+### Mac
+
+```bash
+echo "THIS IS A MISTAKE" >> README.md
+git diff
+git restore README.md
+cat README.md
+```
+
+### Windows
+
+```powershell
+Add-Content README.md "THIS IS A MISTAKE"
+git diff
+git restore README.md
+cat README.md
+```
+
+:::
+
+::: {.callout-warning}
+## `git restore` and `git reset --hard` discard work permanently
+Uncommitted edits cannot be recovered after a restore. Check `git diff` first. Stay away from `git reset --hard` and force-pushing (`git push --force`) until you understand them fully; they can erase history.
+:::
+
+`git revert` is the safe way to undo something already committed: it adds a *new* commit that cancels the old one, leaving the history intact.
+
+```bash
+git revert HEAD --no-edit     # cancel the most recent commit
+git log --oneline
+```
+
+(`HEAD` means "the current commit". You can instead give the short identifier from `git log --oneline`.)
+
+## GitHub: a backup and a way to share
+
+Create a repository on GitHub from the command line:
+
+```bash
+gh repo create git-practice --private --source=. --remote=origin --push
+```
+
+This creates a new **private** repository on your GitHub account, connects it to your local one as `origin`, and uploads (**pushes**) your commits. Open it in your browser:
+
+```bash
+gh repo view --web
+```
+
+You should see your files and commit history on the website. (You can also create a repository through the GitHub website and follow the instructions it gives; the result is the same.)
+
+::: {.callout-important}
+## Private versus public
+Public repositories can be seen by anyone. Keep practice work, anything with unpublished research, and anything that might contain sensitive data **private**. Make a repository public only on purpose, after checking its entire history.
+:::
+
+### Push and pull
+
+The everyday rhythm once a remote exists:
+
+```bash
+git pull          # get changes from GitHub (do this when you start working)
+# ... edit, add, commit ...
+git push          # send your commits to GitHub (do this when you stop working)
+```
+
+If you work on more than one computer, or collaborate, `git pull` brings in changes you don't have yet. **Pull before you start, push before you stop.**
+
+### Clone: copy an existing repository
+
+To get a repository from GitHub onto a computer for the first time, use `git clone`:
+
+```bash
+cd ~/projects
+git clone https://github.com/jmgraham30/comp_foundations.git
+```
+
+This creates a folder with the full project and its history, already connected to the remote. (This is how you would get a copy of this course's materials.)
+
+## Branches: try ideas safely
+
+A **branch** is a separate line of work. You can experiment on a branch without disturbing `main`, then merge the work back if it succeeds, or throw it away if it doesn't. Even working alone, branches are a good habit for any change that takes more than one commit.
+
+Create a branch, make a commit on it, and look at where you are:
+
+::: {.panel-tabset}
+
+### Mac
+
+```bash
+git switch -c add-notes
+echo "Notes for the practice project." > notes.md
+```
+
+### Windows
+
+```powershell
+git switch -c add-notes
+Set-Content notes.md "Notes for the practice project."
+```
+
+:::
+
+```bash
+git add notes.md
+git commit -m "Add notes file"
+git branch
+git switch main
+ls
+```
+
+Back on `main`, `notes.md` is gone (switch back with `git switch add-notes` and it returns). Your work is safe on its branch.
+
+### Pull requests
+
+On a team, you rarely merge into `main` yourself. You push your branch and open a **pull request** (PR): a proposal to merge, where others can read the changes, comment, and approve. Even if you work alone, the PR is a good record, and it is the workflow you will meet in labs.
+
+```bash
+git switch add-notes
+git push -u origin add-notes
+gh pr create --fill
+```
+
+`--fill` uses your commit message as the PR title and description. Look at it on GitHub (`gh pr view --web`), then merge it:
+
+```bash
+gh pr merge --merge --delete-branch
+git switch main
+git pull
+git log --oneline
+```
+
+Your `main` branch now includes the notes file, and the finished branch is deleted. (Merging purely on your computer is also possible: `git switch main`, then `git merge add-notes`.)
+
+## Merge conflicts
+
+A **merge conflict** happens when two branches change the *same lines* and git cannot decide which version to keep. It is not an error in your work; it just needs a human decision. You will see this the first time you collaborate, so let us cause one on purpose.
+
+Create two conflicting changes to the first line of `README.md`:
+
+::: {.panel-tabset}
+
+### Mac
+
+```bash
+git switch -c edit-a
+echo "# Git practice (version A)" > README.md
+git add README.md
+git commit -m "Wording A"
+git switch main
+echo "# Git practice (version B)" > README.md
+git add README.md
+git commit -m "Wording B"
+git merge edit-a
+```
+
+### Windows
+
+```powershell
+git switch -c edit-a
+Set-Content README.md "# Git practice (version A)"
+git add README.md
+git commit -m "Wording A"
+git switch main
+Set-Content README.md "# Git practice (version B)"
+git add README.md
+git commit -m "Wording B"
+git merge edit-a
+```
+
+:::
+
+Git reports `CONFLICT (content): Merge conflict in README.md`. Run `git status` (it says "both modified"), then open `README.md` in Positron. You will see:
+
+```
+<<<<<<< HEAD
+# Git practice (version B)
+=======
+# Git practice (version A)
+>>>>>>> edit-a
+```
+
+The part between `<<<<<<<` and `=======` is your current branch; the part between `=======` and `>>>>>>>` is the incoming branch. To resolve:
+
+1. Edit the file to be exactly what you want, **deleting all three marker lines**. For example, a single line: `# Git practice (final)`.
+2. Save, then stage and commit:
+
+```bash
+git add README.md
+git commit -m "Merge edit-a and resolve README conflict"
+git log --oneline --graph
+git branch -d edit-a
+git push
+```
+
+If you ever start a merge and want to cancel it, run `git merge --abort`.
+
+::: {.callout-tip}
+## Avoiding conflicts
+Pull often, make small commits, and agree with collaborators about who edits which files. Positron also has a built-in conflict editor that shows both versions side by side.
+:::
+
+## Git inside Positron
+
+Positron has a **Source Control** panel (the branch icon in the left bar). It shows changed files, lets you stage and commit with buttons, and shows diffs. It is a convenient way to do the same things. Learn the commands first, so you understand what the buttons do, and so you can work on a remote server that has no buttons.
+
+## Habits for using git in this course
+
+- **One project, one repository**, rooted at the project folder (see the [file system guide](../docs/02-filesystem-and-projects.md)).
+- **`git init` and `.gitignore` first**, before you add data or packages.
+- **Commit small and often**, with messages that say why.
+- **Pull before you start; push before you stop.** A push at the end of every session is your backup.
+- **Review `git diff` and `git status` before committing.**
+- **Never commit** sensitive data, passwords, or large raw data. If you do by accident, tell your mentor immediately rather than trying to hide it.
+- **Keep your learning log and your semester project in git** and push them regularly.
+
+## Common mistakes
+
+- Running git commands in the wrong folder (check with `pwd`; `git status` says "not a git repository" outside one).
+- Committing with `git add .` without checking what `.` includes (run `git status` first).
+- Forgetting to push, then finding the work is missing on another computer.
+- Editing the same file on two computers without pulling first.
+- Putting a repository inside a cloud-synced folder, which can corrupt it.
+- Panicking at a conflict, or deleting the `.git` folder to "start over" (this erases all history).
+- Copying git commands from the internet that include `--force`.
+
+## Exercises
+
+::: {.callout-important}
+## Exercise 1: a clean history
+In `git-practice`, create `analysis.md` with a title line. Commit it. Add two more lines in two *separate* commits with descriptive messages. Then show your history with `git log --oneline`. Push to GitHub.
+:::
+
+::: {.callout-tip collapse="true"}
+## Solution to Exercise 1
+
+::: {.panel-tabset}
+
+### Mac
+
+```bash
+echo "# Analysis notes" > analysis.md
+git add analysis.md
+git commit -m "Add analysis notes file"
+echo "Load the data first." >> analysis.md
+git add analysis.md
+git commit -m "Note the first analysis step"
+echo "Then plot a histogram." >> analysis.md
+git add analysis.md
+git commit -m "Note the plotting step"
+git log --oneline
+git push
+```
+
+### Windows
+
+```powershell
+Set-Content analysis.md "# Analysis notes"
+git add analysis.md
+git commit -m "Add analysis notes file"
+Add-Content analysis.md "Load the data first."
+git add analysis.md
+git commit -m "Note the first analysis step"
+Add-Content analysis.md "Then plot a histogram."
+git add analysis.md
+git commit -m "Note the plotting step"
+git log --oneline
+git push
+```
+
+:::
+:::
+
+::: {.callout-important}
+## Exercise 2: a secret that must stay out
+Create a file `secrets.txt` containing a pretend password. Make git ignore it *before* it can be committed, and show that `git status` no longer lists it.
+:::
+
+::: {.callout-tip collapse="true"}
+## Solution to Exercise 2
+Add `secrets.txt` as a line in `.gitignore`, commit the `.gitignore`, and run `git status`: the file no longer appears. Order matters: create the ignore rule *before* running `git add` on the file.
+
+::: {.panel-tabset}
+
+### Mac
+
+```bash
+echo "password123" > secrets.txt
+echo "secrets.txt" >> .gitignore
+git status
+git add .gitignore
+git commit -m "Ignore secrets file"
+```
+
+### Windows
+
+```powershell
+Set-Content secrets.txt "password123"
+Add-Content .gitignore "secrets.txt"
+git status
+git add .gitignore
+git commit -m "Ignore secrets file"
+```
+
+:::
+:::
+
+::: {.callout-important}
+## Exercise 3: undo a mistake
+Make a commit that adds a file `mistake.txt`. Undo it *safely* so that the history shows both the mistake and its reversal. Then explain why you used `git revert` instead of erasing the commit.
+:::
+
+::: {.callout-tip collapse="true"}
+## Solution to Exercise 3
+After committing `mistake.txt`, run `git revert HEAD --no-edit`. The history gets a new commit that deletes the file again. Reverting keeps an honest record, is safe if the commit was already pushed or shared, and can itself be undone.
+:::
+
+::: {.callout-important}
+## Exercise 4: your own PR
+Create a branch, add a file `todo.md` with three lines, push the branch, open a pull request, merge it with `gh`, and update `main` on your computer.
+:::
+
+::: {.callout-tip collapse="true"}
+## Solution to Exercise 4
+
+::: {.panel-tabset}
+
+### Mac
+
+```bash
+git switch -c add-todo
+printf 'one\ntwo\nthree\n' > todo.md
+git add todo.md
+git commit -m "Add to-do list"
+git push -u origin add-todo
+gh pr create --fill
+gh pr merge --merge --delete-branch
+git switch main
+git pull
+```
+
+### Windows
+
+```powershell
+git switch -c add-todo
+Set-Content todo.md "one", "two", "three"
+git add todo.md
+git commit -m "Add to-do list"
+git push -u origin add-todo
+gh pr create --fill
+gh pr merge --merge --delete-branch
+git switch main
+git pull
+```
+
+:::
+:::
+
+## Check your understanding
+
+1. What is the difference between `git add` and `git commit`?
+2. What is the difference between git and GitHub?
+3. Why should you read `git diff` before committing?
+4. If you accidentally commit a file containing a password and push it, is deleting the file in the next commit enough? Why or why not?
+5. When would you use a branch?
+6. What do the lines `<<<<<<<`, `=======`, and `>>>>>>>` mean in a conflicted file?
+
+::: {.callout-tip collapse="true"}
+## Answers
+1. `git add` puts changes in the staging area; `git commit` saves the staged changes as a snapshot in the history.
+2. git is the version-control program on your computer; GitHub is a website that hosts copies of repositories and adds collaboration tools.
+3. To catch accidental changes, debugging leftovers, and secrets before they enter the permanent history.
+4. No. The password remains in the earlier commit's history, and anyone with access can read it. Treat it as exposed: change the password, and ask your mentor how to clean the history.
+5. For any experiment or change that takes more than one commit, or whenever someone else needs to review the work before it goes into `main`.
+6. They are markers git inserts to show the two competing versions: your current branch's version above `=======` and the incoming branch's version below it. You remove the markers and keep the text you want.
+:::
+
+## Using AI with this topic
+
+Good uses: asking an assistant to explain what a git command will do or what an error message means ("What does 'detached HEAD' mean?"), or to help you draft a clear commit message from a diff. Be careful with any command that rewrites or deletes history (`reset --hard`, `push --force`, `rebase`, `clean -fd`). **Don't run these** until you can say what they do, and try them first in a throwaway repository like `git-practice`. Never paste secrets or sensitive data into an AI tool. See [Using AI responsibly](../docs/05-using-ai-responsibly.md).
+
+## Learning log
+
+Add an entry to your learning log:
+
+- Which git concepts (staging, branches, remotes, conflicts) are clear, and which still feel fuzzy?
+- Did you run into any error you had not seen before? What did it mean?
+- Is your `r-fundamentals` project (from [Tutorial 3](03-r-fundamentals.qmd)) a repository on GitHub yet? If not, what is stopping you?
+- If you used AI, what did you ask, and how did you verify the answer?
+
+## Further reading
+
+- *Pro Git*, by Scott Chacon and Ben Straub, free at <https://git-scm.com/book>. Chapters 1 to 3 are the best next step.
+- *Happy Git with R*, by Jenny Bryan and others, free at <https://happygitwithr.com/>: git and GitHub aimed at R users.
+- The [GitHub documentation](https://docs.github.com/) and `gh help` for the command-line client.
+- The [Stats Field Guide](https://stats-field-guide.netlify.app/) for organizing and documenting analysis projects.

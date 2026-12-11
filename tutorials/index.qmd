@@ -2,4 +2,12 @@
 title: "Tutorials"
 ---
 
-Tutorials will appear here as they are written. See the topic list on the [home page](../index.qmd).
+Work through these in order. Each tutorial lists how long it should take, what you need beforehand, and what you will produce. Every tutorial ends with exercises, self-check questions, and a prompt for your learning log.
+
+| No. | Tutorial |
+|---|---|
+| 1 | [The command line and the file system](01-command-line-and-file-system.qmd) |
+| 2 | [Git and GitHub](02-git-and-github.qmd) |
+| 3 | [R fundamentals](03-r-fundamentals.qmd) |
+
+More tutorials will be added over time. See the full [topic list](../index.qmd#topics).

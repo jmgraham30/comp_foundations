@@ -195,38 +195,25 @@ Open Positron from the Start menu. On first launch it should find your R (instal
 
 ## 10. Verify your setup
 
-Create a throwaway test project and render a Quarto file.
+The file [`check_setup.qmd`](examples/check_setup.qmd) tests every tool you just installed and tells you what to fix. Create a throwaway test project:
 
 ```
 > cd C:\Users\$env:USERNAME\projects
 > mkdir setup-check
 > cd setup-check
 > uv init --bare
-> uv add jupyter pandas matplotlib
+> uv add jupyter numpy pandas matplotlib
 ```
 
-Copy the sample file [`check.qmd`](examples/check.qmd) into the `setup-check` folder (on GitHub, open the file, click the *Raw* button, and save the page as `check.qmd`; or ask your mentor for a copy). It contains a short Python code cell that prints your Python version and the version of pandas.
-
-Then render it:
+Copy `check_setup.qmd` into the `setup-check` folder (on GitHub, open the file, click the *Raw* button, and save the page as `check_setup.qmd`; or ask your mentor for a copy). Then render it:
 
 ```
-> uv run quarto render check.qmd
+> uv run quarto render check_setup.qmd
 ```
 
-A `check.html` file should appear. Next, confirm R packages load:
+This creates `check_setup.html`. Open it in your browser (double-click it). Every row should say **PASS**; for each **FAIL**, the last column says what to try. Fix the problem, then run the render command again.
 
-```
-> Rscript -e "library(tidyverse); library(renv); sessionInfo()"
-```
-
-Finally confirm git and GitHub:
-
-```
-> git --version
-> gh auth status
-```
-
-If all of these work, **you're done**. Email your mentor the output of `quarto check`, `rig list`, `uv --version`, and `gh auth status`. Delete the `setup-check` folder when finished.
+When everything passes, **you're done**. Send your mentor the `check_setup.html` file; it contains only software versions and your operating system. Also work through the short checklist at the bottom of that page (things the check can't test, such as whether Positron opens). Delete the `setup-check` folder when finished.
 
 ## Troubleshooting
 

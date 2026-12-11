@@ -1,0 +1,439 @@
+---
+title: "1. The Command Line and the File System"
+subtitle: "Navigate, create, and organize files and folders from the terminal"
+format:
+  html:
+    toc: true
+---
+
+::: {.callout-note}
+## At a glance
+**Time:** about 2 hours  
+**You need:** a finished [setup](../README.md#setup) and the [file system guide](../docs/02-filesystem-and-projects.md)  
+**You will produce:** a practice project folder, built entirely from the terminal
+:::
+
+## Learning goals
+
+By the end of this tutorial you will be able to:
+
+1. Open a terminal and say where you are in the file system.
+2. Move around, list, create, copy, move, and delete files and folders using commands.
+3. Explain the difference between an absolute path and a relative path, and write both.
+4. Read a command's help text to learn what it does.
+5. Combine commands with redirection and pipes to answer simple questions about files.
+6. Build a standard project folder structure from the command line.
+
+## Why this matters
+
+Nearly every tool in this course (git, uv, Quarto, rig) is controlled from the terminal, and in graduate school you will often run analyses on remote servers or computing clusters where there is *no* graphical interface at all. Being comfortable here is less about memorizing commands than about being able to think clearly about where your files are and what a command will do to them.
+
+## Opening the terminal and reading the prompt
+
+::: {.panel-tabset}
+
+### Mac
+
+Press `⌘ Space`, type `Terminal`, and press Return. You are using a program called a **shell** (`zsh` on current Macs). A prompt looks like this:
+
+```
+jane@MacBook ~ %
+```
+
+It tells you your username, your computer, and your **current folder** (`~` means your home folder). You type commands after the `%`.
+
+### Windows
+
+Open **Terminal** (Windows 11) or **PowerShell** (Windows 10) from the Start menu. A prompt looks like this:
+
+```
+PS C:\Users\jane>
+```
+
+It shows your **current folder** (here, your home folder). You type commands after the `>`.
+
+:::
+
+In this tutorial, commands are shown without the prompt. Type what you see, press Return/Enter, and read what the computer prints back. Lines starting with `#` are comments for you and can be skipped.
+
+## Where am I? What is here?
+
+```bash
+pwd          # "print working directory": where am I?
+ls           # list the files and folders here
+```
+
+::: {.panel-tabset}
+
+### Mac
+
+```bash
+ls -l        # long listing: sizes and dates
+ls -a        # include hidden files (names starting with a dot)
+ls -la       # both
+```
+
+### Windows
+
+```powershell
+ls                 # same name works in PowerShell
+ls -Force          # include hidden files
+Get-ChildItem      # the full name of ls
+```
+
+:::
+
+::: {.callout-tip}
+## Try it
+Run `pwd` and `ls` in your home folder. Can you name every item that is listed? Which are files, and which are folders?
+:::
+
+## Moving around
+
+```bash
+cd Documents      # go into a folder named Documents (if it exists)
+cd ..             # go up one level
+cd ~              # go home (from anywhere)
+cd -              # go back to where you just were (Mac)
+```
+
+Two shortcuts will save you hours:
+
+- **Tab completion.** Type the first few letters of a name and press `Tab`; the shell finishes it. Press `Tab` twice to see choices.
+- **Up arrow.** Press `↑` to bring back previous commands.
+
+::: {.callout-warning}
+## Spaces in names
+If a folder name has a space, you must put it in quotes, such as `cd "My Files"`. This is one reason we avoid spaces in names (see the file system guide).
+:::
+
+## Paths: absolute and relative
+
+An **absolute path** starts at the root and works from anywhere:
+
+::: {.panel-tabset}
+
+### Mac
+
+```
+/Users/jane/projects/eeg-study/data/raw/subject01.csv
+```
+
+### Windows
+
+```
+C:\Users\jane\projects\eeg-study\data\raw\subject01.csv
+```
+
+:::
+
+A **relative path** starts from where you are now:
+
+```
+data/raw/subject01.csv        # if you are in the eeg-study folder
+../notes.txt                  # a file in the parent folder
+./script.R                    # a file right here ("." means "this folder")
+```
+
+The special names are:
+
+| Name | Meaning |
+|---|---|
+| `.` | the current folder |
+| `..` | the parent folder (one level up) |
+| `~` | your home folder |
+
+Relative paths are what you want in project code, because they keep working when the project moves to another computer.
+
+## Creating things
+
+First make a practice area. We will use it for the rest of the tutorial.
+
+```bash
+cd ~
+mkdir projects            # skip this line if you already have one
+cd projects
+mkdir terminal-practice
+cd terminal-practice
+pwd
+```
+
+Now create a folder with subfolders, and some empty files:
+
+::: {.panel-tabset}
+
+### Mac
+
+```bash
+mkdir -p data/raw data/processed output/figures
+touch README.md notes.txt
+ls
+```
+
+`-p` creates parent folders as needed, and `touch` creates an empty file.
+
+### Windows
+
+```powershell
+mkdir data/raw, data/processed, output/figures
+New-Item README.md, notes.txt -ItemType File
+ls
+```
+
+`mkdir` creates parent folders as needed, and `New-Item` creates an empty file.
+
+:::
+
+Put some text into a file, then show the contents:
+
+::: {.panel-tabset}
+
+### Mac
+
+```bash
+echo "Practice project for the command line tutorial" > README.md
+cat README.md             # print the whole file
+```
+
+### Windows
+
+```powershell
+Set-Content README.md "Practice project for the command line tutorial"
+cat README.md             # print the whole file
+```
+
+:::
+
+::: {.callout-warning}
+## One arrow overwrites
+`>` **replaces** the file's contents. `>>` **adds** to the end. Mixing them up is a classic way to lose data.
+:::
+
+## Copying, moving, renaming, deleting
+
+```bash
+cp notes.txt notes-backup.txt      # copy a file
+mv notes-backup.txt data/raw/      # move it into data/raw
+mv notes.txt lab-notes.txt         # rename: moving to a new name in the same place
+```
+
+To copy a whole folder, add `-r` ("recursive"):
+
+```bash
+cp -r data data-copy
+```
+
+Deleting:
+
+::: {.panel-tabset}
+
+### Mac
+
+```bash
+rm data/raw/notes-backup.txt       # delete a file
+rm -r data-copy                    # delete a folder and everything in it
+```
+
+### Windows
+
+```powershell
+Remove-Item data/raw/notes-backup.txt      # delete a file
+Remove-Item data-copy -Recurse             # delete a folder and everything in it
+```
+
+:::
+
+::: {.callout-important}
+## Deleting is permanent
+There is no Trash or Recycle Bin on the command line. Before you delete, run `ls` and read the path twice. **Never** run a delete command you got from the internet or from an AI without understanding every part of it, and never use `sudo` or "run as administrator" for a delete.
+:::
+
+## Wildcards
+
+The `*` stands for "anything". It lets one command act on many files:
+
+```bash
+ls *.txt          # every file ending in .txt
+cp *.md data/     # copy every Markdown file into data/
+```
+
+## Getting help
+
+Every command has options (called *flags*) that change what it does. To learn them:
+
+::: {.panel-tabset}
+
+### Mac
+
+```bash
+man ls            # the manual page; press q to quit, space to page down
+uv --help         # most modern tools print help with --help (try git --help too)
+```
+
+### Windows
+
+```powershell
+Get-Help ls
+Get-Help ls -Examples
+```
+
+:::
+
+An AI assistant is also a good tutor for this: paste a command you do not understand and ask for a plain-language explanation of each part. But do not run it until you can say what it will do. See [Using AI responsibly](../docs/05-using-ai-responsibly.md).
+
+## Redirection and pipes
+
+Commands print their output on the screen. You can redirect it into a file, or send it to another command with a **pipe** `|`.
+
+::: {.panel-tabset}
+
+### Mac
+
+```bash
+ls -l > listing.txt                 # save a listing into a file
+ls | wc -l                          # count how many items are here
+cat README.md | head -n 1           # first line of a file
+grep "Practice" README.md           # lines containing a word
+```
+
+### Windows
+
+```powershell
+ls | Out-File -Encoding utf8 listing.txt        # save a listing into a file
+(ls | Measure-Object).Count                     # count how many items are here
+Get-Content README.md | Select-Object -First 1  # first line of a file
+Select-String "Practice" README.md              # lines containing a word
+```
+
+:::
+
+On Windows, the plain `>` in the version of PowerShell that ships with Windows saves files in a text encoding that other tools find confusing, which is why we use `Out-File -Encoding utf8` there.
+
+## Running programs
+
+Tools you installed in the setup are programs you run by name, often with `--version` to confirm they work:
+
+```bash
+git --version
+uv --version
+quarto --version
+```
+
+If you see "command not found" (Mac) or "is not recognized" (Windows), either the tool is not installed or you need to close and reopen the terminal.
+
+## Putting it together: build a project
+
+Time to use everything. You will build the project layout from the [file system guide](../docs/02-filesystem-and-projects.md).
+
+::: {.callout-important}
+## Exercise 1: build the layout
+In your `projects` folder, create a new folder called `eeg-study` containing:
+
+- a `README.md` whose first line says what the project is,
+- folders `data/raw`, `data/processed`, `analysis`, `R`, `output/figures`, and `output/tables`,
+- an empty file `analysis/01_import-data.qmd`.
+
+Then use `ls` (or `ls -R` on Mac / `ls -Recurse` on Windows) to show that your structure is correct.
+:::
+
+::: {.callout-tip collapse="true"}
+## Solution to Exercise 1
+
+::: {.panel-tabset}
+
+### Mac
+
+```bash
+cd ~/projects
+mkdir -p eeg-study/data/raw eeg-study/data/processed eeg-study/analysis eeg-study/R eeg-study/output/figures eeg-study/output/tables
+cd eeg-study
+echo "EEG study: analysis of resting-state recordings" > README.md
+touch analysis/01_import-data.qmd
+ls -R
+```
+
+### Windows
+
+```powershell
+cd ~/projects
+mkdir eeg-study/data/raw, eeg-study/data/processed, eeg-study/analysis, eeg-study/R, eeg-study/output/figures, eeg-study/output/tables
+cd eeg-study
+Set-Content README.md "EEG study: analysis of resting-state recordings"
+New-Item analysis/01_import-data.qmd -ItemType File
+ls -Recurse
+```
+
+:::
+:::
+
+::: {.callout-important}
+## Exercise 2: relative paths
+From inside `eeg-study/output/figures`, write the *relative* path to `README.md`, then the *relative* path to `data/raw`. Check yourself by using `cd` and `ls` with those paths.
+:::
+
+::: {.callout-tip collapse="true"}
+## Solution to Exercise 2
+`../../README.md` and `../../data/raw`. Each `..` moves up one level: from `figures` to `output` to `eeg-study`.
+:::
+
+::: {.callout-important}
+## Exercise 3: reorganize a mess
+Create three files in a new folder called `messy`: `Final Analysis (copy).R`, `data (1).csv`, and `Figure 1 - final!!.png`. Using only `mv`, rename them following the naming rules in the file system guide.
+:::
+
+::: {.callout-tip collapse="true"}
+## Solution to Exercise 3
+Quotes are needed for the old names because of the spaces and symbols:
+
+```bash
+mv "Final Analysis (copy).R" 01_analysis.R
+mv "data (1).csv" data.csv
+mv "Figure 1 - final!!.png" fig01.png
+```
+
+Better names depend on what the files contain; the point is lowercase, no spaces, no symbols, and meaningful.
+:::
+
+## Common mistakes
+
+- **Running a command in the wrong folder.** Check with `pwd` before anything that creates or deletes.
+- **Typos in paths.** Use Tab completion; if Tab does not complete, the name is probably wrong.
+- **Forgetting the quotes** around names with spaces.
+- **Confusing `>` with `>>`.**
+- **Panicking at silence.** Many commands print nothing when they succeed. No news is good news.
+- **Copying commands from the internet unread.**
+
+## Check your understanding
+
+1. What is the difference between `cd data` and `cd /data`?
+2. What does `cd ..` do?
+3. Why is a relative path better than an absolute path inside a project?
+4. Why should you run `pwd` before deleting something?
+5. What is the difference between `>` and `>>`?
+
+::: {.callout-tip collapse="true"}
+## Answers
+1. `cd data` goes into a folder `data` inside the current folder (relative). `cd /data` goes to a folder at the very top of the file system (absolute), which probably does not exist.
+2. It moves you up one level to the parent folder.
+3. A relative path still works if the project is moved or shared; an absolute path contains your username and folder layout, which breaks on any other computer.
+4. Deleting is permanent, and knowing where you are tells you what a relative path will refer to.
+5. `>` replaces a file's contents; `>>` appends to the end.
+:::
+
+## Using AI with this topic
+
+Good uses: asking an assistant to explain what a command does piece by piece, or to translate a task into a command ("how do I list only the .csv files in all subfolders?"), and then **testing the command first in a throwaway folder** like `terminal-practice`. Be careful with anything that deletes, moves many files, or uses `sudo`/administrator rights.
+
+## Learning log
+
+Add an entry to your learning log:
+
+- Which commands do you now use without looking them up, and which still feel unfamiliar?
+- What went wrong, and how did you find out?
+- If you used AI, what did you ask, and how did you verify the command before running it?
+
+## Further reading
+
+- The [file system and projects guide](../docs/02-filesystem-and-projects.md).
+- On macOS, `man` pages for any command; on Windows, `Get-Help`.
+- The [Stats Field Guide](https://stats-field-guide.netlify.app/) covers organizing projects for analysis in R.

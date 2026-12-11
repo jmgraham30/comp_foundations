@@ -1,0 +1,174 @@
+---
+title: "Setup check"
+subtitle: "Computational Foundations"
+format:
+  html:
+    toc: true
+    code-fold: true
+    embed-resources: true
+jupyter: python3
+---
+
+This document checks that the tools from the setup guide are installed and working. It runs as Python (through Jupyter), and from Python it asks your computer about every other tool, including R, git, uv, rig, and Quarto.
+
+**How to use it:** follow the last section of your setup guide to render it. Then send the resulting file, `check_setup.html`, to your mentor. It contains only software versions and your operating system, with your home folder name hidden.
+
+```{python}
+#| label: setup
+import sys, os, platform, shutil, subprocess, re, datetime
+from importlib import metadata
+from pathlib import Path
+import pandas as pd
+
+pd.set_option("display.max_colwidth", None)
+results = []
+
+def record(name, ok, detail="", fix=""):
+    results.append({
+        "Check": name,
+        "Status": "PASS" if ok else "FAIL",
+        "Detail": str(detail)[:160],
+        "If it failed": "" if ok else fix,
+    })
+
+def run(cmd, timeout=120):
+    """Run a command; return (return code or None, combined output)."""
+    exe = shutil.which(cmd[0])
+    if exe is None:
+        return None, f"'{cmd[0]}' was not found"
+    try:
+        p = subprocess.run([exe] + cmd[1:], capture_output=True, text=True, timeout=timeout)
+    except Exception as e:
+        return None, f"could not run: {e}"
+    return p.returncode, (p.stdout + p.stderr).strip()
+
+def first_line(text):
+    return text.splitlines()[0] if text else ""
+
+home = str(Path.home())
+def hide_home(text):
+    return str(text).replace(home, "~")
+```
+
+## Your computer
+
+```{python}
+#| label: system
+record("Operating system", True, f"{platform.system()} {platform.release()} ({platform.machine()})")
+record("Date", True, datetime.date.today().isoformat())
+```
+
+## Where this project lives
+
+Projects should live in an ordinary folder, outside cloud-synced folders, with no spaces in the path (see the file system guide).
+
+```{python}
+#| label: location
+cwd = Path.cwd()
+cwd_text = str(cwd)
+synced = [w for w in ("OneDrive", "iCloud", "Mobile Documents", "Dropbox", "Google Drive", "GoogleDrive", "CloudStorage")
+          if w.lower() in cwd_text.lower()]
+record("Project folder is not cloud-synced", not synced, hide_home(cwd_text),
+       f"This folder looks synced ({', '.join(synced)}). Move the project to a folder like ~/projects.")
+record("No spaces in the project path", " " not in cwd_text, hide_home(cwd_text),
+       "Rename folders so the path has no spaces (use hyphens).")
+```
+
+## Command-line tools
+
+```{python}
+#| label: tools
+rc, out = run(["git", "--version"])
+record("git installed", rc == 0, first_line(out), "Install git (see your setup guide, step on git and GitHub).")
+
+for key in ("user.name", "user.email"):
+    rc, out = run(["git", "config", "--global", key])
+    record(f"git {key} is set", rc == 0 and bool(out), "set" if out else "",
+           f'Run: git config --global {key} "your value"')
+
+rc, out = run(["gh", "auth", "status"])
+record("GitHub CLI is logged in", rc == 0, first_line(out) if rc == 0 else "not logged in",
+       "Run: gh auth login")
+
+rc, out = run(["rig", "list"])
+record("rig lists an R installation", rc == 0 and bool(out), " | ".join(out.splitlines()[:3]),
+       "Install rig, then run: rig add release")
+
+rc, out = run(["uv", "--version"])
+record("uv installed", rc == 0, first_line(out), "Install uv (see your setup guide).")
+
+rc, out = run(["quarto", "--version"])
+record("Quarto installed", rc == 0, first_line(out), "Install Quarto (see your setup guide).")
+```
+
+## R
+
+```{python}
+#| label: r
+rc, out = run(["Rscript", "--version"])
+record("R installed (Rscript)", rc == 0, first_line(out),
+       "Install R with rig: rig add release. Then close and reopen the terminal.")
+
+pkgs = ["tidyverse", "renv", "quarto", "rmarkdown", "knitr", "usethis", "here"]
+if rc == 0:
+    code = "for (p in c(" + ",".join(f"'{p}'" for p in pkgs) + ")) cat(p, requireNamespace(p, quietly=TRUE), '\\n')"
+    rc2, out2 = run(["Rscript", "-e", code])
+    status = {}
+    for line in out2.splitlines():
+        parts = line.split()
+        if len(parts) == 2 and parts[0] in pkgs:
+            status[parts[0]] = parts[1] == "TRUE"
+    for p in pkgs:
+        record(f"R package: {p}", status.get(p, False), "installed" if status.get(p, False) else "",
+               f'In R run: install.packages("{p}")')
+else:
+    record("R packages", False, "", "Fix the R installation first.")
+```
+
+## Python
+
+```{python}
+#| label: python
+in_venv = sys.prefix != sys.base_prefix
+record("Python version", sys.version_info >= (3, 10), sys.version.split()[0],
+       "Use Python 3.10 or newer (try: uv python install 3.12).")
+record("Running inside a project environment (.venv)", in_venv, hide_home(sys.prefix),
+       "Render with: uv run quarto render check_setup.qmd")
+
+for mod in ("numpy", "pandas", "matplotlib", "ipykernel"):
+    try:
+        record(f"Python package: {mod}", True, metadata.version(mod))
+    except metadata.PackageNotFoundError:
+        record(f"Python package: {mod}", False, "", f"In your project folder run: uv add {mod}")
+```
+
+## Results
+
+```{python}
+#| label: results
+df = pd.DataFrame(results)
+n_pass = (df["Status"] == "PASS").sum()
+print(f"{n_pass} of {len(df)} checks passed.")
+df
+```
+
+```{python}
+#| label: failures
+failed = df[df["Status"] == "FAIL"]
+if failed.empty:
+    print("Everything passed. Send this file to your mentor.")
+else:
+    print("These checks failed. Fix them, then render again:\n")
+    for _, row in failed.iterrows():
+        print(f"- {row['Check']}: {row['If it failed']}")
+```
+
+## Things this document cannot check
+
+Please confirm these yourself, and tell your mentor if any is not true:
+
+- [ ] Positron is installed and opens, and you can open a folder with *File → Open Folder…*.
+- [ ] Positron finds both your R and your Python (look at the interpreter picker).
+- [ ] RStudio is installed and opens (optional).
+- [ ] You can make a folder on the command line with `mkdir` and move into it with `cd`.
+- [ ] You have a GitHub account and can see it at <https://github.com>.

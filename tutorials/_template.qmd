@@ -1,0 +1,124 @@
+---
+title: "NN. Tutorial title"
+subtitle: "One sentence on what the student will be able to do afterward"
+format:
+  html:
+    toc: true
+    code-fold: false
+---
+
+<!--
+TEMPLATE NOTES (delete this comment when you use the template)
+- File name: tutorials/NN-short-topic-name.qmd (zero-padded number, lowercase, hyphens).
+  Files starting with "_" (like this one) are not rendered into the website.
+- Time estimate should be honest: how long it takes a student who has never seen the topic.
+- Use runnable code chunks ({r}, {python}) when the student should run code; use plain
+  fenced blocks (```bash) for terminal commands, since those are typed by the student.
+- For Mac/Windows differences, use a tabset (shown below).
+- Exercises come in two parts: what to do, and a collapsed solution to check against.
+- Keep each tutorial to one sitting (about 1 to 2 hours).
+-->
+
+::: {.callout-note}
+## At a glance
+**Time:** about X hours  
+**You need:** a finished [setup](../README.md#setup); previous tutorials: none/NN  
+**You will produce:** a concrete deliverable (a folder, a script, a rendered document)
+:::
+
+## Learning goals
+
+By the end of this tutorial you will be able to:
+
+1. Goal one, phrased as something the student can *do* (not "understand").
+2. Goal two.
+3. Goal three.
+
+## Why this matters
+
+Two or three sentences connecting the topic to biostatistics or neuroscience work, and to the rest of the course.
+
+## Section 1: First idea
+
+Explain one idea at a time. Show a short example, then ask the student to modify it.
+
+```{r}
+#| eval: false
+# Example code in R
+```
+
+```{python}
+#| eval: false
+# Example code in Python
+```
+
+::: {.callout-tip}
+## Try it
+A small, specific task for the student to do right now, before continuing.
+:::
+
+## Section 2: Differences between Mac and Windows (if any)
+
+::: {.panel-tabset}
+
+### Mac
+
+```bash
+# commands for macOS
+```
+
+### Windows
+
+```powershell
+# commands for Windows (PowerShell)
+```
+
+:::
+
+## Common mistakes
+
+- A mistake students often make, and how to recognize it from the error message.
+- Another one.
+
+## Exercises
+
+::: {.callout-important}
+## Exercise 1
+State the task clearly, including what the finished result should look like.
+:::
+
+::: {.callout-tip collapse="true"}
+## Solution to Exercise 1
+Show one solution and explain *why* it works.
+:::
+
+## Check your understanding
+
+Answer these in your own words before expanding the answers.
+
+1. Question one?
+2. Question two?
+
+::: {.callout-tip collapse="true"}
+## Answers
+1. Answer one.
+2. Answer two.
+:::
+
+## Using AI with this topic
+
+One or two concrete suggestions for how an AI assistant can help here (for example, asking it to explain a command or an error), and one thing to be careful about. See [Using AI responsibly](../docs/05-using-ai-responsibly.md).
+
+## Learning log
+
+Add an entry to your learning log:
+
+- What did you do?
+- What confused you, and how did you resolve it?
+- What would you do differently next time?
+- If you used AI, what did you ask, and what did you verify?
+
+## Further reading
+
+- Link to documentation or a reference on this topic.
+- A [companion resource](../README.md#companion-resources) chapter, if one fits (link only to pages that exist).

@@ -41,8 +41,15 @@ website:
             href: docs/04-r-packages.md
           - text: "Using AI responsibly"
             href: docs/05-using-ai-responsibly.md
-      - text: "Tutorials"
+      - section: "Tutorials"
         href: tutorials/index.qmd
+        contents:
+          - text: "1. Command line and file system"
+            href: tutorials/01-command-line-and-file-system.qmd
+          - text: "2. Git and GitHub"
+            href: tutorials/02-git-and-github.qmd
+          - text: "3. R fundamentals"
+            href: tutorials/03-r-fundamentals.qmd
       - section: "About"
         contents:
           - text: "Contributing"

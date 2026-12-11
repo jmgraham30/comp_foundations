@@ -1,0 +1,570 @@
+---
+title: "3. R Fundamentals"
+subtitle: "Vectors, data frames, functions, and a first small analysis, using base R"
+format:
+  html:
+    toc: true
+---
+
+::: {.callout-note}
+## At a glance
+**Time:** about 3 hours (split over two sittings is fine)  
+**You need:** a finished [setup](../README.md#setup), [Tutorial 1](01-command-line-and-file-system.qmd), and the [R guide](../docs/04-r-packages.md)  
+**You will produce:** a project folder with a Quarto document containing your own working code for every section below
+:::
+
+## Learning goals
+
+By the end of this tutorial you will be able to:
+
+1. Create an R project with its own package library, and write and render a Quarto document in it.
+2. Store values in variables and recognize R's basic data types.
+3. Create, index, and summarize vectors, and explain what "vectorized" means.
+4. Build and explore a data frame: inspect it, select rows and columns, add columns, and handle missing values.
+5. Call and write functions, and use `if`, `for`, and `ifelse()` to control what code does.
+6. Compute group summaries and make basic plots.
+7. Read an R error message and use it to find the problem.
+8. Run a first two-group comparison and a simple simulation, with a clear sense of what you are and are not yet able to conclude.
+
+## Why this matters
+
+R was built by statisticians for data analysis, and it is the common language of biostatistics. Almost everything later in this course (data wrangling, modeling, survival analysis, mixed models) is built on the ideas here: vectors, data frames, and functions. This tutorial deliberately uses only **base R**, the functions that come with R itself, so you learn the foundations before adding packages like the tidyverse.
+
+## Work in your own project, not just by reading
+
+This tutorial is meant to be **typed and run**, not just read. Reading code and writing code are very different skills. You will create your own project and put every example into your own document, changing things as you go.
+
+### Create the project
+
+In the terminal (from Tutorial 1), make the project folder and turn it into a git repository:
+
+```bash
+cd ~/projects                # Windows PowerShell: cd ~/projects works too
+mkdir r-fundamentals
+cd r-fundamentals
+git init
+```
+
+Open the folder in Positron with *File → Open Folder…*. In the R console, set up the project's package library and a clean-session habit (explained in the [R guide](../docs/04-r-packages.md)):
+
+```r
+renv::init()
+usethis::use_blank_slate()
+```
+
+Now create a new file called `r-fundamentals.qmd` and give it this header:
+
+````
+---
+title: "R fundamentals practice"
+format: html
+---
+````
+
+Add a section heading for each section below (`## Variables`, `## Vectors`, and so on). In each section, type the examples into code chunks of your own, run them (in Positron, `Ctrl/⌘ + Enter` runs the current line), and then **change something and predict what will happen before running**.
+
+::: {.callout-tip}
+## A code chunk in your document
+In a Quarto document, R code lives in a fenced chunk like this one. Everything in the chunk below is shown here with its output, just as it will appear when you render your own document:
+
+```{r}
+2 + 3
+```
+:::
+
+To render your document, click *Render* (Positron's Quarto toolbar), or run `quarto render r-fundamentals.qmd` in the terminal.
+
+## R as a calculator, and variables
+
+```{r}
+2 + 3 * 4        # ordinary arithmetic; * and / come before + and -
+(2 + 3) * 4      # parentheses change the order
+10 / 3
+10 %/% 3         # integer division
+10 %% 3          # remainder
+2^10             # exponent
+sqrt(16)
+log(100)         # natural log
+log10(100)
+```
+
+A **variable** is a name attached to a value. You assign with `<-` (read it as "gets"):
+
+```{r}
+n_subjects <- 24
+mean_age <- 21.5
+n_subjects * 2
+```
+
+Naming rules: letters, numbers, `.` and `_`; cannot start with a number; case matters (`Age` and `age` are different). Choose names that say what the thing is. Use `snake_case` (lowercase with underscores), as in the file-naming rules from the file system guide.
+
+Anything after `#` is a **comment**, ignored by R and written for humans. Comment *why* you do something, not *what* the code literally says.
+
+## Data types
+
+Every value in R has a type. Ask with `class()`:
+
+```{r}
+class(3.14)           # numeric
+class(5L)             # integer (the L means "integer")
+class("hello")        # character (text)
+class(TRUE)           # logical
+class(NA)             # logical, but it means "missing"
+```
+
+`NA` stands for a **missing value**. Missing data are everywhere in real research, and R handles them explicitly:
+
+```{r}
+NA + 1                # an unknown plus 1 is unknown
+is.na(NA)
+```
+
+Types can sometimes be converted, but conversion can go wrong. Read the warning:
+
+```{r}
+as.numeric("42")
+as.numeric("forty-two")
+```
+
+::: {.callout-tip}
+## Try it
+What is `class("5")`? What is `"5" + 1`? Run each one, then read the next section on errors.
+:::
+
+## Reading errors (do this early)
+
+Errors are normal. They are information, not failure. Compare the two below:
+
+```{r}
+#| error: true
+"5" + 1
+```
+
+```{r}
+#| error: true
+mena(c(1, 2, 3))
+```
+
+An error message tells you (1) what R was trying to do and (2) what went wrong. In the second one, R could not find a function named `mena`; the real name is `mean`. A good routine for every error:
+
+1. **Read the whole message**, slowly, especially the first line.
+2. Check for typos, missing commas or parentheses, and wrong capitalization.
+3. Check that the thing you are using actually exists (`ls()` lists your variables).
+4. Look up the function: `?mean` opens its help page.
+5. Only then search the web or ask an AI assistant, and when you do, include the exact message and the code that caused it.
+
+A **warning** (like the one for `as.numeric("forty-two")`) does not stop the code, but it means something may be wrong. Do not ignore warnings.
+
+## Vectors
+
+A **vector** is an ordered collection of values of the same type. It is R's most important data structure; even a single number is a vector of length one.
+
+```{r}
+reaction_ms <- c(312, 289, 405, 350, 298)    # c() combines values
+length(reaction_ms)
+reaction_ms
+```
+
+### Vectorized operations
+
+Operations apply to every element at once. There is no need to loop:
+
+```{r}
+reaction_ms / 1000                 # convert to seconds
+reaction_ms - mean(reaction_ms)    # deviations from the mean
+reaction_ms > 300                  # a logical vector
+```
+
+### Summaries
+
+```{r}
+mean(reaction_ms)
+median(reaction_ms)
+sd(reaction_ms)
+range(reaction_ms)
+summary(reaction_ms)
+```
+
+### Building vectors
+
+```{r}
+1:10
+seq(0, 1, by = 0.25)
+rep(c("A", "B"), times = 3)
+rep(c("A", "B"), each = 3)
+```
+
+### Indexing
+
+Use square brackets. R counts from **1** (Python, which we meet later, counts from 0).
+
+```{r}
+reaction_ms[2]              # second element
+reaction_ms[c(1, 3)]        # first and third
+reaction_ms[-1]             # everything except the first
+reaction_ms[reaction_ms > 300]   # logical indexing: keep where TRUE
+which(reaction_ms > 300)    # positions where TRUE
+```
+
+Elements can have names:
+
+```{r}
+scores <- c(math = 88, bio = 92, stats = 95)
+scores["bio"]
+```
+
+### Missing values in vectors
+
+```{r}
+rt <- c(312, 289, NA, 350)
+mean(rt)                    # one NA makes the whole mean NA
+mean(rt, na.rm = TRUE)      # na.rm = TRUE drops missing values
+sum(is.na(rt))              # how many are missing
+```
+
+R does not guess what you want. If you drop missing values, **say so in your analysis and report how many you dropped**.
+
+## Factors, matrices, and lists
+
+**Factors** store categories (such as treatment groups) with a fixed set of levels:
+
+```{r}
+group <- factor(c("control", "drug", "drug", "control"),
+                levels = c("control", "drug"))
+group
+levels(group)
+table(group)
+```
+
+**Matrices** are two-dimensional and hold one type:
+
+```{r}
+m <- matrix(1:6, nrow = 2)
+m
+dim(m)
+m[2, 3]       # row 2, column 3
+t(m)          # transpose
+```
+
+**Lists** can hold different types together, and are the basis for many R objects:
+
+```{r}
+subject <- list(id = "S01", age = 21L, scores = c(88, 92))
+subject$id
+subject[["scores"]]
+str(subject)       # str() shows the structure of any object
+```
+
+## Data frames
+
+A **data frame** is a table: each column is a vector (all the same length), and different columns can have different types. It is the central object for data analysis.
+
+R comes with example datasets. We will use `ToothGrowth`: the length of teeth in 60 guinea pigs given vitamin C at three dose levels (`dose`, in mg/day), by two delivery methods (`supp`: orange juice `OJ` or ascorbic acid `VC`).
+
+```{r}
+tg <- ToothGrowth
+str(tg)
+head(tg)
+dim(tg)
+names(tg)
+summary(tg)
+```
+
+Always begin with `str()`, `head()`, and `summary()`. They show you what you actually have, and catch problems early.
+
+### Selecting columns and rows
+
+```{r}
+tg$len                       # one column, as a vector
+tg[1:3, ]                    # rows 1-3, all columns  [rows, columns]
+tg[, c("len", "dose")][1:3, ]
+tg[tg$dose == 2, ][1:3, ]    # rows where dose is 2
+subset(tg, supp == "VC" & dose == 0.5)
+```
+
+### Adding columns
+
+```{r}
+tg$len_cm <- tg$len / 10
+tg$long <- ifelse(tg$len > 20, "long", "short")
+head(tg)
+table(tg$long, tg$supp)      # counts, split by delivery method
+```
+
+### Missing values in a data frame
+
+The built-in `airquality` data (daily New York air measurements) has missing values:
+
+```{r}
+colSums(is.na(airquality))              # missing count per column
+mean(airquality$Ozone)                  # NA!
+mean(airquality$Ozone, na.rm = TRUE)
+nrow(airquality)
+nrow(na.omit(airquality))               # how many rows have no missing value
+```
+
+::: {.callout-warning}
+## Dropping rows silently
+`na.omit()` removes every row with *any* missing value. Notice how many rows that costs here. Dropping data can bias results. Decide deliberately, and report it.
+:::
+
+## Functions
+
+You have been calling functions all along: `mean()`, `str()`, `c()`. A function takes **arguments** (inputs) and returns a value. Arguments can be given by position or by name, and have defaults:
+
+```{r}
+round(3.14159, 2)
+round(digits = 2, x = 3.14159)    # by name, so order does not matter
+```
+
+To read a function's help page, type `?round` in your console (not in the document). The help page lists every argument, its default, and examples at the bottom.
+
+### Writing your own
+
+Whenever you copy and paste code more than twice, write a function.
+
+```{r}
+zscore <- function(x, na.rm = FALSE) {
+  (x - mean(x, na.rm = na.rm)) / sd(x, na.rm = na.rm)
+}
+
+zscore(c(1, 2, 3, 4, 5))
+zscore(c(1, 2, NA, 4, 5), na.rm = TRUE)
+```
+
+The last expression in the function is what it returns. Variables created inside a function stay inside it.
+
+### Conditions and loops
+
+```{r}
+x <- 7
+if (x > 5) {
+  print("x is large")
+} else {
+  print("x is small")
+}
+```
+
+```{r}
+for (d in c(0.5, 1, 2)) {
+  m <- mean(tg$len[tg$dose == d])
+  cat("dose", d, "mean length", round(m, 2), "\n")
+}
+```
+
+A `for` loop repeats code. Because R is vectorized, you often do not need one, which leads to the next section.
+
+### Doing things by group
+
+```{r}
+tapply(tg$len, tg$supp, mean)                         # mean length by delivery method
+aggregate(len ~ supp + dose, data = tg, FUN = mean)   # by method and dose
+sapply(split(tg$len, tg$supp), sd)                    # split, then apply sd to each part
+```
+
+`aggregate(len ~ supp + dose, ...)` uses R's **formula** notation: read `~` as "by". You will see formulas again in plots and models.
+
+## Plots
+
+Base R graphics are quick and good for exploring.
+
+```{r}
+hist(tg$len, main = "Tooth length", xlab = "Length")
+```
+
+```{r}
+boxplot(len ~ supp, data = tg,
+        xlab = "Delivery method", ylab = "Tooth length")
+```
+
+```{r}
+plot(tg$dose, tg$len, xlab = "Dose (mg/day)", ylab = "Tooth length")
+```
+
+(In a later tutorial we use `ggplot2` for polished figures. Always label axes and say what the points are.)
+
+## Random numbers and a first simulation
+
+Simulation is a central tool in statistics. Computers produce *pseudo-random* numbers; setting a **seed** makes the results reproducible.
+
+```{r}
+set.seed(2027)
+x <- rnorm(100, mean = 50, sd = 10)   # 100 draws from a normal distribution
+mean(x)
+sd(x)
+hist(x)
+```
+
+The sample mean and sd are close to, but not exactly, the true values 50 and 10. That difference is **sampling variability**. We can study it by repeating the experiment many times:
+
+```{r}
+set.seed(1)
+sample_means <- replicate(1000, mean(rnorm(10, mean = 50, sd = 10)))
+mean(sample_means)
+sd(sample_means)        # compare with 10 / sqrt(10)
+10 / sqrt(10)
+```
+
+The spread of the sample means matches the theory (the standard error, $\sigma/\sqrt{n}$). You just checked a theorem by computer.
+
+## A first analysis
+
+Does the delivery method appear to matter for tooth length?
+
+```{r}
+t.test(len ~ supp, data = tg)
+```
+
+```{r}
+fit <- lm(len ~ dose, data = tg)
+coef(fit)
+```
+
+::: {.callout-important}
+## Run code you do not yet fully understand, but do not conclude yet
+These two lines run a two-sample *t*-test and a simple linear regression. Later modules explain exactly what they assume (independence, equal or unequal variances, linearity) and how to check those assumptions. For now, practice the *workflow*: look at the data, compute, read the output, and write down what you see in your own words, **without overreaching**. Ask yourself: what are the units? What is the design of the experiment?
+:::
+
+## Reading and writing data files
+
+Real data usually come from a file. Here is the pattern, using a temporary file so you do not leave clutter behind:
+
+```{r}
+path <- tempfile(fileext = ".csv")
+write.csv(tg, path, row.names = FALSE)
+tg2 <- read.csv(path)
+dim(tg2)
+str(tg2)
+```
+
+Notice that `supp` came back as text, not a factor: CSV files store no type information, so you have to check the types after reading. In your own project, you will use a *relative* path to a file in your project's `data/raw` folder:
+
+```r
+trial <- read.csv("data/raw/trial.csv")
+```
+
+(The `here` package helps build paths reliably when your Quarto document is in a subfolder; see the [R guide](../docs/04-r-packages.md).) Remember: never edit raw data files; write cleaned versions to `data/processed`.
+
+## Habits for reproducible work
+
+- **Run your document from a clean session.** Restart R and run all chunks (or just render). If it only works because of something you ran earlier by hand, it is not reproducible.
+- **Set a seed** whenever you use random numbers.
+- **Record your environment:** `sessionInfo()` shows R and package versions. After installing packages, run `renv::snapshot()`.
+- **Commit to git** when you finish a section, with a message that says what you did.
+
+```{r}
+sessionInfo()
+```
+
+## Common mistakes
+
+- Using `=` where you meant `==`: `x == 3` *compares*, `x = 3` assigns.
+- Forgetting `na.rm = TRUE`, or using it without noticing how many values are missing.
+- Mixing up `[row, column]` and writing `tg[1]` when you meant `tg[1, ]`.
+- Expecting a column to be numeric when it was read in as text.
+- Changing a data frame and forgetting that the change is in memory only; the file on disk is unchanged.
+- Copying code you do not understand, including from an AI assistant.
+
+## Exercises
+
+Put your solutions in your own `r-fundamentals.qmd`. Try each before opening the solution.
+
+::: {.callout-important}
+## Exercise 1: reaction times
+Create the vector `rt <- c(312, 289, 405, 350, NA, 298)`. Compute the mean ignoring the missing value, count the missing values, and count how many reaction times exceed 300 ms (ignoring `NA`).
+:::
+
+::: {.callout-tip collapse="true"}
+## Solution to Exercise 1
+```{r}
+rt <- c(312, 289, 405, 350, NA, 298)
+mean(rt, na.rm = TRUE)
+sum(is.na(rt))
+sum(rt > 300, na.rm = TRUE)    # TRUE counts as 1 when summed
+```
+:::
+
+::: {.callout-important}
+## Exercise 2: your own function
+Write a function `se()` that computes the standard error of the mean, $s/\sqrt{n}$, of a numeric vector after removing missing values. Use it to compute the standard error of `len` for each `supp` group in `ToothGrowth`.
+:::
+
+::: {.callout-tip collapse="true"}
+## Solution to Exercise 2
+```{r}
+se <- function(x) {
+  x <- x[!is.na(x)]
+  sd(x) / sqrt(length(x))
+}
+tapply(ToothGrowth$len, ToothGrowth$supp, se)
+```
+:::
+
+::: {.callout-important}
+## Exercise 3: air quality
+Using `airquality`, compute the mean `Ozone` for each `Month`, ignoring missing values. Then make a boxplot of `Ozone` by `Month`, with labeled axes. Which month has the highest mean?
+:::
+
+::: {.callout-tip collapse="true"}
+## Solution to Exercise 3
+```{r}
+aggregate(Ozone ~ Month, data = airquality, FUN = mean)   # rows with NA Ozone are dropped
+boxplot(Ozone ~ Month, data = airquality,
+        xlab = "Month (5 = May)", ylab = "Ozone (ppb)")
+```
+The summer months (July and August) have the highest means.
+:::
+
+::: {.callout-important}
+## Exercise 4: simulation
+Repeat the sample-mean simulation with sample size 40 instead of 10 (keep the true mean at 50 and sd at 10). How does the spread of the sample means change? Compare with the theoretical value $10/\sqrt{40}$.
+:::
+
+::: {.callout-tip collapse="true"}
+## Solution to Exercise 4
+```{r}
+set.seed(1)
+means40 <- replicate(1000, mean(rnorm(40, mean = 50, sd = 10)))
+sd(means40)
+10 / sqrt(40)
+```
+A larger sample gives a smaller standard error, so the sample means cluster more tightly around 50.
+:::
+
+## Check your understanding
+
+1. What is the difference between `x <- 5` and `x == 5`?
+2. What does it mean that R is "vectorized"? Give an example.
+3. Why does `mean(c(1, 2, NA))` return `NA`, and what should you do about it?
+4. What is the difference between `tg[1, ]` and `tg[, 1]`?
+5. Why set a seed before simulating?
+6. A colleague says "the t-test shows the delivery method matters." Based on this tutorial, what would you check or ask before agreeing?
+
+::: {.callout-tip collapse="true"}
+## Answers
+1. `x <- 5` assigns the value 5 to `x`; `x == 5` asks whether `x` equals 5 and returns `TRUE` or `FALSE`.
+2. Operations apply to all elements of a vector at once; for example `reaction_ms / 1000` converts every value.
+3. Because one unknown value makes the mean unknown. Use `na.rm = TRUE` after deciding that removing missing values is appropriate, and report how many were removed.
+4. `tg[1, ]` is the first *row* (all columns); `tg[, 1]` is the first *column* (all rows).
+5. So that the random numbers, and therefore your results, can be reproduced exactly.
+6. For example: the study design and units (are the animals independent?), the assumptions of the test, the size of the difference and its uncertainty, and whether the result holds when you look at each dose separately. The tutorial only shows how to run the test.
+:::
+
+## Using AI with this topic
+
+Good uses: asking an assistant to explain an error message or a line of unfamiliar code, to suggest a different way to do something you already did, or to make up practice problems. Try this: after you solve Exercise 3, ask an assistant for a different way to do it and compare the approaches, and **run both**. Be careful about: invented function names, the use of packages you do not have, and statistical claims stated too confidently. Always run the code on a small example where you know the answer. See [Using AI responsibly](../docs/05-using-ai-responsibly.md).
+
+## Learning log
+
+Add an entry to your learning log:
+
+- Which ideas (vectors, indexing, data frames, functions) clicked, and which are still shaky?
+- Which error message cost you the most time, and what did it turn out to mean?
+- If you used AI, what did you ask, what did it give you, and how did you check it?
+
+## Further reading
+
+- The official [An Introduction to R](https://cran.r-project.org/doc/manuals/r-release/R-intro.html) manual (use it as a reference).
+- *R for Data Science* (2nd edition), by Wickham, Çetinkaya-Rundel, and Grolemund, free at <https://r4ds.hadley.nz/>, for the tidyverse approach we will use next.
+- The [Stats Field Guide](https://stats-field-guide.netlify.app/) has R basics and reference pages aimed at biology and neuroscience students.
+- Your next tutorial, Python fundamentals, covers the same ideas in Python so you can compare the two languages.

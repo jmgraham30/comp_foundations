@@ -227,18 +227,41 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </li>
       </ul>
   </li>
-        <li class="sidebar-item">
-  <div class="sidebar-item-container"> 
-  <a href="../tutorials/index.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text">Tutorials</span></a>
-  </div>
-</li>
         <li class="sidebar-item sidebar-item-section">
       <div class="sidebar-item-container"> 
-            <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-3" aria-controls="quarto-sidebar-section-3" aria-expanded="true">
- <span class="menu-text" id="quarto-sidebar-section-3-label">About</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+            <a href="../tutorials/index.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text" id="quarto-sidebar-section-3-label">Tutorials</span></a>
+            <button type="button" class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-3" aria-controls="quarto-sidebar-section-3" aria-expanded="true" aria-label="Toggle section: Tutorials">
+              <i class="bi bi-chevron-right ms-2" aria-hidden="true"></i>
+            </button> 
       </div>
       <ul id="quarto-sidebar-section-3" aria-labelledby="quarto-sidebar-section-3-label" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../tutorials/01-command-line-and-file-system.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">1. Command line and file system</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../tutorials/02-git-and-github.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">2. Git and GitHub</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../tutorials/03-r-fundamentals.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">3. R fundamentals</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-4" aria-controls="quarto-sidebar-section-4" aria-expanded="true">
+ <span class="menu-text" id="quarto-sidebar-section-4-label">About</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+      </div>
+      <ul id="quarto-sidebar-section-4" aria-labelledby="quarto-sidebar-section-4-label" class="collapse list-unstyled sidebar-section depth1 show">  
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
   <a href="../CONTRIBUTING.html" class="sidebar-item-text sidebar-link">
@@ -425,21 +448,16 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </section>
 <section id="verify-your-setup" class="level2">
 <h2 class="anchored" data-anchor-id="verify-your-setup">10. Verify your setup</h2>
-<p>Create a throwaway test project and render a Quarto file.</p>
+<p>The file <a href="examples/check_setup.qmd"><code>check_setup.qmd</code></a> tests every tool you just installed and tells you what to fix. Create a throwaway test project:</p>
 <pre><code>&gt; cd C:\Users\$env:USERNAME\projects
 &gt; mkdir setup-check
 &gt; cd setup-check
 &gt; uv init --bare
-&gt; uv add jupyter pandas matplotlib</code></pre>
-<p>Copy the sample file <a href="examples/check.qmd"><code>check.qmd</code></a> into the <code>setup-check</code> folder (on GitHub, open the file, click the <em>Raw</em> button, and save the page as <code>check.qmd</code>; or ask your mentor for a copy). It contains a short Python code cell that prints your Python version and the version of pandas.</p>
-<p>Then render it:</p>
-<pre><code>&gt; uv run quarto render check.qmd</code></pre>
-<p>A <code>check.html</code> file should appear. Next, confirm R packages load:</p>
-<pre><code>&gt; Rscript -e "library(tidyverse); library(renv); sessionInfo()"</code></pre>
-<p>Finally confirm git and GitHub:</p>
-<pre><code>&gt; git --version
-&gt; gh auth status</code></pre>
-<p>If all of these work, <strong>you’re done</strong>. Email your mentor the output of <code>quarto check</code>, <code>rig list</code>, <code>uv --version</code>, and <code>gh auth status</code>. Delete the <code>setup-check</code> folder when finished.</p>
+&gt; uv add jupyter numpy pandas matplotlib</code></pre>
+<p>Copy <code>check_setup.qmd</code> into the <code>setup-check</code> folder (on GitHub, open the file, click the <em>Raw</em> button, and save the page as <code>check_setup.qmd</code>; or ask your mentor for a copy). Then render it:</p>
+<pre><code>&gt; uv run quarto render check_setup.qmd</code></pre>
+<p>This creates <code>check_setup.html</code>. Open it in your browser (double-click it). Every row should say <strong>PASS</strong>; for each <strong>FAIL</strong>, the last column says what to try. Fix the problem, then run the render command again.</p>
+<p>When everything passes, <strong>you’re done</strong>. Send your mentor the <code>check_setup.html</code> file; it contains only software versions and your operating system. Also work through the short checklist at the bottom of that page (things the check can’t test, such as whether Positron opens). Delete the <code>setup-check</code> folder when finished.</p>
 </section>
 <section id="troubleshooting" class="level2">
 <h2 class="anchored" data-anchor-id="troubleshooting">Troubleshooting</h2>

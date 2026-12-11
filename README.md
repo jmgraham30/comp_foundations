@@ -65,9 +65,9 @@ This is the planned syllabus. Items link to tutorials as they are written; unlin
 
 | No. | Topic | Track | Tutorial |
 |---|---|---|---|
-| 1 | The command line and the file system | Core | *planned* |
-| 2 | Git and GitHub workflow | Core | *planned* |
-| 3 | R fundamentals | Core | *planned* |
+| 1 | The command line and the file system | Core | [Tutorial 1](tutorials/01-command-line-and-file-system.qmd) |
+| 2 | Git and GitHub workflow | Core | [Tutorial 2](tutorials/02-git-and-github.qmd) |
+| 3 | R fundamentals | Core | [Tutorial 3](tutorials/03-r-fundamentals.qmd) |
 | 4 | Python fundamentals | Core | *planned* |
 | 5 | Data wrangling with tidyverse (R) and pandas/polars (Python) | Core | *planned* |
 | 6 | Data visualization: ggplot2 (R) and matplotlib/seaborn (Python) | Core | *planned* |
