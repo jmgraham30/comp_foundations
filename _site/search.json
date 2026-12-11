@@ -4,7 +4,11 @@
     "href": "tutorials/index.html",
     "title": "Tutorials",
     "section": "",
-    "text": "Tutorials will appear here as they are written. See the topic list on the home page."
+    "text": "Tutorials will appear here as they are written. See the topic list on the home page.",
+    "crumbs": [
+      "Home",
+      "Tutorials"
+    ]
   },
   {
     "objectID": "docs/04-r-packages.html",
@@ -13,6 +17,8 @@
     "section": "",
     "text": "← Back to README\nThis guide covers how to set up an R project with reproducible packages (renv) and then surveys the packages most useful for statistics and neuroscience. It assumes you finished the setup for Mac or Windows.\n\n\n\nR is the language and its base installation (managed with rig).\nA package is a bundle of functions, data, and documentation written by others. Most of R’s power comes from packages.\nA library is the folder where installed packages live. install.packages(\"x\") puts a package in a library; library(x) loads it for your current session.\n\nYou install a package once per library, but you load it every session.\n\n\n\nPackages change over time, sometimes in ways that alter results. renv gives each project its own private library and records exact versions in renv.lock, the R counterpart of uv.lock.\n\n\n\nIn Positron: File → Open Folder… on your (new) project folder. In RStudio: File → New Project….\nIn the R console:\n\nrenv::init()\nThis creates renv/, renv.lock, and an .Rprofile.\n\nInstall packages as usual (they go into the project library):\n\ninstall.packages(\"tidyverse\")\n\nAfter installing or updating packages and checking your code still works:\n\nrenv::snapshot()     # record the current package versions in renv.lock\n\nOn another computer, or after cloning a project:\n\nrenv::restore()      # install exactly the versions in renv.lock\nCommit renv.lock and .Rprofile to git. Don’t commit renv/library/ (the .gitignore template here excludes it).\n\n\n\n\nRun renv::status() if something seems out of sync.\nUpdate deliberately: renv::update(\"ggplot2\"), test, then renv::snapshot().\nAdd usethis::use_blank_slate() once so R never saves or restores a hidden workspace.\nUse here::here(\"data\", \"raw\", \"file.csv\") to build file paths from the project root.\n\n\n\n\n\n\nCRAN is the main repository: packages are reviewed and tested. install.packages() uses it.\nBioconductor is a repository of bioinformatics and genomics packages; install with BiocManager::install(\"DESeq2\").\nGitHub hosts development versions: pak::pak(\"user/repo\"). Use sparingly; they are less stable.\n\nBefore relying on a package, check: Is it maintained (recent releases)? Is it documented (vignettes)? Is it widely used? Does it have a paper or a reputable author? An AI assistant may recommend a package that doesn’t exist or is abandoned; always verify it on CRAN or GitHub.\n\n\n\nInstall only what you need for the task at hand.\n\n\ninstall.packages(\"tidyverse\") installs a family of packages designed to work together. Core members:\n\n\n\n\n\n\n\nPackage\nPurpose\n\n\n\n\ndplyr\nFilter, select, mutate, group, summarize, and join data frames\n\n\ntidyr\nReshape data between wide and long formats; handle missing values\n\n\nggplot2\nLayered, publication-quality graphics (the grammar of graphics)\n\n\nreadr\nFast reading and writing of CSV and other text files\n\n\ntibble\nA modern data frame\n\n\nstringr\nString manipulation\n\n\nforcats\nWorking with categorical variables (factors)\n\n\nlubridate\nDates and times\n\n\npurrr\nFunctional programming: apply a function across many things\n\n\n\n\n\n\n\n\n\n\n\n\n\nPackage\nPurpose\n\n\n\n\nquarto\nRender Quarto documents from R\n\n\nknitr, rmarkdown\nThe engines behind code-in-document reporting\n\n\nrenv\nProject package management (above)\n\n\nhere\nProject-relative file paths\n\n\nusethis\nHelpers for setting up projects, git, and GitHub from R\n\n\ntargets\nPipeline tool that reruns only what changed (advanced)\n\n\ngt, kableExtra\nBeautiful tables\n\n\n\n\n\n\n\n\n\n\n\n\n\nPackage\nPurpose\n\n\n\n\nstats (built in)\nlm(), glm(), t.test(), nls() and more; learn these first\n\n\nbroom\nTurns model output into tidy data frames\n\n\ntidymodels\nA consistent framework for modeling and machine learning (parsnip, recipes, rsample, yardstick, tune)\n\n\nlme4, lmerTest\nLinear and generalized linear mixed-effects models\n\n\nnlme, mgcv\nMixed models and generalized additive models (GAMs)\n\n\nemmeans\nEstimated marginal means and post-hoc comparisons\n\n\ncar\nRegression diagnostics and ANOVA tools\n\n\nperformance, parameters, easystats\nModel checking and reporting\n\n\nmarginaleffects\nInterpreting model predictions and effects\n\n\nglmnet\nLasso, ridge, and elastic net regression\n\n\n\n\n\n\n\n\n\n\n\n\n\nPackage\nPurpose\n\n\n\n\nsurvival\nCore survival analysis: Kaplan–Meier, Cox proportional hazards\n\n\nsurvminer, ggsurvfit\nSurvival plots\n\n\ncmprsk, tidycmprsk\nCompeting risks\n\n\ngtsummary\nPublication-ready summary and regression tables (“Table 1”)\n\n\npwr, powerSurvEpi\nPower and sample-size calculation\n\n\nMASS\nClassic statistical functions and datasets\n\n\nmeta, metafor\nMeta-analysis\n\n\nepiR, epitools\nEpidemiology tools\n\n\nmice\nMultiple imputation of missing data\n\n\nggdist, patchwork\nVisualizing distributions; combining plots\n\n\n\n\n\n\n\n\n\n\n\n\n\nPackage\nPurpose\n\n\n\n\nbrms\nBayesian regression models in familiar formula syntax (uses Stan)\n\n\nrstanarm\nPre-compiled Bayesian regression models\n\n\nrstan, cmdstanr\nDirect interfaces to Stan\n\n\nbayesplot, posterior, tidybayes\nDiagnostics, summaries, and plotting\n\n\n\nBayesian packages need a C++ compiler toolchain: Xcode tools on Mac, Rtools on Windows (installed by rig).\n\n\n\nInstall the installer first: install.packages(\"BiocManager\"). Then for example:\n\n\n\n\n\n\n\nPackage\nPurpose\n\n\n\n\nBiobase, SummarizedExperiment\nCore data structures for omics data\n\n\nlimma\nLinear models for microarray/RNA-seq expression\n\n\nDESeq2, edgeR\nDifferential expression for RNA-seq counts\n\n\nGenomicRanges\nIntervals on genomes\n\n\nclusterProfiler\nGene set / pathway enrichment\n\n\n\n\n\n\n\n\n\n\n\n\n\nPackage\nPurpose\n\n\n\n\noro.nifti, neuroim2, RNifti\nReading and manipulating NIfTI neuroimaging files\n\n\nfslr, ANTsR\nInterfaces to FSL and ANTs neuroimaging tools (ANTsR is typically installed from GitHub)\n\n\neegUtils, eeguana\nEEG processing and visualization (check whether each is on CRAN or only GitHub before installing)\n\n\nsignal, seewave, wavelets\nFiltering, spectral, and wavelet analysis\n\n\nSTAR\nSpike-train analysis\n\n\nR.matlab\nRead MATLAB .mat files\n\n\nreticulate\nCall Python from R, and use Python objects in R. Lets one document mix both languages\n\n\n\nNeuroscience package availability changes; verify each on CRAN/GitHub.\n(In neuroscience, Python is generally stronger for imaging and electrophysiology; R is generally stronger for statistical modeling of the resulting measurements. Learning to hand data from one to the other is a valuable skill.)\n\n\n\n\n\n\nPackage\nPurpose\n\n\n\n\nreadxl, writexl\nExcel files\n\n\nhaven\nSPSS, Stata, and SAS files\n\n\narrow\nParquet and large datasets\n\n\nDBI, RSQLite, duckdb\nDatabases and SQL\n\n\njanitor\nCleaning messy column names and tabulations\n\n\ndata.table\nVery fast data manipulation (alternative to dplyr)\n\n\n\n\n\n\n\n\n\nPackage\nPurpose\n\n\n\n\ntestthat\nAutomated tests\n\n\nstyler, lintr\nCode formatting and style checks\n\n\ndevtools\nBuilding and checking your own packages\n\n\nbench, profvis\nMeasuring speed and finding bottlenecks\n\n\n\n\n\n\n\n\nOpen a new folder r-practice in Positron, run git init, and renv::init().\nInstall tidyverse and broom, then renv::snapshot().\nWrite a practice.qmd that simulates a linear relationship with noise, fits lm(), tidies the output with broom, and plots with ggplot2. Render it.\nCommit renv.lock, .Rprofile, and practice.qmd. Push to GitHub.\nDelete renv/library, run renv::restore(), and confirm it still renders.",
     "crumbs": [
+      "Home",
+      "Orientation guides",
       "R packages"
     ]
   },
@@ -23,6 +29,8 @@
     "section": "",
     "text": "R is the language and its base installation (managed with rig).\nA package is a bundle of functions, data, and documentation written by others. Most of R’s power comes from packages.\nA library is the folder where installed packages live. install.packages(\"x\") puts a package in a library; library(x) loads it for your current session.\n\nYou install a package once per library, but you load it every session.",
     "crumbs": [
+      "Home",
+      "Orientation guides",
       "R packages"
     ]
   },
@@ -33,6 +41,8 @@
     "section": "",
     "text": "Packages change over time, sometimes in ways that alter results. renv gives each project its own private library and records exact versions in renv.lock, the R counterpart of uv.lock.\n\n\n\nIn Positron: File → Open Folder… on your (new) project folder. In RStudio: File → New Project….\nIn the R console:\n\nrenv::init()\nThis creates renv/, renv.lock, and an .Rprofile.\n\nInstall packages as usual (they go into the project library):\n\ninstall.packages(\"tidyverse\")\n\nAfter installing or updating packages and checking your code still works:\n\nrenv::snapshot()     # record the current package versions in renv.lock\n\nOn another computer, or after cloning a project:\n\nrenv::restore()      # install exactly the versions in renv.lock\nCommit renv.lock and .Rprofile to git. Don’t commit renv/library/ (the .gitignore template here excludes it).\n\n\n\n\nRun renv::status() if something seems out of sync.\nUpdate deliberately: renv::update(\"ggplot2\"), test, then renv::snapshot().\nAdd usethis::use_blank_slate() once so R never saves or restores a hidden workspace.\nUse here::here(\"data\", \"raw\", \"file.csv\") to build file paths from the project root.",
     "crumbs": [
+      "Home",
+      "Orientation guides",
       "R packages"
     ]
   },
@@ -43,6 +53,8 @@
     "section": "",
     "text": "CRAN is the main repository: packages are reviewed and tested. install.packages() uses it.\nBioconductor is a repository of bioinformatics and genomics packages; install with BiocManager::install(\"DESeq2\").\nGitHub hosts development versions: pak::pak(\"user/repo\"). Use sparingly; they are less stable.\n\nBefore relying on a package, check: Is it maintained (recent releases)? Is it documented (vignettes)? Is it widely used? Does it have a paper or a reputable author? An AI assistant may recommend a package that doesn’t exist or is abandoned; always verify it on CRAN or GitHub.",
     "crumbs": [
+      "Home",
+      "Orientation guides",
       "R packages"
     ]
   },
@@ -53,6 +65,8 @@
     "section": "",
     "text": "Install only what you need for the task at hand.\n\n\ninstall.packages(\"tidyverse\") installs a family of packages designed to work together. Core members:\n\n\n\n\n\n\n\nPackage\nPurpose\n\n\n\n\ndplyr\nFilter, select, mutate, group, summarize, and join data frames\n\n\ntidyr\nReshape data between wide and long formats; handle missing values\n\n\nggplot2\nLayered, publication-quality graphics (the grammar of graphics)\n\n\nreadr\nFast reading and writing of CSV and other text files\n\n\ntibble\nA modern data frame\n\n\nstringr\nString manipulation\n\n\nforcats\nWorking with categorical variables (factors)\n\n\nlubridate\nDates and times\n\n\npurrr\nFunctional programming: apply a function across many things\n\n\n\n\n\n\n\n\n\n\n\n\n\nPackage\nPurpose\n\n\n\n\nquarto\nRender Quarto documents from R\n\n\nknitr, rmarkdown\nThe engines behind code-in-document reporting\n\n\nrenv\nProject package management (above)\n\n\nhere\nProject-relative file paths\n\n\nusethis\nHelpers for setting up projects, git, and GitHub from R\n\n\ntargets\nPipeline tool that reruns only what changed (advanced)\n\n\ngt, kableExtra\nBeautiful tables\n\n\n\n\n\n\n\n\n\n\n\n\n\nPackage\nPurpose\n\n\n\n\nstats (built in)\nlm(), glm(), t.test(), nls() and more; learn these first\n\n\nbroom\nTurns model output into tidy data frames\n\n\ntidymodels\nA consistent framework for modeling and machine learning (parsnip, recipes, rsample, yardstick, tune)\n\n\nlme4, lmerTest\nLinear and generalized linear mixed-effects models\n\n\nnlme, mgcv\nMixed models and generalized additive models (GAMs)\n\n\nemmeans\nEstimated marginal means and post-hoc comparisons\n\n\ncar\nRegression diagnostics and ANOVA tools\n\n\nperformance, parameters, easystats\nModel checking and reporting\n\n\nmarginaleffects\nInterpreting model predictions and effects\n\n\nglmnet\nLasso, ridge, and elastic net regression\n\n\n\n\n\n\n\n\n\n\n\n\n\nPackage\nPurpose\n\n\n\n\nsurvival\nCore survival analysis: Kaplan–Meier, Cox proportional hazards\n\n\nsurvminer, ggsurvfit\nSurvival plots\n\n\ncmprsk, tidycmprsk\nCompeting risks\n\n\ngtsummary\nPublication-ready summary and regression tables (“Table 1”)\n\n\npwr, powerSurvEpi\nPower and sample-size calculation\n\n\nMASS\nClassic statistical functions and datasets\n\n\nmeta, metafor\nMeta-analysis\n\n\nepiR, epitools\nEpidemiology tools\n\n\nmice\nMultiple imputation of missing data\n\n\nggdist, patchwork\nVisualizing distributions; combining plots\n\n\n\n\n\n\n\n\n\n\n\n\n\nPackage\nPurpose\n\n\n\n\nbrms\nBayesian regression models in familiar formula syntax (uses Stan)\n\n\nrstanarm\nPre-compiled Bayesian regression models\n\n\nrstan, cmdstanr\nDirect interfaces to Stan\n\n\nbayesplot, posterior, tidybayes\nDiagnostics, summaries, and plotting\n\n\n\nBayesian packages need a C++ compiler toolchain: Xcode tools on Mac, Rtools on Windows (installed by rig).\n\n\n\nInstall the installer first: install.packages(\"BiocManager\"). Then for example:\n\n\n\n\n\n\n\nPackage\nPurpose\n\n\n\n\nBiobase, SummarizedExperiment\nCore data structures for omics data\n\n\nlimma\nLinear models for microarray/RNA-seq expression\n\n\nDESeq2, edgeR\nDifferential expression for RNA-seq counts\n\n\nGenomicRanges\nIntervals on genomes\n\n\nclusterProfiler\nGene set / pathway enrichment\n\n\n\n\n\n\n\n\n\n\n\n\n\nPackage\nPurpose\n\n\n\n\noro.nifti, neuroim2, RNifti\nReading and manipulating NIfTI neuroimaging files\n\n\nfslr, ANTsR\nInterfaces to FSL and ANTs neuroimaging tools (ANTsR is typically installed from GitHub)\n\n\neegUtils, eeguana\nEEG processing and visualization (check whether each is on CRAN or only GitHub before installing)\n\n\nsignal, seewave, wavelets\nFiltering, spectral, and wavelet analysis\n\n\nSTAR\nSpike-train analysis\n\n\nR.matlab\nRead MATLAB .mat files\n\n\nreticulate\nCall Python from R, and use Python objects in R. Lets one document mix both languages\n\n\n\nNeuroscience package availability changes; verify each on CRAN/GitHub.\n(In neuroscience, Python is generally stronger for imaging and electrophysiology; R is generally stronger for statistical modeling of the resulting measurements. Learning to hand data from one to the other is a valuable skill.)\n\n\n\n\n\n\nPackage\nPurpose\n\n\n\n\nreadxl, writexl\nExcel files\n\n\nhaven\nSPSS, Stata, and SAS files\n\n\narrow\nParquet and large datasets\n\n\nDBI, RSQLite, duckdb\nDatabases and SQL\n\n\njanitor\nCleaning messy column names and tabulations\n\n\ndata.table\nVery fast data manipulation (alternative to dplyr)\n\n\n\n\n\n\n\n\n\nPackage\nPurpose\n\n\n\n\ntestthat\nAutomated tests\n\n\nstyler, lintr\nCode formatting and style checks\n\n\ndevtools\nBuilding and checking your own packages\n\n\nbench, profvis\nMeasuring speed and finding bottlenecks",
     "crumbs": [
+      "Home",
+      "Orientation guides",
       "R packages"
     ]
   },
@@ -63,6 +77,8 @@
     "section": "",
     "text": "Open a new folder r-practice in Positron, run git init, and renv::init().\nInstall tidyverse and broom, then renv::snapshot().\nWrite a practice.qmd that simulates a linear relationship with noise, fits lm(), tidies the output with broom, and plots with ggplot2. Render it.\nCommit renv.lock, .Rprofile, and practice.qmd. Push to GitHub.\nDelete renv/library, run renv::restore(), and confirm it still renders.",
     "crumbs": [
+      "Home",
+      "Orientation guides",
       "R packages"
     ]
   },
@@ -73,6 +89,8 @@
     "section": "",
     "text": "← Back to README\nMost “coding problems” for beginners are really file problems: a script can’t find its data, a result got saved somewhere unexpected, or three slightly different copies of the same file exist in three folders. This guide gives you the mental model and habits to avoid those problems. It is worth reading slowly.\n\n\nYour computer stores files in a tree of folders (also called directories). Every file has exactly one location in the tree, described by its path.\n/Users/jane/projects/eeg-study/data/raw/subject01.csv      (macOS)\nC:/Users/jane/projects/eeg-study/data/raw/subject01.csv    (Windows)\nKey ideas:\n\nRoot. The top of the tree (/ on Mac; a drive letter such as C: on Windows).\nHome directory. Your personal area (/Users/jane on Mac, C:\\Users\\jane on Windows). Abbreviated ~ in the terminal on Mac. Your own files should live here.\nAbsolute path. A path starting from the root. It works from anywhere, but it breaks the moment the project moves to another computer.\nRelative path. A path starting from the current working directory, such as data/raw/subject01.csv. It keeps working when the whole project folder is moved or shared. Prefer relative paths.\nWorking directory. The folder a program considers “here”. If your code can’t find a file, the working directory is the first thing to check (getwd() in R; import os; os.getcwd() in Python; pwd in the terminal).\nExtensions. .csv, .R, .py, .qmd tell programs what kind of file it is. Make sure your computer shows them (see your setup guide).\n\n\n\n\n\n\nTask\nmacOS (Terminal)\nWindows (PowerShell)\n\n\n\n\nWhere am I?\npwd\npwd\n\n\nList files\nls -la\nls\n\n\nChange folder\ncd folder\ncd folder\n\n\nUp one level\ncd ..\ncd ..\n\n\nGo home\ncd ~\ncd ~\n\n\nMake a folder\nmkdir name\nmkdir name\n\n\nCopy / move\ncp, mv\ncp, mv\n\n\n\n\n\n\n\nEverything that belongs to a project lives inside one folder (and its subfolders): data, code, documents, figures, and notes. That folder is also the git repository and the folder you open in Positron or RStudio.\nBad pattern (this is the most common one):\nDesktop/analysis.R\nDownloads/data (1).csv\nDocuments/homework/final_FINAL_v2.docx\nDocuments/stuff/plot.png\nGood pattern:\nprojects/\n└── eeg-study/\n    ├── README.md\n    ├── eeg-study.Rproj        (or pyproject.toml)\n    ├── data/\n    │   ├── raw/               # original data: never edited\n    │   └── processed/         # cleaned data produced by code\n    ├── R/  or  src/           # reusable functions\n    ├── analysis/              # Quarto documents and scripts\n    ├── output/\n    │   ├── figures/\n    │   └── tables/\n    └── docs/                  # reference materials, notes\nPrinciples behind this layout:\n\nRaw data are read-only. Never edit the original files. Write code that reads data/raw/ and writes cleaned data to data/processed/. Then anyone (including future you) can rerun the whole thing.\nGenerated things are disposable. Anything in processed/ or output/ can be recreated by running the code. If you can’t recreate it, something is missing from your code.\nDon’t nest too deeply. Two or three levels below the project root is usually enough. Deep nesting makes paths long and hard to navigate.\nDon’t scatter. If you find yourself saying “the data are in my Downloads folder”, move them into the project.\n\n\n\n\n\nMake one parent folder for all projects, such as ~/projects (Mac) or C:\\Users\\&lt;you&gt;\\projects (Windows).\nDo not put projects in cloud-synced folders (OneDrive, iCloud Drive, Dropbox, Google Drive). Sync tools rewrite and lock files in the background, which corrupts git repositories and package environments. Git and GitHub are your backup and sync system.\nDon’t use the Desktop or Downloads for project work. They fill up with clutter and are often synced.\nKeep your course folders (comp_foundations) and your own project folders all as children of the same parent.\n\n\n\n\nGood names are short, descriptive, and boring.\nRules\n\nNo spaces. Use hyphens or underscores: eeg-study, clean_data.R. Spaces force quoting and break many tools.\nLowercase by default. Data.csv and data.csv are different files on some systems and the same on others.\nOnly letters, numbers, -, and _. Avoid & % # ( ) é ñ, emoji, and quotes.\nBe consistent. Pick hyphens or underscores and stick with it.\nUse ISO dates, year first: 2027-02-15, so names sort chronologically.\nZero-pad numbers so they sort correctly: 01_import.R, 02_clean.R, 10_model.R, not 1_, 2_, 10_.\nMake names say what the thing is, not how you feel about it. Avoid final, final2, newest, stuff, untitled. Git tracks versions for you, so you never need analysis_v3_FINAL.R.\n\n\n\n\nInstead of\nUse\n\n\n\n\nMy Analysis (copy).R\n01_import-data.R\n\n\nFigure 1 - final!!.png\nfig01_survival-curves.png\n\n\ndata (1).csv\npatients_2027-01-20.csv\n\n\nHW 3.qmd\nhw03.qmd\n\n\n\nA fuller treatment is Jenny Bryan’s slides, Naming Things, and it’s worth a read.\n\n\n\nIn Positron use File → Open Folder… and choose the project folder. In RStudio use File → New Project… (it creates a .Rproj file). Doing this sets the working directory to the project root, so relative paths behave predictably.\nTwo habits that prevent whole classes of bugs:\n\nNever use setwd() in R scripts, and never hard-code C:/Users/you/... or /Users/you/... in code. Use relative paths or the here package (R: here::here(\"data\", \"raw\", \"file.csv\")), or pathlib in Python (Path(\"data\") / \"raw\" / \"file.csv\").\nDon’t save your workspace. Configure RStudio/Positron to never save or restore .RData. Your code should be able to rebuild everything. (In R: usethis::use_blank_slate().)\n\n\n\n\nA README.md at the project root should answer, in a few lines:\n\nWhat is this project?\nHow do I set up the environment? (e.g., renv::restore(), uv sync)\nHow do I run it? In what order?\nWhere does the data come from?\n\nWriting it for a stranger is the same as writing it for yourself six months from now.\n\n\n\nCommit: code, Quarto documents, small data files that cannot be regenerated, README, lockfiles (renv.lock, uv.lock), configuration.\nDon’t commit (list these in a .gitignore file):\n\nLarge or sensitive data (never commit human-subjects data or anything with identifiers)\nVirtual environments (.venv/) and R library folders (renv/library/)\nGenerated output you can rebuild (*.html from rendering, _freeze/ if you wish, caches)\nOperating-system clutter (.DS_Store, Thumbs.db)\nPasswords, tokens, and API keys\n\n\n\n\n\nCommit early and often with messages that say why: “Handle missing values in age column”, not “update”.\nPush to GitHub at least at the end of every work session. Your laptop can be lost, spilled on, or stolen; GitHub copies survive.\nOne-time habit: keep data you can’t regenerate in a second place too (a university-approved storage service).\nTidy regularly. Delete dead scratch files. If you’re unsure whether a file matters, it probably belongs in docs/ or nowhere.\n\n\n\n\n\nWhere is the working directory when you run your code, and how do you check?\nCould you zip your project folder, email it to a classmate, and have it run? If not, what’s missing or hard-coded?\nDoes any file in the project have a space or final in its name?\nIs there anything in the project you can’t regenerate from the raw data and the code?\n\n\n\n\n\nPython projects and environments\nR projects and packages",
     "crumbs": [
+      "Home",
+      "Orientation guides",
       "File system and projects"
     ]
   },
@@ -83,6 +101,8 @@
     "section": "",
     "text": "Your computer stores files in a tree of folders (also called directories). Every file has exactly one location in the tree, described by its path.\n/Users/jane/projects/eeg-study/data/raw/subject01.csv      (macOS)\nC:/Users/jane/projects/eeg-study/data/raw/subject01.csv    (Windows)\nKey ideas:\n\nRoot. The top of the tree (/ on Mac; a drive letter such as C: on Windows).\nHome directory. Your personal area (/Users/jane on Mac, C:\\Users\\jane on Windows). Abbreviated ~ in the terminal on Mac. Your own files should live here.\nAbsolute path. A path starting from the root. It works from anywhere, but it breaks the moment the project moves to another computer.\nRelative path. A path starting from the current working directory, such as data/raw/subject01.csv. It keeps working when the whole project folder is moved or shared. Prefer relative paths.\nWorking directory. The folder a program considers “here”. If your code can’t find a file, the working directory is the first thing to check (getwd() in R; import os; os.getcwd() in Python; pwd in the terminal).\nExtensions. .csv, .R, .py, .qmd tell programs what kind of file it is. Make sure your computer shows them (see your setup guide).\n\n\n\n\n\n\nTask\nmacOS (Terminal)\nWindows (PowerShell)\n\n\n\n\nWhere am I?\npwd\npwd\n\n\nList files\nls -la\nls\n\n\nChange folder\ncd folder\ncd folder\n\n\nUp one level\ncd ..\ncd ..\n\n\nGo home\ncd ~\ncd ~\n\n\nMake a folder\nmkdir name\nmkdir name\n\n\nCopy / move\ncp, mv\ncp, mv",
     "crumbs": [
+      "Home",
+      "Orientation guides",
       "File system and projects"
     ]
   },
@@ -93,6 +113,8 @@
     "section": "",
     "text": "Everything that belongs to a project lives inside one folder (and its subfolders): data, code, documents, figures, and notes. That folder is also the git repository and the folder you open in Positron or RStudio.\nBad pattern (this is the most common one):\nDesktop/analysis.R\nDownloads/data (1).csv\nDocuments/homework/final_FINAL_v2.docx\nDocuments/stuff/plot.png\nGood pattern:\nprojects/\n└── eeg-study/\n    ├── README.md\n    ├── eeg-study.Rproj        (or pyproject.toml)\n    ├── data/\n    │   ├── raw/               # original data: never edited\n    │   └── processed/         # cleaned data produced by code\n    ├── R/  or  src/           # reusable functions\n    ├── analysis/              # Quarto documents and scripts\n    ├── output/\n    │   ├── figures/\n    │   └── tables/\n    └── docs/                  # reference materials, notes\nPrinciples behind this layout:\n\nRaw data are read-only. Never edit the original files. Write code that reads data/raw/ and writes cleaned data to data/processed/. Then anyone (including future you) can rerun the whole thing.\nGenerated things are disposable. Anything in processed/ or output/ can be recreated by running the code. If you can’t recreate it, something is missing from your code.\nDon’t nest too deeply. Two or three levels below the project root is usually enough. Deep nesting makes paths long and hard to navigate.\nDon’t scatter. If you find yourself saying “the data are in my Downloads folder”, move them into the project.",
     "crumbs": [
+      "Home",
+      "Orientation guides",
       "File system and projects"
     ]
   },
@@ -103,6 +125,8 @@
     "section": "",
     "text": "Make one parent folder for all projects, such as ~/projects (Mac) or C:\\Users\\&lt;you&gt;\\projects (Windows).\nDo not put projects in cloud-synced folders (OneDrive, iCloud Drive, Dropbox, Google Drive). Sync tools rewrite and lock files in the background, which corrupts git repositories and package environments. Git and GitHub are your backup and sync system.\nDon’t use the Desktop or Downloads for project work. They fill up with clutter and are often synced.\nKeep your course folders (comp_foundations) and your own project folders all as children of the same parent.",
     "crumbs": [
+      "Home",
+      "Orientation guides",
       "File system and projects"
     ]
   },
@@ -113,6 +137,8 @@
     "section": "",
     "text": "Good names are short, descriptive, and boring.\nRules\n\nNo spaces. Use hyphens or underscores: eeg-study, clean_data.R. Spaces force quoting and break many tools.\nLowercase by default. Data.csv and data.csv are different files on some systems and the same on others.\nOnly letters, numbers, -, and _. Avoid & % # ( ) é ñ, emoji, and quotes.\nBe consistent. Pick hyphens or underscores and stick with it.\nUse ISO dates, year first: 2027-02-15, so names sort chronologically.\nZero-pad numbers so they sort correctly: 01_import.R, 02_clean.R, 10_model.R, not 1_, 2_, 10_.\nMake names say what the thing is, not how you feel about it. Avoid final, final2, newest, stuff, untitled. Git tracks versions for you, so you never need analysis_v3_FINAL.R.\n\n\n\n\nInstead of\nUse\n\n\n\n\nMy Analysis (copy).R\n01_import-data.R\n\n\nFigure 1 - final!!.png\nfig01_survival-curves.png\n\n\ndata (1).csv\npatients_2027-01-20.csv\n\n\nHW 3.qmd\nhw03.qmd\n\n\n\nA fuller treatment is Jenny Bryan’s slides, Naming Things, and it’s worth a read.",
     "crumbs": [
+      "Home",
+      "Orientation guides",
       "File system and projects"
     ]
   },
@@ -123,6 +149,8 @@
     "section": "",
     "text": "In Positron use File → Open Folder… and choose the project folder. In RStudio use File → New Project… (it creates a .Rproj file). Doing this sets the working directory to the project root, so relative paths behave predictably.\nTwo habits that prevent whole classes of bugs:\n\nNever use setwd() in R scripts, and never hard-code C:/Users/you/... or /Users/you/... in code. Use relative paths or the here package (R: here::here(\"data\", \"raw\", \"file.csv\")), or pathlib in Python (Path(\"data\") / \"raw\" / \"file.csv\").\nDon’t save your workspace. Configure RStudio/Positron to never save or restore .RData. Your code should be able to rebuild everything. (In R: usethis::use_blank_slate().)",
     "crumbs": [
+      "Home",
+      "Orientation guides",
       "File system and projects"
     ]
   },
@@ -133,6 +161,8 @@
     "section": "",
     "text": "A README.md at the project root should answer, in a few lines:\n\nWhat is this project?\nHow do I set up the environment? (e.g., renv::restore(), uv sync)\nHow do I run it? In what order?\nWhere does the data come from?\n\nWriting it for a stranger is the same as writing it for yourself six months from now.",
     "crumbs": [
+      "Home",
+      "Orientation guides",
       "File system and projects"
     ]
   },
@@ -143,6 +173,8 @@
     "section": "",
     "text": "Commit: code, Quarto documents, small data files that cannot be regenerated, README, lockfiles (renv.lock, uv.lock), configuration.\nDon’t commit (list these in a .gitignore file):\n\nLarge or sensitive data (never commit human-subjects data or anything with identifiers)\nVirtual environments (.venv/) and R library folders (renv/library/)\nGenerated output you can rebuild (*.html from rendering, _freeze/ if you wish, caches)\nOperating-system clutter (.DS_Store, Thumbs.db)\nPasswords, tokens, and API keys",
     "crumbs": [
+      "Home",
+      "Orientation guides",
       "File system and projects"
     ]
   },
@@ -153,6 +185,8 @@
     "section": "",
     "text": "Commit early and often with messages that say why: “Handle missing values in age column”, not “update”.\nPush to GitHub at least at the end of every work session. Your laptop can be lost, spilled on, or stolen; GitHub copies survive.\nOne-time habit: keep data you can’t regenerate in a second place too (a university-approved storage service).\nTidy regularly. Delete dead scratch files. If you’re unsure whether a file matters, it probably belongs in docs/ or nowhere.",
     "crumbs": [
+      "Home",
+      "Orientation guides",
       "File system and projects"
     ]
   },
@@ -163,6 +197,8 @@
     "section": "",
     "text": "Where is the working directory when you run your code, and how do you check?\nCould you zip your project folder, email it to a classmate, and have it run? If not, what’s missing or hard-coded?\nDoes any file in the project have a space or final in its name?\nIs there anything in the project you can’t regenerate from the raw data and the code?",
     "crumbs": [
+      "Home",
+      "Orientation guides",
       "File system and projects"
     ]
   },
@@ -173,6 +209,8 @@
     "section": "",
     "text": "Python projects and environments\nR projects and packages",
     "crumbs": [
+      "Home",
+      "Orientation guides",
       "File system and projects"
     ]
   },
@@ -183,6 +221,8 @@
     "section": "",
     "text": "Draft last reviewed: November 2026. Tools change often; if a command fails, see Troubleshooting.\n← Back to README · Using Windows? See the Windows guide.\nThis guide installs everything you need, in a deliberate order. Each step explains what the tool is and why we use it, then gives the commands. Do the steps in order and complete the final check at the end.\nTime estimate: 2–4 hours, mostly waiting for downloads. You need: a Mac running a reasonably recent macOS, an administrator account, and a good internet connection.\n\n\nWhat it is. The Terminal is a program where you type commands instead of clicking. Many developer tools are installed and run this way. It will feel strange for a day or two, then become fast and natural.\nOpen it: press ⌘ Space, type Terminal, press Return.\nA few ground rules:\n\nLines starting with $ below are commands to type; don’t type the $.\nPress Return after each command and wait for the prompt to come back before typing the next.\nCopy-paste is fine, but read each command first so you know what it does.\nWhen asked for a password, nothing appears as you type. That is normal.\n\n\n\n\nWhat it is. A bundle of basic developer tools from Apple, including a compiler. Many R and Python packages are built from source on your machine and need it. It also supplies git.\n$ xcode-select --install\nClick Install in the dialog and wait. If it says the tools are already installed, continue.\n\n\n\nWhat it is. A package manager installs, updates, and removes software from the command line. Homebrew is the standard one for macOS. Using it means upgrading everything later takes one command.\nGo to https://brew.sh and copy the install command shown on the home page into the Terminal. Follow the “Next steps” Homebrew prints at the end (they add Homebrew to your shell’s path). Then close and reopen the Terminal and check:\n$ brew --version\n\n\n\nWhat git is. Git is version control: it records snapshots of your project so you can see what changed, undo mistakes, and try ideas on separate branches. GitHub is a website that stores git repositories online, giving you a backup, a way to share, and a portfolio.\nWhat the GitHub CLI is. gh is a command-line tool that logs you in to GitHub securely. It is much simpler for beginners than setting up SSH keys by hand.\n\nCreate a free account at https://github.com (use a username you would be comfortable putting on a résumé; consider using your school email so you can claim student benefits).\nInstall git and gh:\n\n$ brew install git gh\n\nTell git who you are (use the same email as your GitHub account, or the private “noreply” address in GitHub settings under Emails):\n\n$ git config --global user.name \"Your Name\"\n$ git config --global user.email \"you@example.com\"\n$ git config --global init.defaultBranch main\n\nLog in to GitHub:\n\n$ gh auth login\nChoose GitHub.com, HTTPS, say yes to authenticating git with your credentials, and log in with the web browser.\n\nCheck it worked:\n\n$ gh auth status\n\n\n\nBefore installing more, create the place your projects will live. Read the file system guide first if you haven’t; the short version:\n$ mkdir -p ~/Documents/projects\nDo not keep projects inside iCloud Drive, Dropbox, or OneDrive folders. Syncing software conflicts with git and with package environments and can corrupt both. (On many Macs, Desktop and Documents are synced to iCloud by default. Check System Settings → Apple ID → iCloud → iCloud Drive and, if “Desktop & Documents Folders” is on, create ~/projects instead and use that everywhere you see ~/Documents/projects.)\n\n\n\nWhat R is. A programming language designed for statistics and data analysis. It is the lingua franca of biostatistics.\nWhat rig is. The R Installation Manager. R releases a new minor version every year, and projects sometimes need an older one. rig lets you install several versions side by side and choose which one is the default. It’s the recommended way to install R, rather than downloading it from a website.\n$ brew tap r-lib/rig\n$ brew install --cask rig\nInstall the current R release and look at what you have:\n$ rig add release\n$ rig list\nThe version marked with * is your default. To switch later: rig default &lt;version&gt;.\nTest it:\n$ R --version\n\n\nStart R in the Terminal by typing R, then run the following, and quit with q() (answer n when asked to save the workspace image):\ninstall.packages(c(\"tidyverse\", \"renv\", \"quarto\", \"rmarkdown\", \"knitr\", \"usethis\", \"here\"))\n(This takes several minutes. Packages are mostly installed as pre-built binaries on macOS.)\nWhat renv is. renv gives each project its own private library of R packages plus a lockfile recording exact versions, so your analysis keeps working over time. You’ll use it in every project; see the R guide.\n\n\n\n\nWhat Python is. A general-purpose language with an enormous scientific ecosystem (NumPy, pandas, SciPy, scikit-learn, and the neuroimaging libraries). It is standard in neuroscience and machine learning.\nWhat uv is. A fast tool that installs Python versions, creates a virtual environment for each project (an isolated set of packages, so projects don’t interfere with each other), installs packages, and records exact versions in a lockfile. It plays the combined role of rig and renv for Python.\n\nWhy not Anaconda/conda? It is still common in labs, but it is heavier and a frequent source of confusing “which Python am I using?” problems for beginners. Most scientific Python packages install fine with uv. If you later need software that isn’t a Python package (some bioinformatics tools, for example), look at pixi, which can manage both. See the Python guide.\n\n$ brew install uv\n$ uv --version\nYou do not install Python separately; uv does it for you per project. To install a specific Python and make it available now:\n$ uv python install 3.12\n$ uv python list --only-installed\n\n\n\nWhat it is. A publishing system that weaves together text, code (R, Python, and more), and the results of running that code in a single document, which can be rendered to HTML, PDF, Word, slides, or a website. All the tutorials here are Quarto documents (.qmd), and you will write your reports and your project in Quarto too.\n$ brew install --cask quarto\n$ quarto --version\n$ quarto check\nquarto check reports whether Quarto can find R and Python. Don’t worry if Python/Jupyter shows as missing yet; you’ll set that up per project in the Python guide. (Positron also bundles its own copy of Quarto, but installing it yourself means you can use it from the Terminal and control the version.)\n\n\n\nWhat an IDE is. An integrated development environment is an editor designed for programming. It combines a code editor, a console where code runs, a file browser, a plots pane, a data viewer, and git tools.\nPositron is a newer IDE from Posit built specifically for data science in both R and Python, with first-class Quarto support. It is our primary editor.\n$ brew install --cask positron\nRStudio is the long-established R-focused IDE. It’s optional, but you will see it everywhere (in textbooks, lab computers, and online help), so it’s worth installing:\n$ brew install --cask rstudio\nOpen Positron from the Applications folder. On first launch it should find your R (installed with rig) and Python. Use File → Open Folder… to open a project folder, and explore the Console, Variables, Plots, and Terminal panes.\n\n\n\n\nOpen the Command Palette (⇧⌘P) → “Preferences: Open Settings” and search for these:\n\nTurn on auto-save (Files: Auto Save → afterDelay).\nSet Editor: Rulers to 80 as a gentle line-length guide.\n\nMake hidden files visible in Finder with ⇧⌘. (period); you’ll need this for .gitignore and .venv.\nAlways open a project folder (not individual loose files) in Positron. This is central to good habits; see the file system guide.\n\n\n\n\nCreate a throwaway test project and render a Quarto file in each language.\n$ cd ~/Documents/projects\n$ mkdir setup-check && cd setup-check\n$ uv init --bare\n$ uv add jupyter pandas matplotlib\nCopy the sample file check.qmd into the setup-check folder (on GitHub, open the file, click the Raw button, and save the page as check.qmd; or ask your mentor for a copy). It contains a short Python code cell that prints your Python version and the version of pandas.\nThen render it:\n$ uv run quarto render check.qmd\nA check.html file should appear and open in a browser. Next, in R, confirm packages load:\n$ Rscript -e 'library(tidyverse); library(renv); sessionInfo()'\nFinally confirm git and GitHub:\n$ git --version\n$ gh auth status\nIf all of these work, you’re done. Email your mentor the output of quarto check, rig list, uv --version, and gh auth status. Delete the setup-check folder when finished.\n\n\n\n\n“command not found: brew” (or rig, uv, quarto). Close and reopen the Terminal. If it persists, the installer’s “next steps” (path setup) weren’t completed; re-run that part.\nA package fails to install with compiler errors. Confirm Step 1 finished (xcode-select -p should print a path). Copy the first error, not the last, when asking for help.\nApple silicon vs. Intel. Both work; rig and uv choose the right builds automatically. Run uname -m (arm64 or x86_64) if someone asks.\nPermission denied errors. Do not fix these by running commands with sudo unless an official instruction says to. Ask first.\nKeeping things up to date (do this a few times per semester):\n$ brew update && brew upgrade\n$ rig add release     # when a new R version is released\n\n\n\n\nRead Your computer’s file system and how to organize projects.",
     "crumbs": [
+      "Home",
+      "Setup",
       "Mac setup"
     ]
   },
@@ -193,6 +233,8 @@
     "section": "",
     "text": "What it is. The Terminal is a program where you type commands instead of clicking. Many developer tools are installed and run this way. It will feel strange for a day or two, then become fast and natural.\nOpen it: press ⌘ Space, type Terminal, press Return.\nA few ground rules:\n\nLines starting with $ below are commands to type; don’t type the $.\nPress Return after each command and wait for the prompt to come back before typing the next.\nCopy-paste is fine, but read each command first so you know what it does.\nWhen asked for a password, nothing appears as you type. That is normal.",
     "crumbs": [
+      "Home",
+      "Setup",
       "Mac setup"
     ]
   },
@@ -203,6 +245,8 @@
     "section": "",
     "text": "What it is. A bundle of basic developer tools from Apple, including a compiler. Many R and Python packages are built from source on your machine and need it. It also supplies git.\n$ xcode-select --install\nClick Install in the dialog and wait. If it says the tools are already installed, continue.",
     "crumbs": [
+      "Home",
+      "Setup",
       "Mac setup"
     ]
   },
@@ -213,6 +257,8 @@
     "section": "",
     "text": "What it is. A package manager installs, updates, and removes software from the command line. Homebrew is the standard one for macOS. Using it means upgrading everything later takes one command.\nGo to https://brew.sh and copy the install command shown on the home page into the Terminal. Follow the “Next steps” Homebrew prints at the end (they add Homebrew to your shell’s path). Then close and reopen the Terminal and check:\n$ brew --version",
     "crumbs": [
+      "Home",
+      "Setup",
       "Mac setup"
     ]
   },
@@ -223,6 +269,8 @@
     "section": "",
     "text": "What git is. Git is version control: it records snapshots of your project so you can see what changed, undo mistakes, and try ideas on separate branches. GitHub is a website that stores git repositories online, giving you a backup, a way to share, and a portfolio.\nWhat the GitHub CLI is. gh is a command-line tool that logs you in to GitHub securely. It is much simpler for beginners than setting up SSH keys by hand.\n\nCreate a free account at https://github.com (use a username you would be comfortable putting on a résumé; consider using your school email so you can claim student benefits).\nInstall git and gh:\n\n$ brew install git gh\n\nTell git who you are (use the same email as your GitHub account, or the private “noreply” address in GitHub settings under Emails):\n\n$ git config --global user.name \"Your Name\"\n$ git config --global user.email \"you@example.com\"\n$ git config --global init.defaultBranch main\n\nLog in to GitHub:\n\n$ gh auth login\nChoose GitHub.com, HTTPS, say yes to authenticating git with your credentials, and log in with the web browser.\n\nCheck it worked:\n\n$ gh auth status",
     "crumbs": [
+      "Home",
+      "Setup",
       "Mac setup"
     ]
   },
@@ -233,6 +281,8 @@
     "section": "",
     "text": "Before installing more, create the place your projects will live. Read the file system guide first if you haven’t; the short version:\n$ mkdir -p ~/Documents/projects\nDo not keep projects inside iCloud Drive, Dropbox, or OneDrive folders. Syncing software conflicts with git and with package environments and can corrupt both. (On many Macs, Desktop and Documents are synced to iCloud by default. Check System Settings → Apple ID → iCloud → iCloud Drive and, if “Desktop & Documents Folders” is on, create ~/projects instead and use that everywhere you see ~/Documents/projects.)",
     "crumbs": [
+      "Home",
+      "Setup",
       "Mac setup"
     ]
   },
@@ -243,6 +293,8 @@
     "section": "",
     "text": "What R is. A programming language designed for statistics and data analysis. It is the lingua franca of biostatistics.\nWhat rig is. The R Installation Manager. R releases a new minor version every year, and projects sometimes need an older one. rig lets you install several versions side by side and choose which one is the default. It’s the recommended way to install R, rather than downloading it from a website.\n$ brew tap r-lib/rig\n$ brew install --cask rig\nInstall the current R release and look at what you have:\n$ rig add release\n$ rig list\nThe version marked with * is your default. To switch later: rig default &lt;version&gt;.\nTest it:\n$ R --version\n\n\nStart R in the Terminal by typing R, then run the following, and quit with q() (answer n when asked to save the workspace image):\ninstall.packages(c(\"tidyverse\", \"renv\", \"quarto\", \"rmarkdown\", \"knitr\", \"usethis\", \"here\"))\n(This takes several minutes. Packages are mostly installed as pre-built binaries on macOS.)\nWhat renv is. renv gives each project its own private library of R packages plus a lockfile recording exact versions, so your analysis keeps working over time. You’ll use it in every project; see the R guide.",
     "crumbs": [
+      "Home",
+      "Setup",
       "Mac setup"
     ]
   },
@@ -253,6 +305,8 @@
     "section": "",
     "text": "What Python is. A general-purpose language with an enormous scientific ecosystem (NumPy, pandas, SciPy, scikit-learn, and the neuroimaging libraries). It is standard in neuroscience and machine learning.\nWhat uv is. A fast tool that installs Python versions, creates a virtual environment for each project (an isolated set of packages, so projects don’t interfere with each other), installs packages, and records exact versions in a lockfile. It plays the combined role of rig and renv for Python.\n\nWhy not Anaconda/conda? It is still common in labs, but it is heavier and a frequent source of confusing “which Python am I using?” problems for beginners. Most scientific Python packages install fine with uv. If you later need software that isn’t a Python package (some bioinformatics tools, for example), look at pixi, which can manage both. See the Python guide.\n\n$ brew install uv\n$ uv --version\nYou do not install Python separately; uv does it for you per project. To install a specific Python and make it available now:\n$ uv python install 3.12\n$ uv python list --only-installed",
     "crumbs": [
+      "Home",
+      "Setup",
       "Mac setup"
     ]
   },
@@ -263,6 +317,8 @@
     "section": "",
     "text": "What it is. A publishing system that weaves together text, code (R, Python, and more), and the results of running that code in a single document, which can be rendered to HTML, PDF, Word, slides, or a website. All the tutorials here are Quarto documents (.qmd), and you will write your reports and your project in Quarto too.\n$ brew install --cask quarto\n$ quarto --version\n$ quarto check\nquarto check reports whether Quarto can find R and Python. Don’t worry if Python/Jupyter shows as missing yet; you’ll set that up per project in the Python guide. (Positron also bundles its own copy of Quarto, but installing it yourself means you can use it from the Terminal and control the version.)",
     "crumbs": [
+      "Home",
+      "Setup",
       "Mac setup"
     ]
   },
@@ -273,6 +329,8 @@
     "section": "",
     "text": "What an IDE is. An integrated development environment is an editor designed for programming. It combines a code editor, a console where code runs, a file browser, a plots pane, a data viewer, and git tools.\nPositron is a newer IDE from Posit built specifically for data science in both R and Python, with first-class Quarto support. It is our primary editor.\n$ brew install --cask positron\nRStudio is the long-established R-focused IDE. It’s optional, but you will see it everywhere (in textbooks, lab computers, and online help), so it’s worth installing:\n$ brew install --cask rstudio\nOpen Positron from the Applications folder. On first launch it should find your R (installed with rig) and Python. Use File → Open Folder… to open a project folder, and explore the Console, Variables, Plots, and Terminal panes.",
     "crumbs": [
+      "Home",
+      "Setup",
       "Mac setup"
     ]
   },
@@ -283,6 +341,8 @@
     "section": "",
     "text": "Open the Command Palette (⇧⌘P) → “Preferences: Open Settings” and search for these:\n\nTurn on auto-save (Files: Auto Save → afterDelay).\nSet Editor: Rulers to 80 as a gentle line-length guide.\n\nMake hidden files visible in Finder with ⇧⌘. (period); you’ll need this for .gitignore and .venv.\nAlways open a project folder (not individual loose files) in Positron. This is central to good habits; see the file system guide.",
     "crumbs": [
+      "Home",
+      "Setup",
       "Mac setup"
     ]
   },
@@ -293,6 +353,8 @@
     "section": "",
     "text": "Create a throwaway test project and render a Quarto file in each language.\n$ cd ~/Documents/projects\n$ mkdir setup-check && cd setup-check\n$ uv init --bare\n$ uv add jupyter pandas matplotlib\nCopy the sample file check.qmd into the setup-check folder (on GitHub, open the file, click the Raw button, and save the page as check.qmd; or ask your mentor for a copy). It contains a short Python code cell that prints your Python version and the version of pandas.\nThen render it:\n$ uv run quarto render check.qmd\nA check.html file should appear and open in a browser. Next, in R, confirm packages load:\n$ Rscript -e 'library(tidyverse); library(renv); sessionInfo()'\nFinally confirm git and GitHub:\n$ git --version\n$ gh auth status\nIf all of these work, you’re done. Email your mentor the output of quarto check, rig list, uv --version, and gh auth status. Delete the setup-check folder when finished.",
     "crumbs": [
+      "Home",
+      "Setup",
       "Mac setup"
     ]
   },
@@ -303,6 +365,8 @@
     "section": "",
     "text": "“command not found: brew” (or rig, uv, quarto). Close and reopen the Terminal. If it persists, the installer’s “next steps” (path setup) weren’t completed; re-run that part.\nA package fails to install with compiler errors. Confirm Step 1 finished (xcode-select -p should print a path). Copy the first error, not the last, when asking for help.\nApple silicon vs. Intel. Both work; rig and uv choose the right builds automatically. Run uname -m (arm64 or x86_64) if someone asks.\nPermission denied errors. Do not fix these by running commands with sudo unless an official instruction says to. Ask first.\nKeeping things up to date (do this a few times per semester):\n$ brew update && brew upgrade\n$ rig add release     # when a new R version is released",
     "crumbs": [
+      "Home",
+      "Setup",
       "Mac setup"
     ]
   },
@@ -313,6 +377,8 @@
     "section": "",
     "text": "Read Your computer’s file system and how to organize projects.",
     "crumbs": [
+      "Home",
+      "Setup",
       "Mac setup"
     ]
   },
@@ -321,112 +387,182 @@
     "href": "CONTRIBUTING.html",
     "title": "Contributing and maintaining",
     "section": "",
-    "text": "Install Quarto, then from the repository root:\nquarto preview\n\n\n\n\nCreate tutorials/NN-topic-name.qmd (zero-padded number, lowercase, hyphens).\nInclude learning goals, worked examples, exercises, and a short “check your understanding” section.\nLink it from the topic table in README.md, and add it to the sidebar in _quarto.yml if desired.\nIf a companion resource has a relevant chapter, add a “Further reading” box at the end linking to it (link only to pages that exist).\nIf the tutorial needs packages, record them with uv add / renv::snapshot() in a project-level environment.\n\n\n\n\nOpen an issue at https://github.com/jmgraham30/comp_foundations/issues with your operating system, the step, and the exact error message.\n\n\n\nEach setup guide has a “last reviewed” date. When you verify the instructions on a new OS version or tool release, update it."
+    "text": "Install Quarto, then from the repository root:\nquarto preview\n\n\n\nThe site at https://computational-foundations.netlify.app/ is served from the committed _site/ folder, so render before you commit:\nquarto render\ngit add -A\ngit commit -m \"Describe the change\"\ngit push\nIf you forget to render, the website will not show your changes.\n\n\n\n\nCreate tutorials/NN-topic-name.qmd (zero-padded number, lowercase, hyphens).\nInclude learning goals, worked examples, exercises, and a short “check your understanding” section.\nLink it from the topic table in README.md, and add it to the sidebar in _quarto.yml if desired.\nIf a companion resource has a relevant chapter, add a “Further reading” box at the end linking to it (link only to pages that exist).\nIf the tutorial needs packages, record them with uv add / renv::snapshot() in a project-level environment.\n\n\n\n\nOpen an issue at https://github.com/jmgraham30/comp_foundations/issues with your operating system, the step, and the exact error message.\n\n\n\nEach setup guide has a “last reviewed” date. When you verify the instructions on a new OS version or tool release, update it.",
+    "crumbs": [
+      "Home",
+      "About",
+      "Contributing"
+    ]
   },
   {
     "objectID": "CONTRIBUTING.html#previewing-the-site-locally",
     "href": "CONTRIBUTING.html#previewing-the-site-locally",
     "title": "Contributing and maintaining",
     "section": "",
-    "text": "Install Quarto, then from the repository root:\nquarto preview"
+    "text": "Install Quarto, then from the repository root:\nquarto preview",
+    "crumbs": [
+      "Home",
+      "About",
+      "Contributing"
+    ]
+  },
+  {
+    "objectID": "CONTRIBUTING.html#publishing-the-website",
+    "href": "CONTRIBUTING.html#publishing-the-website",
+    "title": "Contributing and maintaining",
+    "section": "",
+    "text": "The site at https://computational-foundations.netlify.app/ is served from the committed _site/ folder, so render before you commit:\nquarto render\ngit add -A\ngit commit -m \"Describe the change\"\ngit push\nIf you forget to render, the website will not show your changes.",
+    "crumbs": [
+      "Home",
+      "About",
+      "Contributing"
+    ]
   },
   {
     "objectID": "CONTRIBUTING.html#adding-a-tutorial",
     "href": "CONTRIBUTING.html#adding-a-tutorial",
     "title": "Contributing and maintaining",
     "section": "",
-    "text": "Create tutorials/NN-topic-name.qmd (zero-padded number, lowercase, hyphens).\nInclude learning goals, worked examples, exercises, and a short “check your understanding” section.\nLink it from the topic table in README.md, and add it to the sidebar in _quarto.yml if desired.\nIf a companion resource has a relevant chapter, add a “Further reading” box at the end linking to it (link only to pages that exist).\nIf the tutorial needs packages, record them with uv add / renv::snapshot() in a project-level environment."
+    "text": "Create tutorials/NN-topic-name.qmd (zero-padded number, lowercase, hyphens).\nInclude learning goals, worked examples, exercises, and a short “check your understanding” section.\nLink it from the topic table in README.md, and add it to the sidebar in _quarto.yml if desired.\nIf a companion resource has a relevant chapter, add a “Further reading” box at the end linking to it (link only to pages that exist).\nIf the tutorial needs packages, record them with uv add / renv::snapshot() in a project-level environment.",
+    "crumbs": [
+      "Home",
+      "About",
+      "Contributing"
+    ]
   },
   {
     "objectID": "CONTRIBUTING.html#reporting-problems",
     "href": "CONTRIBUTING.html#reporting-problems",
     "title": "Contributing and maintaining",
     "section": "",
-    "text": "Open an issue at https://github.com/jmgraham30/comp_foundations/issues with your operating system, the step, and the exact error message."
+    "text": "Open an issue at https://github.com/jmgraham30/comp_foundations/issues with your operating system, the step, and the exact error message.",
+    "crumbs": [
+      "Home",
+      "About",
+      "Contributing"
+    ]
   },
   {
     "objectID": "CONTRIBUTING.html#keeping-setup-guides-current",
     "href": "CONTRIBUTING.html#keeping-setup-guides-current",
     "title": "Contributing and maintaining",
     "section": "",
-    "text": "Each setup guide has a “last reviewed” date. When you verify the instructions on a new OS version or tool release, update it."
+    "text": "Each setup guide has a “last reviewed” date. When you verify the instructions on a new OS version or tool release, update it.",
+    "crumbs": [
+      "Home",
+      "About",
+      "Contributing"
+    ]
   },
   {
     "objectID": "index.html",
     "href": "index.html",
     "title": "Computational Foundations for Biostatistics and Neuroscience",
     "section": "",
-    "text": "Self-guided tutorials for learning the computing and coding skills that matter most for graduate study in biostatistics, neuroscience, and related fields, using R, Python, and Quarto.\nOriginally developed for an Honors Tutorial in the Department of Mathematics at the University of Scranton, and written so that any student with similar goals can work through it.\n\nWebsite: https://computational-foundations.netlify.app/\nStatus: under active development. Setup guides and orientation documents come first; tutorial modules are added over time (see Topics).\n\n\n\n\nUndergraduates (typically in mathematics, statistics, neuroscience, biology, or computer science) who expect to do quantitative research or graduate work and want a solid, practical grounding in scientific and statistical computing. No prior programming experience is assumed, but curiosity and patience are.\n\n\n\n\nDo the Setup (this can take several hours; do it before the term begins and ask for help early).\nRead the orientation guides on your computer’s file system and on organizing projects. These habits matter more than any single package.\nWork through the Topics in order, using the Quarto tutorials. Each tutorial is meant to be run and edited, not just read: type the code yourself, change it, break it, and fix it.\nKeep a learning log and build your semester project as you go (see Project and expectations).\n\n\n\n\nChoose the guide for your computer. Both guides install the same toolkit in the same order and explain what each tool is and why we use it.\n\n\n\nYour computer\nGuide\n\n\n\n\nmacOS\nMac setup\n\n\nWindows 10/11\nWindows setup\n\n\n\n\n\n\n\n\n\n\n\n\n\nTool\nWhat it is\nWhy we use it\n\n\n\n\nTerminal\nA text interface for giving your computer commands\nMany tools below are driven from it; it is also how you work on remote servers\n\n\nHomebrew (Mac) / winget (Windows)\nA package manager for your operating system\nInstall, update, and remove software with one command instead of hunting for installers\n\n\ngit\nVersion control: a complete history of every change to your files\nLets you undo mistakes, work on ideas safely, and share work\n\n\nGitHub and GitHub CLI (gh)\nA website that hosts git repositories, and a command-line tool to log in to it\nBackup, collaboration, and a portfolio of your work\n\n\nrig\nThe R Installation Manager\nInstalls and switches between R versions without breaking things\n\n\nR\nA language built for statistics and data analysis\nThe standard in biostatistics\n\n\nrenv\nAn R package that gives each project its own package library and a lockfile\nReproducibility: your project works the same next year, or on someone else’s computer\n\n\nuv\nA fast manager for Python versions, virtual environments, and packages\nDoes for Python what rig and renv do together for R\n\n\nPython\nA general-purpose language with a rich scientific ecosystem\nStandard in neuroscience, machine learning, and many data pipelines\n\n\nQuarto\nA publishing system that combines text, code, and results in one document\nEvery tutorial here is a Quarto document, and you will write your reports with it\n\n\nPositron\nAn IDE (integrated development environment) for data science in R and Python\nOur primary editor\n\n\nRStudio\nA long-standing IDE focused on R\nOptional alternative; widely used, so you should recognize it\n\n\n\nTwo other tools you will hear about are covered as short side notes in the setup guides rather than installed on day one: pixi (an alternative environment manager that also handles non-Python software, useful for some bioinformatics tools) and conda/Miniconda (older, still common in labs).\n\n\n\n\nRead these early and return to them often.\n\nYour computer’s file system and how to organize projects: where files live, naming rules, project folder structure, and habits that prevent lost work.\nPython projects and environments: creating a project with its own environment and installing the scientific Python stack with uv.\nR projects and packages: working with R projects and renv, plus a guide to the most useful R packages for statistics and neuroscience.\nUsing AI responsibly as a coding assistant: how to use AI tools to learn faster instead of learning less.\n\n\n\n\nThis is the planned syllabus. Items link to tutorials as they are written; unlinked topics are planned. Core topics are for everyone; Elective topics are chosen with your mentor based on your interests.\n\n\n\nNo.\nTopic\nTrack\nTutorial\n\n\n\n\n1\nThe command line and the file system\nCore\nplanned\n\n\n2\nGit and GitHub workflow\nCore\nplanned\n\n\n3\nR fundamentals\nCore\nplanned\n\n\n4\nPython fundamentals\nCore\nplanned\n\n\n5\nData wrangling with tidyverse (R) and pandas/polars (Python)\nCore\nplanned\n\n\n6\nData visualization: ggplot2 (R) and matplotlib/seaborn (Python)\nCore\nplanned\n\n\n7\nReproducible reporting with Quarto\nCore\nplanned\n\n\n8\nWriting functions, debugging, and testing\nCore\nplanned\n\n\n9\nResponsible use of AI coding assistants (revisited throughout)\nCore\nguide, tutorial planned\n\n\n10\nStatistical computing: simulation, bootstrap, permutation tests\nCore\nplanned\n\n\n11\nRegression and generalized linear models in R and Python\nCore\nplanned\n\n\n12\nData formats and file I/O (CSV, Parquet, HDF5)\nCore\nplanned\n\n\n13\nData ethics, privacy, and working with human-subjects data\nCore\nplanned\n\n\n14\nSurvival analysis and clinical-trial data\nElective (biostatistics)\nplanned\n\n\n15\nMixed-effects models\nElective (biostatistics)\nplanned\n\n\n16\nBioconductor and genomic data\nElective (biostatistics)\nplanned\n\n\n17\nTime series and signal processing; EEG/MEG with MNE-Python\nElective (neuroscience)\nplanned\n\n\n18\nNeuroimaging data with nibabel and nilearn\nElective (neuroscience)\nplanned\n\n\n19\nIntroductory machine learning with scikit-learn and tidymodels\nElective\nplanned\n\n\n20\nBayesian computation (brms/Stan, PyMC)\nElective\nplanned\n\n\n21\nSQL basics; working on remote servers and HPC clusters\nElective\nplanned\n\n\n\nTopics will be reordered and refined as the materials are written. Tutorials will point to related chapters in the companion resources where helpful.\n\n\n\nTwo related projects by the same author cover the statistics side of what you will practice here. They are optional: this repository is designed to stand on its own and be worked through in order, and you do not need either one to complete it. Use them as further reading, or as a place to look something up.\n\n\n\nResource\nWhat it is\nGood for\n\n\n\n\nStats Field Guide\nA quick-reference guide to statistics and R for biology and neuroscience students; a look-up reference, not a textbook\nChoosing a method, experimental design and power, permutation and bootstrap, reporting results\n\n\nRegression Models in R\nA Quarto book of self-study and reference notes on regression models, each in frequentist and Bayesian form (R only)\nLinear models, GLMs, mixed models, GAMs, and Bayesian modeling with brms\n\n\n\nWhere they are relevant, individual tutorials end with a “Further reading” box pointing to specific chapters. Note that setup instructions in this repository are the current ones; if the other sites give different installation steps, follow the guides here.\n\n\n\nFor an Honors Tutorial (or any extended use of these materials) we suggest:\n\nA learning log: a short dated entry each week on what you did, what confused you, and what you would do differently.\nA semester project: analyze a public dataset (for example a clinical or cohort dataset, or an open EEG/fMRI dataset), developing it as you complete each module. Keep it in its own git repository on GitHub.\nA weekly meeting with your mentor to discuss your code and decisions, not just your results.\nA final reflection or short presentation of the project.\n\nDetails are set by the mentor for each student.\n\n\n\ncomp_foundations/\n├── README.md             # this file\n├── docs/                 # setup and orientation guides (Markdown)\n├── tutorials/            # Quarto tutorials (.qmd)\n├── _quarto.yml           # Quarto website configuration\n└── .github/workflows/    # publishes the website to GitHub Pages\nThe same materials can be rendered as a website with quarto preview (see Contributing).\n\n\n\nTools change quickly, and an instruction that worked last term may be out of date. If a step fails, first read the error message carefully, then ask your mentor. Please also open an issue describing your operating system, the step, and the exact error so the guide can be fixed for the next student.\n\n\n\nText and tutorials are licensed under CC BY 4.0; code is under the MIT License. See LICENSE.md."
+    "text": "Self-guided tutorials for learning the computing and coding skills that matter most for graduate study in biostatistics, neuroscience, and related fields, using R, Python, and Quarto.\nOriginally developed for an Honors Tutorial in the Department of Mathematics at the University of Scranton, and written so that any student with similar goals can work through it.\n\nWebsite: https://computational-foundations.netlify.app/\nStatus: under active development. Setup guides and orientation documents come first; tutorial modules are added over time (see Topics).\n\n\n\n\nUndergraduates (typically in mathematics, statistics, neuroscience, biology, or computer science) who expect to do quantitative research or graduate work and want a solid, practical grounding in scientific and statistical computing. No prior programming experience is assumed, but curiosity and patience are.\n\n\n\n\nDo the Setup (this can take several hours; do it before the term begins and ask for help early).\nRead the orientation guides on your computer’s file system and on organizing projects. These habits matter more than any single package.\nWork through the Topics in order, using the Quarto tutorials. Each tutorial is meant to be run and edited, not just read: type the code yourself, change it, break it, and fix it.\nKeep a learning log and build your semester project as you go (see Project and expectations).\n\n\n\n\nChoose the guide for your computer. Both guides install the same toolkit in the same order and explain what each tool is and why we use it.\n\n\n\nYour computer\nGuide\n\n\n\n\nmacOS\nMac setup\n\n\nWindows 10/11\nWindows setup\n\n\n\n\n\n\n\n\n\n\n\n\n\nTool\nWhat it is\nWhy we use it\n\n\n\n\nTerminal\nA text interface for giving your computer commands\nMany tools below are driven from it; it is also how you work on remote servers\n\n\nHomebrew (Mac) / winget (Windows)\nA package manager for your operating system\nInstall, update, and remove software with one command instead of hunting for installers\n\n\ngit\nVersion control: a complete history of every change to your files\nLets you undo mistakes, work on ideas safely, and share work\n\n\nGitHub and GitHub CLI (gh)\nA website that hosts git repositories, and a command-line tool to log in to it\nBackup, collaboration, and a portfolio of your work\n\n\nrig\nThe R Installation Manager\nInstalls and switches between R versions without breaking things\n\n\nR\nA language built for statistics and data analysis\nThe standard in biostatistics\n\n\nrenv\nAn R package that gives each project its own package library and a lockfile\nReproducibility: your project works the same next year, or on someone else’s computer\n\n\nuv\nA fast manager for Python versions, virtual environments, and packages\nDoes for Python what rig and renv do together for R\n\n\nPython\nA general-purpose language with a rich scientific ecosystem\nStandard in neuroscience, machine learning, and many data pipelines\n\n\nQuarto\nA publishing system that combines text, code, and results in one document\nEvery tutorial here is a Quarto document, and you will write your reports with it\n\n\nPositron\nAn IDE (integrated development environment) for data science in R and Python\nOur primary editor\n\n\nRStudio\nA long-standing IDE focused on R\nOptional alternative; widely used, so you should recognize it\n\n\n\nTwo other tools you will hear about are covered as short side notes in the setup guides rather than installed on day one: pixi (an alternative environment manager that also handles non-Python software, useful for some bioinformatics tools) and conda/Miniconda (older, still common in labs).\n\n\n\n\nRead these early and return to them often.\n\nYour computer’s file system and how to organize projects: where files live, naming rules, project folder structure, and habits that prevent lost work.\nPython projects and environments: creating a project with its own environment and installing the scientific Python stack with uv.\nR projects and packages: working with R projects and renv, plus a guide to the most useful R packages for statistics and neuroscience.\nUsing AI responsibly as a coding assistant: how to use AI tools to learn faster instead of learning less.\n\n\n\n\nThis is the planned syllabus. Items link to tutorials as they are written; unlinked topics are planned. Core topics are for everyone; Elective topics are chosen with your mentor based on your interests.\n\n\n\nNo.\nTopic\nTrack\nTutorial\n\n\n\n\n1\nThe command line and the file system\nCore\nplanned\n\n\n2\nGit and GitHub workflow\nCore\nplanned\n\n\n3\nR fundamentals\nCore\nplanned\n\n\n4\nPython fundamentals\nCore\nplanned\n\n\n5\nData wrangling with tidyverse (R) and pandas/polars (Python)\nCore\nplanned\n\n\n6\nData visualization: ggplot2 (R) and matplotlib/seaborn (Python)\nCore\nplanned\n\n\n7\nReproducible reporting with Quarto\nCore\nplanned\n\n\n8\nWriting functions, debugging, and testing\nCore\nplanned\n\n\n9\nResponsible use of AI coding assistants (revisited throughout)\nCore\nguide, tutorial planned\n\n\n10\nStatistical computing: simulation, bootstrap, permutation tests\nCore\nplanned\n\n\n11\nRegression and generalized linear models in R and Python\nCore\nplanned\n\n\n12\nData formats and file I/O (CSV, Parquet, HDF5)\nCore\nplanned\n\n\n13\nData ethics, privacy, and working with human-subjects data\nCore\nplanned\n\n\n14\nSurvival analysis and clinical-trial data\nElective (biostatistics)\nplanned\n\n\n15\nMixed-effects models\nElective (biostatistics)\nplanned\n\n\n16\nBioconductor and genomic data\nElective (biostatistics)\nplanned\n\n\n17\nTime series and signal processing; EEG/MEG with MNE-Python\nElective (neuroscience)\nplanned\n\n\n18\nNeuroimaging data with nibabel and nilearn\nElective (neuroscience)\nplanned\n\n\n19\nIntroductory machine learning with scikit-learn and tidymodels\nElective\nplanned\n\n\n20\nBayesian computation (brms/Stan, PyMC)\nElective\nplanned\n\n\n21\nSQL basics; working on remote servers and HPC clusters\nElective\nplanned\n\n\n\nTopics will be reordered and refined as the materials are written. Tutorials will point to related chapters in the companion resources where helpful.\n\n\n\nTwo related projects by the same author cover the statistics side of what you will practice here. They are optional: this repository is designed to stand on its own and be worked through in order, and you do not need either one to complete it. Use them as further reading, or as a place to look something up.\n\n\n\nResource\nWhat it is\nGood for\n\n\n\n\nStats Field Guide\nA quick-reference guide to statistics and R for biology and neuroscience students; a look-up reference, not a textbook\nChoosing a method, experimental design and power, permutation and bootstrap, reporting results\n\n\nRegression Models in R\nA Quarto book of self-study and reference notes on regression models, each in frequentist and Bayesian form (R only)\nLinear models, GLMs, mixed models, GAMs, and Bayesian modeling with brms\n\n\n\nWhere they are relevant, individual tutorials end with a “Further reading” box pointing to specific chapters. Note that setup instructions in this repository are the current ones; if the other sites give different installation steps, follow the guides here.\n\n\n\nFor an Honors Tutorial (or any extended use of these materials) we suggest:\n\nA learning log: a short dated entry each week on what you did, what confused you, and what you would do differently.\nA semester project: analyze a public dataset (for example a clinical or cohort dataset, or an open EEG/fMRI dataset), developing it as you complete each module. Keep it in its own git repository on GitHub.\nA weekly meeting with your mentor to discuss your code and decisions, not just your results.\nA final reflection or short presentation of the project.\n\nDetails are set by the mentor for each student.\n\n\n\ncomp_foundations/\n├── README.md             # this file\n├── docs/                 # setup and orientation guides (Markdown)\n├── tutorials/            # Quarto tutorials (.qmd)\n├── _quarto.yml           # Quarto website configuration\n└── .github/workflows/    # publishes the website to GitHub Pages\nThe same materials can be rendered as a website with quarto preview (see Contributing).\n\n\n\nTools change quickly, and an instruction that worked last term may be out of date. If a step fails, first read the error message carefully, then ask your mentor. Please also open an issue describing your operating system, the step, and the exact error so the guide can be fixed for the next student.\n\n\n\nText and tutorials are licensed under CC BY 4.0; code is under the MIT License. See LICENSE.md.",
+    "crumbs": [
+      "Home"
+    ]
   },
   {
     "objectID": "index.html#who-this-is-for",
     "href": "index.html#who-this-is-for",
     "title": "Computational Foundations for Biostatistics and Neuroscience",
     "section": "",
-    "text": "Undergraduates (typically in mathematics, statistics, neuroscience, biology, or computer science) who expect to do quantitative research or graduate work and want a solid, practical grounding in scientific and statistical computing. No prior programming experience is assumed, but curiosity and patience are."
+    "text": "Undergraduates (typically in mathematics, statistics, neuroscience, biology, or computer science) who expect to do quantitative research or graduate work and want a solid, practical grounding in scientific and statistical computing. No prior programming experience is assumed, but curiosity and patience are.",
+    "crumbs": [
+      "Home"
+    ]
   },
   {
     "objectID": "index.html#how-to-use-this-repository",
     "href": "index.html#how-to-use-this-repository",
     "title": "Computational Foundations for Biostatistics and Neuroscience",
     "section": "",
-    "text": "Do the Setup (this can take several hours; do it before the term begins and ask for help early).\nRead the orientation guides on your computer’s file system and on organizing projects. These habits matter more than any single package.\nWork through the Topics in order, using the Quarto tutorials. Each tutorial is meant to be run and edited, not just read: type the code yourself, change it, break it, and fix it.\nKeep a learning log and build your semester project as you go (see Project and expectations)."
+    "text": "Do the Setup (this can take several hours; do it before the term begins and ask for help early).\nRead the orientation guides on your computer’s file system and on organizing projects. These habits matter more than any single package.\nWork through the Topics in order, using the Quarto tutorials. Each tutorial is meant to be run and edited, not just read: type the code yourself, change it, break it, and fix it.\nKeep a learning log and build your semester project as you go (see Project and expectations).",
+    "crumbs": [
+      "Home"
+    ]
   },
   {
     "objectID": "index.html#setup",
     "href": "index.html#setup",
     "title": "Computational Foundations for Biostatistics and Neuroscience",
     "section": "",
-    "text": "Choose the guide for your computer. Both guides install the same toolkit in the same order and explain what each tool is and why we use it.\n\n\n\nYour computer\nGuide\n\n\n\n\nmacOS\nMac setup\n\n\nWindows 10/11\nWindows setup\n\n\n\n\n\n\n\n\n\n\n\n\n\nTool\nWhat it is\nWhy we use it\n\n\n\n\nTerminal\nA text interface for giving your computer commands\nMany tools below are driven from it; it is also how you work on remote servers\n\n\nHomebrew (Mac) / winget (Windows)\nA package manager for your operating system\nInstall, update, and remove software with one command instead of hunting for installers\n\n\ngit\nVersion control: a complete history of every change to your files\nLets you undo mistakes, work on ideas safely, and share work\n\n\nGitHub and GitHub CLI (gh)\nA website that hosts git repositories, and a command-line tool to log in to it\nBackup, collaboration, and a portfolio of your work\n\n\nrig\nThe R Installation Manager\nInstalls and switches between R versions without breaking things\n\n\nR\nA language built for statistics and data analysis\nThe standard in biostatistics\n\n\nrenv\nAn R package that gives each project its own package library and a lockfile\nReproducibility: your project works the same next year, or on someone else’s computer\n\n\nuv\nA fast manager for Python versions, virtual environments, and packages\nDoes for Python what rig and renv do together for R\n\n\nPython\nA general-purpose language with a rich scientific ecosystem\nStandard in neuroscience, machine learning, and many data pipelines\n\n\nQuarto\nA publishing system that combines text, code, and results in one document\nEvery tutorial here is a Quarto document, and you will write your reports with it\n\n\nPositron\nAn IDE (integrated development environment) for data science in R and Python\nOur primary editor\n\n\nRStudio\nA long-standing IDE focused on R\nOptional alternative; widely used, so you should recognize it\n\n\n\nTwo other tools you will hear about are covered as short side notes in the setup guides rather than installed on day one: pixi (an alternative environment manager that also handles non-Python software, useful for some bioinformatics tools) and conda/Miniconda (older, still common in labs)."
+    "text": "Choose the guide for your computer. Both guides install the same toolkit in the same order and explain what each tool is and why we use it.\n\n\n\nYour computer\nGuide\n\n\n\n\nmacOS\nMac setup\n\n\nWindows 10/11\nWindows setup\n\n\n\n\n\n\n\n\n\n\n\n\n\nTool\nWhat it is\nWhy we use it\n\n\n\n\nTerminal\nA text interface for giving your computer commands\nMany tools below are driven from it; it is also how you work on remote servers\n\n\nHomebrew (Mac) / winget (Windows)\nA package manager for your operating system\nInstall, update, and remove software with one command instead of hunting for installers\n\n\ngit\nVersion control: a complete history of every change to your files\nLets you undo mistakes, work on ideas safely, and share work\n\n\nGitHub and GitHub CLI (gh)\nA website that hosts git repositories, and a command-line tool to log in to it\nBackup, collaboration, and a portfolio of your work\n\n\nrig\nThe R Installation Manager\nInstalls and switches between R versions without breaking things\n\n\nR\nA language built for statistics and data analysis\nThe standard in biostatistics\n\n\nrenv\nAn R package that gives each project its own package library and a lockfile\nReproducibility: your project works the same next year, or on someone else’s computer\n\n\nuv\nA fast manager for Python versions, virtual environments, and packages\nDoes for Python what rig and renv do together for R\n\n\nPython\nA general-purpose language with a rich scientific ecosystem\nStandard in neuroscience, machine learning, and many data pipelines\n\n\nQuarto\nA publishing system that combines text, code, and results in one document\nEvery tutorial here is a Quarto document, and you will write your reports with it\n\n\nPositron\nAn IDE (integrated development environment) for data science in R and Python\nOur primary editor\n\n\nRStudio\nA long-standing IDE focused on R\nOptional alternative; widely used, so you should recognize it\n\n\n\nTwo other tools you will hear about are covered as short side notes in the setup guides rather than installed on day one: pixi (an alternative environment manager that also handles non-Python software, useful for some bioinformatics tools) and conda/Miniconda (older, still common in labs).",
+    "crumbs": [
+      "Home"
+    ]
   },
   {
     "objectID": "index.html#orientation-guides",
     "href": "index.html#orientation-guides",
     "title": "Computational Foundations for Biostatistics and Neuroscience",
     "section": "",
-    "text": "Read these early and return to them often.\n\nYour computer’s file system and how to organize projects: where files live, naming rules, project folder structure, and habits that prevent lost work.\nPython projects and environments: creating a project with its own environment and installing the scientific Python stack with uv.\nR projects and packages: working with R projects and renv, plus a guide to the most useful R packages for statistics and neuroscience.\nUsing AI responsibly as a coding assistant: how to use AI tools to learn faster instead of learning less."
+    "text": "Read these early and return to them often.\n\nYour computer’s file system and how to organize projects: where files live, naming rules, project folder structure, and habits that prevent lost work.\nPython projects and environments: creating a project with its own environment and installing the scientific Python stack with uv.\nR projects and packages: working with R projects and renv, plus a guide to the most useful R packages for statistics and neuroscience.\nUsing AI responsibly as a coding assistant: how to use AI tools to learn faster instead of learning less.",
+    "crumbs": [
+      "Home"
+    ]
   },
   {
     "objectID": "index.html#topics",
     "href": "index.html#topics",
     "title": "Computational Foundations for Biostatistics and Neuroscience",
     "section": "",
-    "text": "This is the planned syllabus. Items link to tutorials as they are written; unlinked topics are planned. Core topics are for everyone; Elective topics are chosen with your mentor based on your interests.\n\n\n\nNo.\nTopic\nTrack\nTutorial\n\n\n\n\n1\nThe command line and the file system\nCore\nplanned\n\n\n2\nGit and GitHub workflow\nCore\nplanned\n\n\n3\nR fundamentals\nCore\nplanned\n\n\n4\nPython fundamentals\nCore\nplanned\n\n\n5\nData wrangling with tidyverse (R) and pandas/polars (Python)\nCore\nplanned\n\n\n6\nData visualization: ggplot2 (R) and matplotlib/seaborn (Python)\nCore\nplanned\n\n\n7\nReproducible reporting with Quarto\nCore\nplanned\n\n\n8\nWriting functions, debugging, and testing\nCore\nplanned\n\n\n9\nResponsible use of AI coding assistants (revisited throughout)\nCore\nguide, tutorial planned\n\n\n10\nStatistical computing: simulation, bootstrap, permutation tests\nCore\nplanned\n\n\n11\nRegression and generalized linear models in R and Python\nCore\nplanned\n\n\n12\nData formats and file I/O (CSV, Parquet, HDF5)\nCore\nplanned\n\n\n13\nData ethics, privacy, and working with human-subjects data\nCore\nplanned\n\n\n14\nSurvival analysis and clinical-trial data\nElective (biostatistics)\nplanned\n\n\n15\nMixed-effects models\nElective (biostatistics)\nplanned\n\n\n16\nBioconductor and genomic data\nElective (biostatistics)\nplanned\n\n\n17\nTime series and signal processing; EEG/MEG with MNE-Python\nElective (neuroscience)\nplanned\n\n\n18\nNeuroimaging data with nibabel and nilearn\nElective (neuroscience)\nplanned\n\n\n19\nIntroductory machine learning with scikit-learn and tidymodels\nElective\nplanned\n\n\n20\nBayesian computation (brms/Stan, PyMC)\nElective\nplanned\n\n\n21\nSQL basics; working on remote servers and HPC clusters\nElective\nplanned\n\n\n\nTopics will be reordered and refined as the materials are written. Tutorials will point to related chapters in the companion resources where helpful."
+    "text": "This is the planned syllabus. Items link to tutorials as they are written; unlinked topics are planned. Core topics are for everyone; Elective topics are chosen with your mentor based on your interests.\n\n\n\nNo.\nTopic\nTrack\nTutorial\n\n\n\n\n1\nThe command line and the file system\nCore\nplanned\n\n\n2\nGit and GitHub workflow\nCore\nplanned\n\n\n3\nR fundamentals\nCore\nplanned\n\n\n4\nPython fundamentals\nCore\nplanned\n\n\n5\nData wrangling with tidyverse (R) and pandas/polars (Python)\nCore\nplanned\n\n\n6\nData visualization: ggplot2 (R) and matplotlib/seaborn (Python)\nCore\nplanned\n\n\n7\nReproducible reporting with Quarto\nCore\nplanned\n\n\n8\nWriting functions, debugging, and testing\nCore\nplanned\n\n\n9\nResponsible use of AI coding assistants (revisited throughout)\nCore\nguide, tutorial planned\n\n\n10\nStatistical computing: simulation, bootstrap, permutation tests\nCore\nplanned\n\n\n11\nRegression and generalized linear models in R and Python\nCore\nplanned\n\n\n12\nData formats and file I/O (CSV, Parquet, HDF5)\nCore\nplanned\n\n\n13\nData ethics, privacy, and working with human-subjects data\nCore\nplanned\n\n\n14\nSurvival analysis and clinical-trial data\nElective (biostatistics)\nplanned\n\n\n15\nMixed-effects models\nElective (biostatistics)\nplanned\n\n\n16\nBioconductor and genomic data\nElective (biostatistics)\nplanned\n\n\n17\nTime series and signal processing; EEG/MEG with MNE-Python\nElective (neuroscience)\nplanned\n\n\n18\nNeuroimaging data with nibabel and nilearn\nElective (neuroscience)\nplanned\n\n\n19\nIntroductory machine learning with scikit-learn and tidymodels\nElective\nplanned\n\n\n20\nBayesian computation (brms/Stan, PyMC)\nElective\nplanned\n\n\n21\nSQL basics; working on remote servers and HPC clusters\nElective\nplanned\n\n\n\nTopics will be reordered and refined as the materials are written. Tutorials will point to related chapters in the companion resources where helpful.",
+    "crumbs": [
+      "Home"
+    ]
   },
   {
     "objectID": "index.html#companion-resources",
     "href": "index.html#companion-resources",
     "title": "Computational Foundations for Biostatistics and Neuroscience",
     "section": "",
-    "text": "Two related projects by the same author cover the statistics side of what you will practice here. They are optional: this repository is designed to stand on its own and be worked through in order, and you do not need either one to complete it. Use them as further reading, or as a place to look something up.\n\n\n\nResource\nWhat it is\nGood for\n\n\n\n\nStats Field Guide\nA quick-reference guide to statistics and R for biology and neuroscience students; a look-up reference, not a textbook\nChoosing a method, experimental design and power, permutation and bootstrap, reporting results\n\n\nRegression Models in R\nA Quarto book of self-study and reference notes on regression models, each in frequentist and Bayesian form (R only)\nLinear models, GLMs, mixed models, GAMs, and Bayesian modeling with brms\n\n\n\nWhere they are relevant, individual tutorials end with a “Further reading” box pointing to specific chapters. Note that setup instructions in this repository are the current ones; if the other sites give different installation steps, follow the guides here."
+    "text": "Two related projects by the same author cover the statistics side of what you will practice here. They are optional: this repository is designed to stand on its own and be worked through in order, and you do not need either one to complete it. Use them as further reading, or as a place to look something up.\n\n\n\nResource\nWhat it is\nGood for\n\n\n\n\nStats Field Guide\nA quick-reference guide to statistics and R for biology and neuroscience students; a look-up reference, not a textbook\nChoosing a method, experimental design and power, permutation and bootstrap, reporting results\n\n\nRegression Models in R\nA Quarto book of self-study and reference notes on regression models, each in frequentist and Bayesian form (R only)\nLinear models, GLMs, mixed models, GAMs, and Bayesian modeling with brms\n\n\n\nWhere they are relevant, individual tutorials end with a “Further reading” box pointing to specific chapters. Note that setup instructions in this repository are the current ones; if the other sites give different installation steps, follow the guides here.",
+    "crumbs": [
+      "Home"
+    ]
   },
   {
     "objectID": "index.html#project-and-expectations",
     "href": "index.html#project-and-expectations",
     "title": "Computational Foundations for Biostatistics and Neuroscience",
     "section": "",
-    "text": "For an Honors Tutorial (or any extended use of these materials) we suggest:\n\nA learning log: a short dated entry each week on what you did, what confused you, and what you would do differently.\nA semester project: analyze a public dataset (for example a clinical or cohort dataset, or an open EEG/fMRI dataset), developing it as you complete each module. Keep it in its own git repository on GitHub.\nA weekly meeting with your mentor to discuss your code and decisions, not just your results.\nA final reflection or short presentation of the project.\n\nDetails are set by the mentor for each student."
+    "text": "For an Honors Tutorial (or any extended use of these materials) we suggest:\n\nA learning log: a short dated entry each week on what you did, what confused you, and what you would do differently.\nA semester project: analyze a public dataset (for example a clinical or cohort dataset, or an open EEG/fMRI dataset), developing it as you complete each module. Keep it in its own git repository on GitHub.\nA weekly meeting with your mentor to discuss your code and decisions, not just your results.\nA final reflection or short presentation of the project.\n\nDetails are set by the mentor for each student.",
+    "crumbs": [
+      "Home"
+    ]
   },
   {
     "objectID": "index.html#repository-layout",
     "href": "index.html#repository-layout",
     "title": "Computational Foundations for Biostatistics and Neuroscience",
     "section": "",
-    "text": "comp_foundations/\n├── README.md             # this file\n├── docs/                 # setup and orientation guides (Markdown)\n├── tutorials/            # Quarto tutorials (.qmd)\n├── _quarto.yml           # Quarto website configuration\n└── .github/workflows/    # publishes the website to GitHub Pages\nThe same materials can be rendered as a website with quarto preview (see Contributing)."
+    "text": "comp_foundations/\n├── README.md             # this file\n├── docs/                 # setup and orientation guides (Markdown)\n├── tutorials/            # Quarto tutorials (.qmd)\n├── _quarto.yml           # Quarto website configuration\n└── .github/workflows/    # publishes the website to GitHub Pages\nThe same materials can be rendered as a website with quarto preview (see Contributing).",
+    "crumbs": [
+      "Home"
+    ]
   },
   {
     "objectID": "index.html#getting-help-and-reporting-problems",
     "href": "index.html#getting-help-and-reporting-problems",
     "title": "Computational Foundations for Biostatistics and Neuroscience",
     "section": "",
-    "text": "Tools change quickly, and an instruction that worked last term may be out of date. If a step fails, first read the error message carefully, then ask your mentor. Please also open an issue describing your operating system, the step, and the exact error so the guide can be fixed for the next student."
+    "text": "Tools change quickly, and an instruction that worked last term may be out of date. If a step fails, first read the error message carefully, then ask your mentor. Please also open an issue describing your operating system, the step, and the exact error so the guide can be fixed for the next student.",
+    "crumbs": [
+      "Home"
+    ]
   },
   {
     "objectID": "index.html#license",
     "href": "index.html#license",
     "title": "Computational Foundations for Biostatistics and Neuroscience",
     "section": "",
-    "text": "Text and tutorials are licensed under CC BY 4.0; code is under the MIT License. See LICENSE.md."
+    "text": "Text and tutorials are licensed under CC BY 4.0; code is under the MIT License. See LICENSE.md.",
+    "crumbs": [
+      "Home"
+    ]
   },
   {
     "objectID": "README.html",
@@ -510,7 +646,12 @@
     "href": "LICENSE.html",
     "title": "License",
     "section": "",
-    "text": "License\n\nText, tutorials, and documentation are licensed under the Creative Commons Attribution 4.0 International License (CC BY 4.0).\nCode is licensed under the MIT License:\n\nMIT License\n\nCopyright (c) 2026 Jason M. Graham\n\nPermission is hereby granted, free of charge, to any person obtaining a copy\nof this software and associated documentation files (the \"Software\"), to deal\nin the Software without restriction, including without limitation the rights\nto use, copy, modify, merge, publish, distribute, sublicense, and/or sell\ncopies of the Software, and to permit persons to whom the Software is\nfurnished to do so, subject to the following conditions:\n\nThe above copyright notice and this permission notice shall be included in all\ncopies or substantial portions of the Software.\n\nTHE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR\nIMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,\nFITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE\nAUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER\nLIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,\nOUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE\nSOFTWARE."
+    "text": "License\n\nText, tutorials, and documentation are licensed under the Creative Commons Attribution 4.0 International License (CC BY 4.0).\nCode is licensed under the MIT License:\n\nMIT License\n\nCopyright (c) 2026 Jason M. Graham\n\nPermission is hereby granted, free of charge, to any person obtaining a copy\nof this software and associated documentation files (the \"Software\"), to deal\nin the Software without restriction, including without limitation the rights\nto use, copy, modify, merge, publish, distribute, sublicense, and/or sell\ncopies of the Software, and to permit persons to whom the Software is\nfurnished to do so, subject to the following conditions:\n\nThe above copyright notice and this permission notice shall be included in all\ncopies or substantial portions of the Software.\n\nTHE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR\nIMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,\nFITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE\nAUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER\nLIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,\nOUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE\nSOFTWARE.",
+    "crumbs": [
+      "Home",
+      "About",
+      "License"
+    ]
   },
   {
     "objectID": "docs/01-setup-windows.html",
@@ -519,6 +660,8 @@
     "section": "",
     "text": "Draft last reviewed: November 2026. Tools change often; if a command fails, see Troubleshooting.\n← Back to README · Using a Mac? See the Mac guide.\nThis guide installs everything you need, in a deliberate order. Each step explains what the tool is and why we use it, then gives the commands. Do the steps in order and complete the final check at the end.\nTime estimate: 2–4 hours, mostly waiting for downloads. You need: Windows 10 (recent) or Windows 11, an account that can install software, and a good internet connection. This guide uses native Windows (not WSL) to keep things simple.\n\n\nWhat it is. A terminal is a program where you type commands instead of clicking. Many developer tools are installed and run this way. It will feel strange for a day or two, then become fast and natural.\nOpen it: press the Windows key, type Terminal (Windows 11) or PowerShell (Windows 10), press Enter. We use PowerShell throughout.\nA few ground rules:\n\nLines starting with &gt; below are commands to type; don’t type the &gt;.\nPress Enter after each command and wait for the prompt to return before typing the next.\nAfter installing a tool, close and reopen the terminal so Windows picks up the new program.\nDo not use “Run as administrator” unless a step says to.\n\n\n\n\nWhat it is. A package manager installs, updates, and removes software from the command line. winget ships with current versions of Windows 10/11. Using it means upgrading everything later takes one command.\n&gt; winget --version\nIf that prints a version, continue. If not, install App Installer from the Microsoft Store and try again.\n\n\n\nWhat git is. Git is version control: it records snapshots of your project so you can see what changed, undo mistakes, and try ideas on separate branches. GitHub is a website that stores git repositories online, giving you a backup, a way to share, and a portfolio.\nWhat the GitHub CLI is. gh is a command-line tool that logs you in to GitHub securely. It is much simpler for beginners than setting up SSH keys by hand.\n\nCreate a free account at https://github.com (use a username you would be comfortable putting on a résumé).\nInstall git and gh, then close and reopen the terminal:\n\n&gt; winget install --id Git.Git -e\n&gt; winget install --id GitHub.cli -e\n\nTell git who you are (use the same email as your GitHub account, or the private “noreply” address in GitHub settings under Emails):\n\n&gt; git config --global user.name \"Your Name\"\n&gt; git config --global user.email \"you@example.com\"\n&gt; git config --global init.defaultBranch main\n\nLog in to GitHub:\n\n&gt; gh auth login\nChoose GitHub.com, HTTPS, say yes to authenticating git with your credentials, and log in with the web browser.\n\nCheck it worked:\n\n&gt; gh auth status\n\n\n\nCreate the place your projects will live. Read the file system guide first if you haven’t. The short version:\n&gt; mkdir C:\\Users\\$env:USERNAME\\projects\nDo not keep projects inside OneDrive (including the default Documents and Desktop on many Windows PCs), Dropbox, or iCloud. Syncing software conflicts with git and with package environments and can corrupt both. A folder directly in your user directory, like C:\\Users\\&lt;you&gt;\\projects, is safe. Also avoid spaces in your folder names and, if possible, in your Windows username folder.\n\n\n\nWhat R is. A programming language designed for statistics and data analysis. It is the lingua franca of biostatistics.\nWhat rig is. The R Installation Manager. R releases a new minor version every year, and projects sometimes need an older one. rig lets you install several versions side by side and choose the default. On Windows it also installs the matching Rtools, the compiler toolchain needed to build some packages from source. It’s the recommended way to install R, rather than downloading it from a website.\n&gt; winget install posit.rig\nClose and reopen the terminal, then:\n&gt; rig add release\n&gt; rig list\nThe version marked with * is your default. To switch later: rig default &lt;version&gt;.\nTest it:\n&gt; R --version\nIf R builds packages from source and complains about missing tools, run rig system rtools list to see Rtools status and rig system rtools add to install it.\n\n\nStart R in the terminal by typing R, then run the following, and quit with q() (answer n when asked to save the workspace image):\ninstall.packages(c(\"tidyverse\", \"renv\", \"quarto\", \"rmarkdown\", \"knitr\", \"usethis\", \"here\"))\n(This takes several minutes. Packages are mostly installed as pre-built binaries on Windows.)\nWhat renv is. renv gives each project its own private library of R packages plus a lockfile recording exact versions, so your analysis keeps working over time. You’ll use it in every project; see the R guide.\n\n\n\n\nWhat Python is. A general-purpose language with an enormous scientific ecosystem (NumPy, pandas, SciPy, scikit-learn, and the neuroimaging libraries). It is standard in neuroscience and machine learning.\nWhat uv is. A fast tool that installs Python versions, creates a virtual environment for each project (an isolated set of packages, so projects don’t interfere with each other), installs packages, and records exact versions in a lockfile. It plays the combined role of rig and renv for Python.\n\nWhy not Anaconda/conda? It is still common in labs, but it is heavier and a frequent source of confusing “which Python am I using?” problems for beginners. Most scientific Python packages install fine with uv. If you later need software that isn’t a Python package (some bioinformatics tools, for example), look at pixi, which can manage both. See the Python guide.\n\n&gt; winget install --id astral-sh.uv -e\nClose and reopen the terminal, then:\n&gt; uv --version\nYou do not install Python separately; uv does it for you per project. To install a specific Python and make it available now:\n&gt; uv python install 3.12\n&gt; uv python list --only-installed\n\nDo not install Python from the Microsoft Store. If typing python opens the Store, that is fine; we run Python through uv run instead.\n\n\n\n\nWhat it is. A publishing system that weaves together text, code (R, Python, and more), and the results of running that code in a single document, which can be rendered to HTML, PDF, Word, slides, or a website. All the tutorials here are Quarto documents (.qmd), and you will write your reports and your project in Quarto too.\n&gt; winget install --id Posit.Quarto -e\nClose and reopen the terminal, then:\n&gt; quarto --version\n&gt; quarto check\nquarto check reports whether Quarto can find R and Python. Don’t worry if Python/Jupyter shows as missing yet; you’ll set that up per project in the Python guide. (Positron also bundles its own copy of Quarto, but installing it yourself means you can use it from the terminal and control the version.)\n\n\n\nWhat an IDE is. An integrated development environment is an editor designed for programming. It combines a code editor, a console where code runs, a file browser, a plots pane, a data viewer, and git tools.\nPositron is a newer IDE from Posit built specifically for data science in both R and Python, with first-class Quarto support. It is our primary editor.\n&gt; winget install --id Posit.Positron -e\nRStudio is the long-established R-focused IDE. It’s optional, but you will see it everywhere (in textbooks, lab computers, and online help), so it’s worth installing:\n&gt; winget install --id Posit.RStudio -e\nOpen Positron from the Start menu. On first launch it should find your R (installed with rig) and Python. Use File → Open Folder… to open a project folder, and explore the Console, Variables, Plots, and Terminal panes.\n\n\n\n\nIn Positron, open Settings (Ctrl+,) and:\n\nTurn on auto-save (Files: Auto Save → afterDelay).\nSet Editor: Rulers to 80 as a gentle line-length guide.\n\nIn File Explorer, choose View → Show → File name extensions and Hidden items. Windows hides file extensions by default, which causes a lot of confusion (for example analysis.qmd.txt).\nAlways open a project folder (not individual loose files) in Positron. This is central to good habits; see the file system guide.\n\n\n\n\n\nPaths. Windows uses backslashes (C:\\Users\\you\\projects), but R and Python both accept forward slashes (C:/Users/you/projects). In code, prefer forward slashes or, better, relative paths inside your project.\nLine endings. Windows and Mac/Linux end lines differently. Git handles this; if you see warnings about “LF will be replaced by CRLF”, they are harmless.\nAntivirus and long paths. Very deep folder nesting can hit Windows’ path-length limit; one more reason to keep project folders shallow and to keep them close to the top of your user directory.\nWindows on ARM. Most tools work, but some Python packages lack ARM builds. If a package won’t install, tell your mentor which one.\n\n\n\n\nCreate a throwaway test project and render a Quarto file.\n&gt; cd C:\\Users\\$env:USERNAME\\projects\n&gt; mkdir setup-check\n&gt; cd setup-check\n&gt; uv init --bare\n&gt; uv add jupyter pandas matplotlib\nCopy the sample file check.qmd into the setup-check folder (on GitHub, open the file, click the Raw button, and save the page as check.qmd; or ask your mentor for a copy). It contains a short Python code cell that prints your Python version and the version of pandas.\nThen render it:\n&gt; uv run quarto render check.qmd\nA check.html file should appear. Next, confirm R packages load:\n&gt; Rscript -e \"library(tidyverse); library(renv); sessionInfo()\"\nFinally confirm git and GitHub:\n&gt; git --version\n&gt; gh auth status\nIf all of these work, you’re done. Email your mentor the output of quarto check, rig list, uv --version, and gh auth status. Delete the setup-check folder when finished.\n\n\n\n\n“is not recognized as the name of a cmdlet” (for rig, uv, quarto, git, gh). Close and reopen the terminal. If it persists, the program didn’t install; re-run its winget install command and read the output.\nA winget ID is not found. Package names change. Run winget search &lt;name&gt; to find the current ID and tell your mentor so this guide can be updated.\n“running scripts is disabled on this system”. Don’t change security policy on your own; ask your mentor.\nA package fails to install with compiler errors. Run rig system rtools list; make sure Rtools is installed for your R version. Copy the first error, not the last, when asking for help.\nKeeping things up to date (do this a few times per semester):\n&gt; winget upgrade --all\n&gt; rig add release     # when a new R version is released\n\n\n\n\nRead Your computer’s file system and how to organize projects.",
     "crumbs": [
+      "Home",
+      "Setup",
       "Windows setup"
     ]
   },
@@ -529,6 +672,8 @@
     "section": "",
     "text": "What it is. A terminal is a program where you type commands instead of clicking. Many developer tools are installed and run this way. It will feel strange for a day or two, then become fast and natural.\nOpen it: press the Windows key, type Terminal (Windows 11) or PowerShell (Windows 10), press Enter. We use PowerShell throughout.\nA few ground rules:\n\nLines starting with &gt; below are commands to type; don’t type the &gt;.\nPress Enter after each command and wait for the prompt to return before typing the next.\nAfter installing a tool, close and reopen the terminal so Windows picks up the new program.\nDo not use “Run as administrator” unless a step says to.",
     "crumbs": [
+      "Home",
+      "Setup",
       "Windows setup"
     ]
   },
@@ -539,6 +684,8 @@
     "section": "",
     "text": "What it is. A package manager installs, updates, and removes software from the command line. winget ships with current versions of Windows 10/11. Using it means upgrading everything later takes one command.\n&gt; winget --version\nIf that prints a version, continue. If not, install App Installer from the Microsoft Store and try again.",
     "crumbs": [
+      "Home",
+      "Setup",
       "Windows setup"
     ]
   },
@@ -549,6 +696,8 @@
     "section": "",
     "text": "What git is. Git is version control: it records snapshots of your project so you can see what changed, undo mistakes, and try ideas on separate branches. GitHub is a website that stores git repositories online, giving you a backup, a way to share, and a portfolio.\nWhat the GitHub CLI is. gh is a command-line tool that logs you in to GitHub securely. It is much simpler for beginners than setting up SSH keys by hand.\n\nCreate a free account at https://github.com (use a username you would be comfortable putting on a résumé).\nInstall git and gh, then close and reopen the terminal:\n\n&gt; winget install --id Git.Git -e\n&gt; winget install --id GitHub.cli -e\n\nTell git who you are (use the same email as your GitHub account, or the private “noreply” address in GitHub settings under Emails):\n\n&gt; git config --global user.name \"Your Name\"\n&gt; git config --global user.email \"you@example.com\"\n&gt; git config --global init.defaultBranch main\n\nLog in to GitHub:\n\n&gt; gh auth login\nChoose GitHub.com, HTTPS, say yes to authenticating git with your credentials, and log in with the web browser.\n\nCheck it worked:\n\n&gt; gh auth status",
     "crumbs": [
+      "Home",
+      "Setup",
       "Windows setup"
     ]
   },
@@ -559,6 +708,8 @@
     "section": "",
     "text": "Create the place your projects will live. Read the file system guide first if you haven’t. The short version:\n&gt; mkdir C:\\Users\\$env:USERNAME\\projects\nDo not keep projects inside OneDrive (including the default Documents and Desktop on many Windows PCs), Dropbox, or iCloud. Syncing software conflicts with git and with package environments and can corrupt both. A folder directly in your user directory, like C:\\Users\\&lt;you&gt;\\projects, is safe. Also avoid spaces in your folder names and, if possible, in your Windows username folder.",
     "crumbs": [
+      "Home",
+      "Setup",
       "Windows setup"
     ]
   },
@@ -569,6 +720,8 @@
     "section": "",
     "text": "What R is. A programming language designed for statistics and data analysis. It is the lingua franca of biostatistics.\nWhat rig is. The R Installation Manager. R releases a new minor version every year, and projects sometimes need an older one. rig lets you install several versions side by side and choose the default. On Windows it also installs the matching Rtools, the compiler toolchain needed to build some packages from source. It’s the recommended way to install R, rather than downloading it from a website.\n&gt; winget install posit.rig\nClose and reopen the terminal, then:\n&gt; rig add release\n&gt; rig list\nThe version marked with * is your default. To switch later: rig default &lt;version&gt;.\nTest it:\n&gt; R --version\nIf R builds packages from source and complains about missing tools, run rig system rtools list to see Rtools status and rig system rtools add to install it.\n\n\nStart R in the terminal by typing R, then run the following, and quit with q() (answer n when asked to save the workspace image):\ninstall.packages(c(\"tidyverse\", \"renv\", \"quarto\", \"rmarkdown\", \"knitr\", \"usethis\", \"here\"))\n(This takes several minutes. Packages are mostly installed as pre-built binaries on Windows.)\nWhat renv is. renv gives each project its own private library of R packages plus a lockfile recording exact versions, so your analysis keeps working over time. You’ll use it in every project; see the R guide.",
     "crumbs": [
+      "Home",
+      "Setup",
       "Windows setup"
     ]
   },
@@ -579,6 +732,8 @@
     "section": "",
     "text": "What Python is. A general-purpose language with an enormous scientific ecosystem (NumPy, pandas, SciPy, scikit-learn, and the neuroimaging libraries). It is standard in neuroscience and machine learning.\nWhat uv is. A fast tool that installs Python versions, creates a virtual environment for each project (an isolated set of packages, so projects don’t interfere with each other), installs packages, and records exact versions in a lockfile. It plays the combined role of rig and renv for Python.\n\nWhy not Anaconda/conda? It is still common in labs, but it is heavier and a frequent source of confusing “which Python am I using?” problems for beginners. Most scientific Python packages install fine with uv. If you later need software that isn’t a Python package (some bioinformatics tools, for example), look at pixi, which can manage both. See the Python guide.\n\n&gt; winget install --id astral-sh.uv -e\nClose and reopen the terminal, then:\n&gt; uv --version\nYou do not install Python separately; uv does it for you per project. To install a specific Python and make it available now:\n&gt; uv python install 3.12\n&gt; uv python list --only-installed\n\nDo not install Python from the Microsoft Store. If typing python opens the Store, that is fine; we run Python through uv run instead.",
     "crumbs": [
+      "Home",
+      "Setup",
       "Windows setup"
     ]
   },
@@ -589,6 +744,8 @@
     "section": "",
     "text": "What it is. A publishing system that weaves together text, code (R, Python, and more), and the results of running that code in a single document, which can be rendered to HTML, PDF, Word, slides, or a website. All the tutorials here are Quarto documents (.qmd), and you will write your reports and your project in Quarto too.\n&gt; winget install --id Posit.Quarto -e\nClose and reopen the terminal, then:\n&gt; quarto --version\n&gt; quarto check\nquarto check reports whether Quarto can find R and Python. Don’t worry if Python/Jupyter shows as missing yet; you’ll set that up per project in the Python guide. (Positron also bundles its own copy of Quarto, but installing it yourself means you can use it from the terminal and control the version.)",
     "crumbs": [
+      "Home",
+      "Setup",
       "Windows setup"
     ]
   },
@@ -599,6 +756,8 @@
     "section": "",
     "text": "What an IDE is. An integrated development environment is an editor designed for programming. It combines a code editor, a console where code runs, a file browser, a plots pane, a data viewer, and git tools.\nPositron is a newer IDE from Posit built specifically for data science in both R and Python, with first-class Quarto support. It is our primary editor.\n&gt; winget install --id Posit.Positron -e\nRStudio is the long-established R-focused IDE. It’s optional, but you will see it everywhere (in textbooks, lab computers, and online help), so it’s worth installing:\n&gt; winget install --id Posit.RStudio -e\nOpen Positron from the Start menu. On first launch it should find your R (installed with rig) and Python. Use File → Open Folder… to open a project folder, and explore the Console, Variables, Plots, and Terminal panes.",
     "crumbs": [
+      "Home",
+      "Setup",
       "Windows setup"
     ]
   },
@@ -609,6 +768,8 @@
     "section": "",
     "text": "In Positron, open Settings (Ctrl+,) and:\n\nTurn on auto-save (Files: Auto Save → afterDelay).\nSet Editor: Rulers to 80 as a gentle line-length guide.\n\nIn File Explorer, choose View → Show → File name extensions and Hidden items. Windows hides file extensions by default, which causes a lot of confusion (for example analysis.qmd.txt).\nAlways open a project folder (not individual loose files) in Positron. This is central to good habits; see the file system guide.",
     "crumbs": [
+      "Home",
+      "Setup",
       "Windows setup"
     ]
   },
@@ -619,6 +780,8 @@
     "section": "",
     "text": "Paths. Windows uses backslashes (C:\\Users\\you\\projects), but R and Python both accept forward slashes (C:/Users/you/projects). In code, prefer forward slashes or, better, relative paths inside your project.\nLine endings. Windows and Mac/Linux end lines differently. Git handles this; if you see warnings about “LF will be replaced by CRLF”, they are harmless.\nAntivirus and long paths. Very deep folder nesting can hit Windows’ path-length limit; one more reason to keep project folders shallow and to keep them close to the top of your user directory.\nWindows on ARM. Most tools work, but some Python packages lack ARM builds. If a package won’t install, tell your mentor which one.",
     "crumbs": [
+      "Home",
+      "Setup",
       "Windows setup"
     ]
   },
@@ -629,6 +792,8 @@
     "section": "",
     "text": "Create a throwaway test project and render a Quarto file.\n&gt; cd C:\\Users\\$env:USERNAME\\projects\n&gt; mkdir setup-check\n&gt; cd setup-check\n&gt; uv init --bare\n&gt; uv add jupyter pandas matplotlib\nCopy the sample file check.qmd into the setup-check folder (on GitHub, open the file, click the Raw button, and save the page as check.qmd; or ask your mentor for a copy). It contains a short Python code cell that prints your Python version and the version of pandas.\nThen render it:\n&gt; uv run quarto render check.qmd\nA check.html file should appear. Next, confirm R packages load:\n&gt; Rscript -e \"library(tidyverse); library(renv); sessionInfo()\"\nFinally confirm git and GitHub:\n&gt; git --version\n&gt; gh auth status\nIf all of these work, you’re done. Email your mentor the output of quarto check, rig list, uv --version, and gh auth status. Delete the setup-check folder when finished.",
     "crumbs": [
+      "Home",
+      "Setup",
       "Windows setup"
     ]
   },
@@ -639,6 +804,8 @@
     "section": "",
     "text": "“is not recognized as the name of a cmdlet” (for rig, uv, quarto, git, gh). Close and reopen the terminal. If it persists, the program didn’t install; re-run its winget install command and read the output.\nA winget ID is not found. Package names change. Run winget search &lt;name&gt; to find the current ID and tell your mentor so this guide can be updated.\n“running scripts is disabled on this system”. Don’t change security policy on your own; ask your mentor.\nA package fails to install with compiler errors. Run rig system rtools list; make sure Rtools is installed for your R version. Copy the first error, not the last, when asking for help.\nKeeping things up to date (do this a few times per semester):\n&gt; winget upgrade --all\n&gt; rig add release     # when a new R version is released",
     "crumbs": [
+      "Home",
+      "Setup",
       "Windows setup"
     ]
   },
@@ -649,6 +816,8 @@
     "section": "",
     "text": "Read Your computer’s file system and how to organize projects.",
     "crumbs": [
+      "Home",
+      "Setup",
       "Windows setup"
     ]
   },
@@ -659,6 +828,8 @@
     "section": "",
     "text": "← Back to README\nThis guide shows how to create a Python project with its own environment and install the packages used for scientific and statistical computing. It assumes you finished the setup for Mac or Windows and read the file system guide.\n\n\nPython packages depend on each other, and different projects need different versions. If everything is installed into one shared place, upgrading a package for project A can silently break project B, and results you obtained last month may not be reproducible.\nThe solution is a virtual environment: a private folder (.venv) containing a copy of the Python interpreter and only the packages that one project needs. You make one per project, never share them, and never install project packages “globally”.\nuv handles all of it:\n\n\n\nTask\nuv command\n\n\n\n\nInstall a Python version\nuv python install 3.12\n\n\nCreate a project\nuv init\n\n\nAdd a package\nuv add numpy\n\n\nRemove a package\nuv remove numpy\n\n\nRecreate the environment from files\nuv sync\n\n\nRun a command in the environment\nuv run python script.py\n\n\nUpdate a package\nuv lock --upgrade-package numpy\n\n\n\nTwo files record the environment, and both go in git:\n\npyproject.toml: the packages you asked for (human-written/edited intent).\nuv.lock: the exact versions that were installed (machine-generated). A classmate who clones your project runs uv sync and gets the identical environment.\n\nThe .venv/ folder is generated and is not committed.\n\n\n\ncd ~/projects                  # Windows: cd C:\\Users\\&lt;you&gt;\\projects\nuv init my-first-project\ncd my-first-project\nThis creates a folder with pyproject.toml, a .python-version, a sample script, and a README.md. Add packages:\nuv add numpy pandas matplotlib\nThe first uv add creates .venv/ and uv.lock. Run something:\nuv run python -c \"import numpy; print(numpy.__version__)\"\nTo choose a specific Python version for the project: uv python pin 3.12 and then uv sync.\n\n\nMost of your work will be analyses, not libraries. Use a bare project:\nmkdir eeg-study && cd eeg-study\ngit init\nuv init --bare\nuv add jupyter\njupyter supplies the “kernel” Quarto uses to run Python code. Then render with uv run quarto render analysis.qmd, or open the folder in Positron, which finds .venv automatically (if not, use the interpreter picker in the top right to select .venv).\n\n\n\n\nInstall these in a new project as you need them. Don’t install everything at once; each package is a dependency you must understand.\n\n\nuv add numpy pandas scipy matplotlib seaborn statsmodels scikit-learn jupyter\n\n\n\n\n\n\n\nPackage\nWhat it does\n\n\n\n\nnumpy\nFast arrays and numerical computing; the foundation of everything else\n\n\npandas\nData frames: reading, cleaning, grouping, and reshaping tabular data\n\n\nscipy\nScientific algorithms: statistics, optimization, signal processing, linear algebra\n\n\nmatplotlib\nThe fundamental plotting library\n\n\nseaborn\nStatistical graphics built on matplotlib\n\n\nstatsmodels\nClassical statistical models (regression, GLMs, time series, tests) with R-style output\n\n\nscikit-learn\nMachine learning: classification, regression, clustering, cross-validation\n\n\njupyter\nNotebook kernel; lets Quarto and Positron run Python code chunks\n\n\n\n\n\n\nuv add polars pyarrow plotnine pingouin lifelines\n\n\n\n\n\n\n\nPackage\nWhat it does\n\n\n\n\npolars\nA fast, modern alternative to pandas\n\n\npyarrow\nParquet/Arrow file support, efficient storage of large tables\n\n\nplotnine\nggplot2-style plotting in Python (helpful if you know R)\n\n\npingouin\nFriendly statistical tests\n\n\nlifelines\nSurvival analysis (Kaplan–Meier, Cox regression)\n\n\n\n\n\n\nuv add mne nibabel nilearn\n\n\n\n\n\n\n\nPackage\nWhat it does\n\n\n\n\nmne\nEEG/MEG analysis\n\n\nnibabel\nReading and writing neuroimaging file formats (NIfTI, etc.)\n\n\nnilearn\nStatistical learning and visualization for neuroimaging data\n\n\n\nOthers to know about: neo and elephant (electrophysiology), pynwb (Neurodata Without Borders format), brian2 (spiking-network simulation).\n\n\n\nuv add pymc arviz\n\n\n\nPackage\nWhat it does\n\n\n\n\npymc\nProbabilistic programming and Bayesian modeling\n\n\narviz\nDiagnostics and plotting for Bayesian results\n\n\n\n\n\n\nTools used for development only go in a separate group so they don’t clutter the main environment:\nuv add --dev pytest ruff\n\n\n\nPackage\nWhat it does\n\n\n\n\npytest\nAutomated tests for your functions\n\n\nruff\nVery fast code checker and formatter\n\n\n\n\n\n\n\ngit clone https://github.com/&lt;user&gt;/&lt;repo&gt;.git\ncd &lt;repo&gt;\nuv sync\n\n\n\n\nDon’t use pip install directly in a project; use uv add so the change is recorded. (uv pip install exists for special cases; ask first.)\nDon’t copy a .venv folder between computers or projects. Recreate it with uv sync.\nDon’t commit .venv/ (see the .gitignore in this repository for a template).\nDon’t edit uv.lock by hand.\nDon’t upgrade everything casually in the middle of an analysis. Upgrades change results and break code. Do it deliberately, test, then commit.\n\n\n\n\nSome scientific software isn’t a Python package; it’s a compiled program or library (certain bioinformatics tools, GIS libraries, or packages that need specific system libraries). conda-forge and bioconda distribute those, and pixi is a modern project manager that installs from conda channels and PyPI, and can even manage R in the same environment. If you encounter a tool whose documentation says “install with conda”, try pixi first. Miniconda/Anaconda is the older route; you will see it in lab instructions, and it works, but avoid installing packages into its base environment.\n\n\n\n\nCreate python-practice under projects, run git init, and uv init --bare.\nuv add numpy pandas matplotlib jupyter.\nWrite a practice.qmd that simulates 1000 normal random numbers, plots a histogram, and prints the mean. Render it.\nCommit pyproject.toml, uv.lock, practice.qmd, and a .gitignore that excludes .venv/. Push to GitHub.\nDelete .venv, run uv sync, and confirm everything still renders.",
     "crumbs": [
+      "Home",
+      "Orientation guides",
       "Python environments"
     ]
   },
@@ -669,6 +840,8 @@
     "section": "",
     "text": "Python packages depend on each other, and different projects need different versions. If everything is installed into one shared place, upgrading a package for project A can silently break project B, and results you obtained last month may not be reproducible.\nThe solution is a virtual environment: a private folder (.venv) containing a copy of the Python interpreter and only the packages that one project needs. You make one per project, never share them, and never install project packages “globally”.\nuv handles all of it:\n\n\n\nTask\nuv command\n\n\n\n\nInstall a Python version\nuv python install 3.12\n\n\nCreate a project\nuv init\n\n\nAdd a package\nuv add numpy\n\n\nRemove a package\nuv remove numpy\n\n\nRecreate the environment from files\nuv sync\n\n\nRun a command in the environment\nuv run python script.py\n\n\nUpdate a package\nuv lock --upgrade-package numpy\n\n\n\nTwo files record the environment, and both go in git:\n\npyproject.toml: the packages you asked for (human-written/edited intent).\nuv.lock: the exact versions that were installed (machine-generated). A classmate who clones your project runs uv sync and gets the identical environment.\n\nThe .venv/ folder is generated and is not committed.",
     "crumbs": [
+      "Home",
+      "Orientation guides",
       "Python environments"
     ]
   },
@@ -679,6 +852,8 @@
     "section": "",
     "text": "cd ~/projects                  # Windows: cd C:\\Users\\&lt;you&gt;\\projects\nuv init my-first-project\ncd my-first-project\nThis creates a folder with pyproject.toml, a .python-version, a sample script, and a README.md. Add packages:\nuv add numpy pandas matplotlib\nThe first uv add creates .venv/ and uv.lock. Run something:\nuv run python -c \"import numpy; print(numpy.__version__)\"\nTo choose a specific Python version for the project: uv python pin 3.12 and then uv sync.\n\n\nMost of your work will be analyses, not libraries. Use a bare project:\nmkdir eeg-study && cd eeg-study\ngit init\nuv init --bare\nuv add jupyter\njupyter supplies the “kernel” Quarto uses to run Python code. Then render with uv run quarto render analysis.qmd, or open the folder in Positron, which finds .venv automatically (if not, use the interpreter picker in the top right to select .venv).",
     "crumbs": [
+      "Home",
+      "Orientation guides",
       "Python environments"
     ]
   },
@@ -689,6 +864,8 @@
     "section": "",
     "text": "Install these in a new project as you need them. Don’t install everything at once; each package is a dependency you must understand.\n\n\nuv add numpy pandas scipy matplotlib seaborn statsmodels scikit-learn jupyter\n\n\n\n\n\n\n\nPackage\nWhat it does\n\n\n\n\nnumpy\nFast arrays and numerical computing; the foundation of everything else\n\n\npandas\nData frames: reading, cleaning, grouping, and reshaping tabular data\n\n\nscipy\nScientific algorithms: statistics, optimization, signal processing, linear algebra\n\n\nmatplotlib\nThe fundamental plotting library\n\n\nseaborn\nStatistical graphics built on matplotlib\n\n\nstatsmodels\nClassical statistical models (regression, GLMs, time series, tests) with R-style output\n\n\nscikit-learn\nMachine learning: classification, regression, clustering, cross-validation\n\n\njupyter\nNotebook kernel; lets Quarto and Positron run Python code chunks\n\n\n\n\n\n\nuv add polars pyarrow plotnine pingouin lifelines\n\n\n\n\n\n\n\nPackage\nWhat it does\n\n\n\n\npolars\nA fast, modern alternative to pandas\n\n\npyarrow\nParquet/Arrow file support, efficient storage of large tables\n\n\nplotnine\nggplot2-style plotting in Python (helpful if you know R)\n\n\npingouin\nFriendly statistical tests\n\n\nlifelines\nSurvival analysis (Kaplan–Meier, Cox regression)\n\n\n\n\n\n\nuv add mne nibabel nilearn\n\n\n\n\n\n\n\nPackage\nWhat it does\n\n\n\n\nmne\nEEG/MEG analysis\n\n\nnibabel\nReading and writing neuroimaging file formats (NIfTI, etc.)\n\n\nnilearn\nStatistical learning and visualization for neuroimaging data\n\n\n\nOthers to know about: neo and elephant (electrophysiology), pynwb (Neurodata Without Borders format), brian2 (spiking-network simulation).\n\n\n\nuv add pymc arviz\n\n\n\nPackage\nWhat it does\n\n\n\n\npymc\nProbabilistic programming and Bayesian modeling\n\n\narviz\nDiagnostics and plotting for Bayesian results\n\n\n\n\n\n\nTools used for development only go in a separate group so they don’t clutter the main environment:\nuv add --dev pytest ruff\n\n\n\nPackage\nWhat it does\n\n\n\n\npytest\nAutomated tests for your functions\n\n\nruff\nVery fast code checker and formatter",
     "crumbs": [
+      "Home",
+      "Orientation guides",
       "Python environments"
     ]
   },
@@ -699,6 +876,8 @@
     "section": "",
     "text": "git clone https://github.com/&lt;user&gt;/&lt;repo&gt;.git\ncd &lt;repo&gt;\nuv sync",
     "crumbs": [
+      "Home",
+      "Orientation guides",
       "Python environments"
     ]
   },
@@ -709,6 +888,8 @@
     "section": "",
     "text": "Don’t use pip install directly in a project; use uv add so the change is recorded. (uv pip install exists for special cases; ask first.)\nDon’t copy a .venv folder between computers or projects. Recreate it with uv sync.\nDon’t commit .venv/ (see the .gitignore in this repository for a template).\nDon’t edit uv.lock by hand.\nDon’t upgrade everything casually in the middle of an analysis. Upgrades change results and break code. Do it deliberately, test, then commit.",
     "crumbs": [
+      "Home",
+      "Orientation guides",
       "Python environments"
     ]
   },
@@ -719,6 +900,8 @@
     "section": "",
     "text": "Some scientific software isn’t a Python package; it’s a compiled program or library (certain bioinformatics tools, GIS libraries, or packages that need specific system libraries). conda-forge and bioconda distribute those, and pixi is a modern project manager that installs from conda channels and PyPI, and can even manage R in the same environment. If you encounter a tool whose documentation says “install with conda”, try pixi first. Miniconda/Anaconda is the older route; you will see it in lab instructions, and it works, but avoid installing packages into its base environment.",
     "crumbs": [
+      "Home",
+      "Orientation guides",
       "Python environments"
     ]
   },
@@ -729,6 +912,8 @@
     "section": "",
     "text": "Create python-practice under projects, run git init, and uv init --bare.\nuv add numpy pandas matplotlib jupyter.\nWrite a practice.qmd that simulates 1000 normal random numbers, plots a histogram, and prints the mean. Render it.\nCommit pyproject.toml, uv.lock, practice.qmd, and a .gitignore that excludes .venv/. Push to GitHub.\nDelete .venv, run uv sync, and confirm everything still renders.",
     "crumbs": [
+      "Home",
+      "Orientation guides",
       "Python environments"
     ]
   },
@@ -739,6 +924,8 @@
     "section": "",
     "text": "← Back to README\nAI tools (chat assistants, and assistants built into editors such as Positron) can write plausible R and Python code in seconds. Used well, they are like a patient tutor and a fast pair-programmer. Used badly, they let you produce code you do not understand, and in scientific work that is dangerous, because wrong results that look right are worse than no results.\nThis guide describes habits to build from the first day. We return to it throughout the course.\n\nCourse policy (draft; the mentor should edit this to match their expectations): Using AI is allowed and encouraged when it follows the principles below. If you use AI for something you submit or share, note in your learning log what you asked, what it produced, and what you changed or verified. Your mentor may ask you to explain any line of code you submit. Check with your instructor for any additional requirements.\n\n\n\nGraduate programs and employers in biostatistics and neuroscience expect you to use modern tools, and to be accountable for every number you report. The skill they want is not “can prompt an AI” but “can judge whether the output is right”. You can only judge code in a language you understand, which is why the first modules are done mostly by hand.\n\n\n\n\nTry first. When you’re learning something new, attempt the problem on your own, even for ten minutes, before asking an AI. The struggle is where learning happens. Using AI at the start of every problem is like looking at the answers before attempting the homework.\nAsk for understanding, not just answers. Prefer “Explain what this line does” and “What are two different ways to do this, and when would I choose each?” over “Write the code”.\nRead every line before you run it. If you can’t explain a line, ask the AI to explain it, then look it up in the official documentation, then try modifying it.\nVerify, always. AI output can be confidently wrong. Check it:\n\nRun it on a small example where you know the answer.\nSimulate data with known properties and see if the method recovers them.\nCompare with a second method or tool (for example lm() vs. a hand-computed least-squares solution).\nLook at plots and the shape and size of your data at each step.\nRead the official documentation for any function you don’t recognize.\n\nKnow the common failure modes.\n\nHallucinated functions and packages that don’t exist, or exist with different arguments.\nOutdated code using deprecated functions or old package versions.\nSubtle statistical errors: wrong test, wrong degrees of freedom, ignoring dependence or multiple comparisons, treating a correlation as causal.\nSilent data problems: dropping missing values without telling you, or merging on the wrong keys.\nMixing R and Python idioms (for example indexing from 1 vs. 0).\nOverconfident explanations of statistical ideas that are partly wrong.\n\nGive good context. Share the goal, the data’s structure (column names and types, not the data itself if it’s sensitive), the package versions, and the exact error message. Say what you have already tried.\nKeep control of your project. Don’t paste large AI-generated chunks that you didn’t plan. Build in small steps you can test and commit to git, so you can see exactly what changed.\nBe honest. Cite AI assistance as your instructor or journal requires. Presenting code or text you do not understand as your own work is an academic integrity problem, and in research it can be a research-integrity problem.\n\n\n\n\n\nHuman-subjects data, patient records, or anything with identifiers (names, dates of birth, medical record numbers, images of faces, etc.). Health data are regulated (HIPAA, and IRB protocols), and most AI tools send what you type to external servers.\nUnpublished data or code from a lab unless your mentor says it’s allowed.\nPasswords, API keys, tokens.\nIf you need help with a data problem, describe the structure of the data, or create a small fake dataset with the same columns.\nBe aware of licensing and bias: AI-generated code may resemble existing licensed code, and AI-suggested analyses reflect common practice, not necessarily correct practice for your question.\nEnvironmental and cost considerations exist, too. Be intentional rather than reflexive about queries.\n\n\n\n\n\n\n\n“I’m learning about the bootstrap. Explain it to me with a small example in R using simulated data. Then ask me three questions to check my understanding.”\n\n\n\n\n\n“Here is my code, the exact error, and what I expected. I’m using R 4.x with dplyr 1.1. Walk me through what the error means before suggesting a fix.”\n\n\n\n\n\n“Here is a function I wrote. Don’t rewrite it. List possible bugs, edge cases I missed, and unclear names.”\n\n\n\n\n\n“Here is an R pipeline. Show me the equivalent in pandas, and point out where the behaviour differs (for example how missing values or sorting work).”\n\n\n\n\n\n“Suggest five test cases for this function, including edge cases. I will write the tests myself.”\n\n\n\n\n\n“I want to compare reaction times across three conditions with repeated measures. What are my options, and what assumptions does each make?” Then go read the primary references and decide yourself.\n\n\n\n\n\n\nI can explain every line.\nI ran it on a small example with a known answer.\nI checked the data after each major step (dimensions, missing values, ranges).\nI read the documentation for functions I hadn’t seen.\nThe package and function names exist and are current.\nThe statistical method matches my question and the data’s structure.\nNo sensitive data was shared.\nI recorded the AI’s role in my learning log.\n\n\n\n\n\nChat assistants (such as Claude): good for explanations, debugging, and code review. Use them in a separate window so you stay in charge of your files.\nEditor-integrated assistants (for example the assistant in Positron, GitHub Copilot): convenient but easier to over-rely on. Consider turning inline suggestions off while you’re learning the basics of a language, and turning them on later.\nAgentic coding tools that edit files and run commands for you are powerful, and best left until you can already read and review everything they do. Always use git so changes can be reviewed and reverted.\n\nWhichever you use, the principle is the same: you are the scientist and the AI is an assistant.\n\n\n\n\nWhere did AI genuinely save me time this week? Where did it cost me time?\nDid I catch any mistakes in AI output? How?\nWhat did I learn that I couldn’t have learned just by being given the answer?\nWas there anything I submitted that I could not now explain?",
     "crumbs": [
+      "Home",
+      "Orientation guides",
       "Using AI responsibly"
     ]
   },
@@ -749,6 +936,8 @@
     "section": "",
     "text": "Graduate programs and employers in biostatistics and neuroscience expect you to use modern tools, and to be accountable for every number you report. The skill they want is not “can prompt an AI” but “can judge whether the output is right”. You can only judge code in a language you understand, which is why the first modules are done mostly by hand.",
     "crumbs": [
+      "Home",
+      "Orientation guides",
       "Using AI responsibly"
     ]
   },
@@ -759,6 +948,8 @@
     "section": "",
     "text": "Try first. When you’re learning something new, attempt the problem on your own, even for ten minutes, before asking an AI. The struggle is where learning happens. Using AI at the start of every problem is like looking at the answers before attempting the homework.\nAsk for understanding, not just answers. Prefer “Explain what this line does” and “What are two different ways to do this, and when would I choose each?” over “Write the code”.\nRead every line before you run it. If you can’t explain a line, ask the AI to explain it, then look it up in the official documentation, then try modifying it.\nVerify, always. AI output can be confidently wrong. Check it:\n\nRun it on a small example where you know the answer.\nSimulate data with known properties and see if the method recovers them.\nCompare with a second method or tool (for example lm() vs. a hand-computed least-squares solution).\nLook at plots and the shape and size of your data at each step.\nRead the official documentation for any function you don’t recognize.\n\nKnow the common failure modes.\n\nHallucinated functions and packages that don’t exist, or exist with different arguments.\nOutdated code using deprecated functions or old package versions.\nSubtle statistical errors: wrong test, wrong degrees of freedom, ignoring dependence or multiple comparisons, treating a correlation as causal.\nSilent data problems: dropping missing values without telling you, or merging on the wrong keys.\nMixing R and Python idioms (for example indexing from 1 vs. 0).\nOverconfident explanations of statistical ideas that are partly wrong.\n\nGive good context. Share the goal, the data’s structure (column names and types, not the data itself if it’s sensitive), the package versions, and the exact error message. Say what you have already tried.\nKeep control of your project. Don’t paste large AI-generated chunks that you didn’t plan. Build in small steps you can test and commit to git, so you can see exactly what changed.\nBe honest. Cite AI assistance as your instructor or journal requires. Presenting code or text you do not understand as your own work is an academic integrity problem, and in research it can be a research-integrity problem.",
     "crumbs": [
+      "Home",
+      "Orientation guides",
       "Using AI responsibly"
     ]
   },
@@ -769,6 +960,8 @@
     "section": "",
     "text": "Human-subjects data, patient records, or anything with identifiers (names, dates of birth, medical record numbers, images of faces, etc.). Health data are regulated (HIPAA, and IRB protocols), and most AI tools send what you type to external servers.\nUnpublished data or code from a lab unless your mentor says it’s allowed.\nPasswords, API keys, tokens.\nIf you need help with a data problem, describe the structure of the data, or create a small fake dataset with the same columns.\nBe aware of licensing and bias: AI-generated code may resemble existing licensed code, and AI-suggested analyses reflect common practice, not necessarily correct practice for your question.\nEnvironmental and cost considerations exist, too. Be intentional rather than reflexive about queries.",
     "crumbs": [
+      "Home",
+      "Orientation guides",
       "Using AI responsibly"
     ]
   },
@@ -779,6 +972,8 @@
     "section": "",
     "text": "“I’m learning about the bootstrap. Explain it to me with a small example in R using simulated data. Then ask me three questions to check my understanding.”\n\n\n\n\n\n“Here is my code, the exact error, and what I expected. I’m using R 4.x with dplyr 1.1. Walk me through what the error means before suggesting a fix.”\n\n\n\n\n\n“Here is a function I wrote. Don’t rewrite it. List possible bugs, edge cases I missed, and unclear names.”\n\n\n\n\n\n“Here is an R pipeline. Show me the equivalent in pandas, and point out where the behaviour differs (for example how missing values or sorting work).”\n\n\n\n\n\n“Suggest five test cases for this function, including edge cases. I will write the tests myself.”\n\n\n\n\n\n“I want to compare reaction times across three conditions with repeated measures. What are my options, and what assumptions does each make?” Then go read the primary references and decide yourself.",
     "crumbs": [
+      "Home",
+      "Orientation guides",
       "Using AI responsibly"
     ]
   },
@@ -789,6 +984,8 @@
     "section": "",
     "text": "I can explain every line.\nI ran it on a small example with a known answer.\nI checked the data after each major step (dimensions, missing values, ranges).\nI read the documentation for functions I hadn’t seen.\nThe package and function names exist and are current.\nThe statistical method matches my question and the data’s structure.\nNo sensitive data was shared.\nI recorded the AI’s role in my learning log.",
     "crumbs": [
+      "Home",
+      "Orientation guides",
       "Using AI responsibly"
     ]
   },
@@ -799,6 +996,8 @@
     "section": "",
     "text": "Chat assistants (such as Claude): good for explanations, debugging, and code review. Use them in a separate window so you stay in charge of your files.\nEditor-integrated assistants (for example the assistant in Positron, GitHub Copilot): convenient but easier to over-rely on. Consider turning inline suggestions off while you’re learning the basics of a language, and turning them on later.\nAgentic coding tools that edit files and run commands for you are powerful, and best left until you can already read and review everything they do. Always use git so changes can be reviewed and reverted.\n\nWhichever you use, the principle is the same: you are the scientist and the AI is an assistant.",
     "crumbs": [
+      "Home",
+      "Orientation guides",
       "Using AI responsibly"
     ]
   },
@@ -809,6 +1008,8 @@
     "section": "",
     "text": "Where did AI genuinely save me time this week? Where did it cost me time?\nDid I catch any mistakes in AI output? How?\nWhat did I learn that I couldn’t have learned just by being given the answer?\nWas there anything I submitted that I could not now explain?",
     "crumbs": [
+      "Home",
+      "Orientation guides",
       "Using AI responsibly"
     ]
   }

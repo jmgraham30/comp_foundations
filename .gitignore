@@ -15,9 +15,11 @@ __pycache__/
 renv/library/
 renv/staging/
 
-# Quarto
+# Quarto (note: _site/ is intentionally committed; Netlify publishes it)
 /.quarto/
-*_files/
+/*_files/
+/tutorials/*_files/
+/docs/*_files/
 /_freeze/
 
 # Secrets

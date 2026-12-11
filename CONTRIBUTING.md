@@ -8,6 +8,19 @@ Install Quarto, then from the repository root:
 quarto preview
 ```
 
+## Publishing the website
+
+The site at <https://computational-foundations.netlify.app/> is served from the committed `_site/` folder, so **render before you commit**:
+
+```
+quarto render
+git add -A
+git commit -m "Describe the change"
+git push
+```
+
+If you forget to render, the website will not show your changes.
+
 ## Adding a tutorial
 
 1. Create `tutorials/NN-topic-name.qmd` (zero-padded number, lowercase, hyphens).

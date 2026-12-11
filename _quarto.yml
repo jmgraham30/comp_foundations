@@ -20,20 +20,35 @@ website:
       - href: tutorials/index.qmd
         text: Tutorials
   sidebar:
-    - title: "Guides"
-      contents:
-        - text: "Mac setup"
-          href: docs/01-setup-mac.md
-        - text: "Windows setup"
-          href: docs/01-setup-windows.md
-        - text: "File system and projects"
-          href: docs/02-filesystem-and-projects.md
-        - text: "Python environments"
-          href: docs/03-python-environments.md
-        - text: "R packages"
-          href: docs/04-r-packages.md
-        - text: "Using AI responsibly"
-          href: docs/05-using-ai-responsibly.md
+    style: docked
+    search: true
+    contents:
+      - text: "Home"
+        href: index.qmd
+      - section: "Setup"
+        contents:
+          - text: "Mac setup"
+            href: docs/01-setup-mac.md
+          - text: "Windows setup"
+            href: docs/01-setup-windows.md
+      - section: "Orientation guides"
+        contents:
+          - text: "File system and projects"
+            href: docs/02-filesystem-and-projects.md
+          - text: "Python environments"
+            href: docs/03-python-environments.md
+          - text: "R packages"
+            href: docs/04-r-packages.md
+          - text: "Using AI responsibly"
+            href: docs/05-using-ai-responsibly.md
+      - text: "Tutorials"
+        href: tutorials/index.qmd
+      - section: "About"
+        contents:
+          - text: "Contributing"
+            href: CONTRIBUTING.md
+          - text: "License"
+            href: LICENSE.md
 
 format:
   html:
