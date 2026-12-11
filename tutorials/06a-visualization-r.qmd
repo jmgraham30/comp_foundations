@@ -1,0 +1,602 @@
+---
+title: "6a. Data Visualization in R (ggplot2)"
+subtitle: "Draw graphics that are honest, readable, and reproducible"
+execute:
+  warning: false
+format:
+  html:
+    toc: true
+---
+
+::: {.callout-note}
+## At a glance
+**Time:** about 3 hours  
+**You need:** [Tutorial 5a (data wrangling in R)](05a-data-wrangling-r.qmd) and the data files from it  
+**You will produce:** a Quarto document with a set of labeled, accessible figures, and a few saved image files  
+**Python version:** [Tutorial 6b](06b-visualization-python.qmd) covers the same figures with matplotlib and seaborn
+:::
+
+## Learning goals
+
+By the end of this tutorial you will be able to:
+
+1. Choose a plot type that fits the question and the kind of data, and explain the main principles of good graphics.
+2. Describe a plot in terms of the *grammar of graphics*: data, aesthetics, geoms, scales, facets, and themes.
+3. Make histograms, density plots, box plots, scatter plots, line plots, and summary plots with `ggplot2`.
+4. Show the individual data points as well as summaries, and say what error bars represent.
+5. Label axes with units, use color-blind-safe colors, and add alternative text.
+6. Recognize and avoid misleading graphics (truncated axes, hidden data).
+7. Save figures at the right size and format, and control figure size and captions in Quarto.
+
+## Why this matters
+
+Figures are how scientific results are communicated, and how analysts *find* problems in the first place. A plot made in the first hour of analysis can reveal a data-entry error that would have survived any table. And in papers and talks, a clear figure is often the only thing a reader looks at. Good figures are made on purpose: with a question in mind, honest scales, and a reader who knows nothing about your data.
+
+## Principles of good graphics
+
+**1. Start with the question.** What comparison should the reader make? A figure answers *one* question well. Decide the question first, then the plot.
+
+| Question | Typical plot |
+|---|---|
+| How are the values of one variable distributed? | histogram, density, box plot |
+| How do groups compare? | box plot or dot plot with the points shown |
+| How are two numeric variables related? | scatter plot (with a fitted line) |
+| How does something change over time? | line plot (one line per subject or group) |
+| How many of each category? | bar chart of counts |
+| How does a pattern differ across subsets? | the same plot repeated in panels (facets) |
+
+**2. Use the most accurate visual encodings.** People judge *position along a common scale* most accurately, then length, then angle and area, and color shade least accurately. That is why dot plots and bar charts beat pie charts, and why 3D effects are never helpful.
+
+**3. Show the data.** When there are few enough points, show them. A bar showing a mean hides the distribution, the outliers, and the sample size. Several different datasets can produce an identical bar and error bar.
+
+**4. Be honest with scales.** Bars encode value by length, so they must start at zero. Say what error bars mean: a standard deviation (spread of the data), a standard error (precision of the mean), or a confidence interval. Do not stretch axes to exaggerate or hide an effect.
+
+**5. Label everything.** Axis titles with units, a legend title, and a caption that says what the figure shows and how many observations it uses. A reader should be able to understand the figure without reading the text around it.
+
+**6. Use color carefully.** About 8% of men have some form of color-vision deficiency. Choose color-blind-safe palettes, never use red versus green as the only distinction, and make sure the figure still works in grayscale. Use color to *mean* something.
+
+**7. Simplify.** Remove gridlines, borders, and decorations that carry no information. But do not remove labels.
+
+**8. Make it accessible and reproducible.** Write alternative text for every figure. Make figures with code, never by editing an image by hand, so they can be regenerated exactly.
+
+## Set up the project
+
+```bash
+cd ~/projects
+mkdir visualization-r
+cd visualization-r
+git init
+mkdir -p data/raw output/figures
+cp ~/projects/comp_foundations/tutorials/data/raw/*.csv data/raw/
+```
+
+Open the folder in Positron, then in the R console run `renv::init()`, `install.packages("tidyverse")`, and `renv::snapshot()`. Create `visualization.qmd` and type the code below into it as you go.
+
+## The data
+
+We use the cleaned blood-pressure data from [Tutorial 5a](05a-data-wrangling-r.qmd). Here is a compact version of that cleaning pipeline, so this tutorial stands on its own:
+
+```{r}
+#| message: false
+library(tidyverse)
+
+clean_names <- function(df) {
+  names(df) <- names(df) |> str_trim() |> str_to_lower() |> str_replace_all("\\W+", "_")
+  df
+}
+
+subjects <- read_csv("data/raw/subjects.csv", show_col_types = FALSE) |>
+  clean_names() |>
+  mutate(
+    sex = str_sub(str_to_lower(str_trim(sex)), 1, 1),
+    sex = case_when(sex == "f" ~ "female", sex == "m" ~ "male"),
+    treatment_group = str_to_lower(str_trim(treatment_group)),
+    age = if_else(between(age, 18, 100), age, NA_real_)
+  )
+
+bp_long <- read_csv("data/raw/bp_wide.csv", show_col_types = FALSE) |>
+  clean_names() |>
+  distinct() |>
+  pivot_longer(
+    cols = starts_with("sbp_week"),
+    names_to = "week",
+    names_prefix = "sbp_week",
+    names_transform = list(week = as.integer),
+    values_to = "sbp"
+  ) |>
+  mutate(sbp = na_if(sbp, -99))
+
+analysis <- inner_join(subjects, bp_long, by = "subject_id",
+                       relationship = "one-to-many") |>
+  mutate(treatment_group = fct_relevel(treatment_group, "placebo"))
+
+baseline <- filter(analysis, week == 0)
+dim(analysis)
+dim(baseline)
+```
+
+Two settings we will reuse in every plot: a clean theme, and a color-blind-safe color for each group (from the Okabe-Ito palette, designed for this purpose):
+
+```{r}
+theme_set(theme_bw(base_size = 12))
+group_colors <- c(placebo = "#0072B2", drug = "#E69F00")
+```
+
+## The grammar of graphics
+
+`ggplot2` builds a figure from *layers*, following a "grammar" in which every plot has the same parts:
+
+| Part | What it is |
+|---|---|
+| **data** | the data frame |
+| **aesthetics** (`aes()`) | which variables map to x, y, color, size, shape, ... |
+| **geoms** (`geom_*()`) | the visual marks: points, lines, bars, boxes |
+| **scales** (`scale_*()`) | how data values become colors, positions, sizes |
+| **facets** (`facet_*()`) | repeating the plot for subsets |
+| **theme** | the non-data appearance: fonts, grid lines, background |
+
+You build a plot by *adding* pieces with `+`. Watch one grow, step by step. Start with the data and the mapping, which draws an empty frame:
+
+```{r}
+ggplot(baseline, aes(x = age, y = sbp))
+```
+
+Add a geom to draw the points:
+
+```{r}
+ggplot(baseline, aes(x = age, y = sbp)) +
+  geom_point()
+```
+
+Map the group to color (inside `aes()`, because it comes from the data):
+
+```{r}
+ggplot(baseline, aes(x = age, y = sbp, color = treatment_group)) +
+  geom_point()
+```
+
+Add labels, our own colors, and a legend title:
+
+```{r}
+ggplot(baseline, aes(x = age, y = sbp, color = treatment_group)) +
+  geom_point(size = 2, alpha = 0.7) +
+  scale_color_manual(values = group_colors) +
+  labs(x = "Age (years)", y = "Baseline systolic BP (mmHg)",
+       color = "Group",
+       title = "Baseline blood pressure by age")
+```
+
+::: {.callout-important}
+## Inside `aes()` or outside?
+Something that **varies with the data** goes inside `aes()` (`color = treatment_group`). Something **fixed** goes outside, as an argument to the geom (`size = 2`, `alpha = 0.7`). Putting a constant inside `aes()` is a common mistake, and gives a surprising color.
+:::
+
+### Missing values
+
+Plot points that have a missing value, and `ggplot2` warns you and leaves them out:
+
+```{r}
+#| warning: true
+ggplot(analysis, aes(x = week, y = sbp)) +
+  geom_point()
+```
+
+The message ("Removed 8 rows containing missing values") is useful: eight blood-pressure measurements are missing. In the rest of this tutorial we hide such warnings (with `warning: false` in the document header) to keep the output short. In your own work, **read them**, and report the number of missing values in your caption.
+
+## Distributions
+
+### Histograms: the bin width matters
+
+```{r}
+#| fig-height: 2.5
+ggplot(baseline, aes(x = sbp)) + geom_histogram(binwidth = 20, color = "white") +
+  labs(x = "Baseline SBP (mmHg)", y = "Participants", title = "Bin width 20")
+ggplot(baseline, aes(x = sbp)) + geom_histogram(binwidth = 5, color = "white") +
+  labs(x = "Baseline SBP (mmHg)", y = "Participants", title = "Bin width 5")
+ggplot(baseline, aes(x = sbp)) + geom_histogram(binwidth = 1, color = "white") +
+  labs(x = "Baseline SBP (mmHg)", y = "Participants", title = "Bin width 1")
+```
+
+The same data look quite different with different bins. Try several, and avoid drawing conclusions from a single arbitrary choice.
+
+::: {.callout-tip}
+## Try it
+Change the bin widths to 3, 8, and 15. Which version would you present, and why?
+:::
+
+### Comparing groups
+
+```{r}
+ggplot(baseline, aes(x = sbp, fill = treatment_group)) +
+  geom_histogram(binwidth = 5, color = "white", alpha = 0.7, position = "identity") +
+  scale_fill_manual(values = group_colors) +
+  labs(x = "Baseline systolic BP (mmHg)", y = "Number of participants", fill = "Group")
+```
+
+```{r}
+ggplot(baseline, aes(x = sbp, fill = treatment_group)) +
+  geom_density(alpha = 0.4) +
+  scale_fill_manual(values = group_colors) +
+  labs(x = "Baseline systolic BP (mmHg)", y = "Density", fill = "Group")
+```
+
+A **density plot** is a smoothed histogram, scaled so each group's area is 1; that makes groups of different sizes comparable.
+
+## Comparing groups: show the data
+
+A box plot summarizes a distribution (median, quartiles, and outlying points). Adding the individual points keeps the sample size and the spread visible:
+
+```{r}
+ggplot(analysis, aes(x = factor(week), y = sbp, color = treatment_group)) +
+  geom_boxplot(outlier.shape = NA, fill = NA, position = position_dodge(width = 0.8)) +
+  geom_point(position = position_jitterdodge(jitter.width = 0.15, dodge.width = 0.8),
+             alpha = 0.5, size = 1.5) +
+  scale_color_manual(values = group_colors) +
+  labs(x = "Week", y = "Systolic BP (mmHg)", color = "Group")
+```
+
+(We hid the box plot's own outlier points with `outlier.shape = NA`, because all the points are already drawn. `position_jitterdodge()` nudges points sideways so they do not overlap, while keeping them with the right box.)
+
+## Relationships: scatter plots with a fitted line
+
+```{r}
+ggplot(baseline, aes(x = age, y = sbp)) +
+  geom_point(alpha = 0.6) +
+  geom_smooth(method = "lm", formula = y ~ x) +
+  labs(x = "Age (years)", y = "Baseline systolic BP (mmHg)")
+```
+
+`geom_smooth(method = "lm")` adds a straight-line fit with a shaded 95% confidence band. Participants with a missing age cannot be plotted; note it in your caption.
+
+With the color mapping in `aes()`, you get one line per group:
+
+```{r}
+ggplot(baseline, aes(x = age, y = sbp, color = treatment_group)) +
+  geom_point(alpha = 0.6) +
+  geom_smooth(method = "lm", formula = y ~ x, se = FALSE) +
+  scale_color_manual(values = group_colors) +
+  labs(x = "Age (years)", y = "Baseline systolic BP (mmHg)", color = "Group")
+```
+
+## Change over time: trajectories
+
+For repeated measures, show **each participant's line**, so readers see the individual variation. The `group` aesthetic says which points belong to the same line:
+
+```{r}
+ggplot(analysis, aes(x = week, y = sbp, color = treatment_group, group = subject_id)) +
+  geom_line(alpha = 0.35) +
+  scale_x_continuous(breaks = c(0, 4, 8)) +
+  scale_color_manual(values = group_colors) +
+  labs(x = "Week", y = "Systolic BP (mmHg)", color = "Group")
+```
+
+(Where a measurement is missing, the line skips over it and joins the neighbors.)
+
+## Summaries with uncertainty
+
+To show group means over time with an error bar, let `stat_summary()` compute the mean and standard error:
+
+```{r}
+ggplot(analysis, aes(x = week, y = sbp, color = treatment_group)) +
+  stat_summary(fun.data = mean_se, geom = "errorbar", width = 0.6,
+               position = position_dodge(width = 0.6)) +
+  stat_summary(fun = mean, geom = "line", position = position_dodge(width = 0.6)) +
+  stat_summary(fun = mean, geom = "point", size = 2.5,
+               position = position_dodge(width = 0.6)) +
+  scale_x_continuous(breaks = c(0, 4, 8)) +
+  scale_color_manual(values = group_colors) +
+  labs(x = "Week", y = "Mean systolic BP (mmHg)", color = "Group",
+       title = "Mean ± standard error")
+```
+
+::: {.callout-important}
+## Say what the error bars mean
+A standard error (SE) describes how precisely the *mean* is estimated; a standard deviation (SD) describes the spread of the *data*; a confidence interval is roughly 2 SEs on each side. They look similar and mean different things. Always state which one you plot, in the caption or the title.
+:::
+
+The same figure built by hand shows what `stat_summary()` did for you. First compute the summary table, then plot it:
+
+```{r}
+summary_tbl <- analysis |>
+  group_by(treatment_group, week) |>
+  summarize(
+    n = sum(!is.na(sbp)),
+    mean = mean(sbp, na.rm = TRUE),
+    sd = sd(sbp, na.rm = TRUE),
+    se = sd / sqrt(n),
+    .groups = "drop"
+  )
+summary_tbl
+```
+
+```{r}
+ggplot(summary_tbl, aes(x = week, y = mean, color = treatment_group)) +
+  geom_pointrange(aes(ymin = mean - se, ymax = mean + se),
+                  position = position_dodge(width = 0.6)) +
+  geom_line(position = position_dodge(width = 0.6)) +
+  scale_x_continuous(breaks = c(0, 4, 8)) +
+  scale_color_manual(values = group_colors) +
+  labs(x = "Week", y = "Mean systolic BP (mmHg)", color = "Group")
+```
+
+## Counts
+
+```{r}
+ggplot(subjects, aes(x = site, fill = treatment_group)) +
+  geom_bar(position = "dodge") +
+  scale_fill_manual(values = group_colors) +
+  labs(x = "Site", y = "Number of participants", fill = "Group")
+```
+
+## Multiple panels: facets
+
+**Small multiples** (the same plot repeated for each subset) make comparisons easy. `facet_wrap()` makes one panel per level of a variable:
+
+```{r}
+#| fig-height: 3.5
+#| fig-width: 8
+ggplot(analysis, aes(x = factor(week), y = sbp, color = treatment_group)) +
+  geom_boxplot(outlier.shape = NA, fill = NA) +
+  facet_wrap(~ site) +
+  scale_color_manual(values = group_colors) +
+  labs(x = "Week", y = "Systolic BP (mmHg)", color = "Group")
+```
+
+`facet_grid(rows ~ cols)` crosses two variables. Panels share axes by default, so they are directly comparable.
+
+## Customizing and annotating
+
+```{r}
+ggplot(analysis, aes(x = week, y = sbp, color = treatment_group)) +
+  stat_summary(fun.data = mean_se, geom = "pointrange") +
+  stat_summary(fun = mean, geom = "line") +
+  geom_hline(yintercept = 140, linetype = "dashed", color = "gray50") +
+  annotate("text", x = 8, y = 141, label = "140 mmHg", color = "gray40", hjust = 1, vjust = 0) +
+  scale_x_continuous(breaks = c(0, 4, 8)) +
+  scale_color_manual(values = group_colors) +
+  labs(x = "Week", y = "Mean systolic BP (mmHg)", color = "Group",
+       title = "Blood pressure over 8 weeks",
+       caption = "Simulated data. Points: mean ± SE.") +
+  theme(legend.position = "bottom")
+```
+
+Useful tools: `labs()` for all text, `scale_*()` for axis breaks and limits, `theme()` for fonts and legend position, `annotate()` for notes. Use `coord_cartesian(ylim = ...)` to zoom without discarding data (`ylim()` removes data outside the range, which can change a fitted line or summary).
+
+## Honest graphics
+
+Here are the same two numbers (mean week-8 blood pressure in each group) drawn two ways:
+
+```{r}
+wk8_means <- analysis |>
+  filter(week == 8) |>
+  group_by(treatment_group) |>
+  summarize(mean_sbp = mean(sbp, na.rm = TRUE))
+wk8_means
+```
+
+```{r}
+#| fig-height: 3
+ggplot(wk8_means, aes(x = treatment_group, y = mean_sbp)) +
+  geom_col() +
+  coord_cartesian(ylim = c(110, 145)) +
+  labs(x = "Group", y = "Mean SBP at week 8 (mmHg)", title = "Truncated axis (misleading)")
+
+ggplot(wk8_means, aes(x = treatment_group, y = mean_sbp)) +
+  geom_col() +
+  labs(x = "Group", y = "Mean SBP at week 8 (mmHg)", title = "Axis starts at zero")
+```
+
+The first figure makes a modest difference look enormous because the bars do not start at zero. A bar's *length* encodes the value, so it must start at zero. If the interesting range is far from zero, use points (or a line) instead of bars. Better still, plot the individual observations, as we did above. Look at the figures in papers you read with this in mind.
+
+## Saving figures
+
+```{r}
+p <- ggplot(baseline, aes(x = treatment_group, y = sbp)) +
+  geom_boxplot() +
+  labs(x = "Group", y = "Baseline SBP (mmHg)")
+
+out_dir <- tempfile("figures")
+dir.create(out_dir)
+ggsave(file.path(out_dir, "baseline_box.png"), plot = p, width = 6, height = 4, dpi = 300)
+ggsave(file.path(out_dir, "baseline_box.pdf"), plot = p, width = 6, height = 4)
+list.files(out_dir)
+```
+
+- **PNG** is a raster format: good for the web and slides; use `dpi = 300` for print.
+- **PDF** and **SVG** are vector formats: they stay sharp at any size, and are preferred for papers.
+- **Set the size on purpose** (`width` and `height`, in inches by default), matching how large the figure will be on the page, so that text stays legible.
+
+In your project, write to `output/figures/`, for example `ggsave("output/figures/baseline_box.png", p, width = 6, height = 4, dpi = 300)`. (`ggsave()` with no `plot` argument saves the last plot drawn.)
+
+## Figures in Quarto
+
+In a Quarto document you control a figure with chunk options. Compare:
+
+````
+```{{r}}
+#| label: fig-bp-time
+#| fig-cap: "Mean systolic blood pressure (± SE) by group over 8 weeks. Simulated data."
+#| fig-alt: "Line plot: the drug group's average blood pressure falls from about 134 to 120 mmHg, while the placebo group stays near 140."
+#| fig-width: 6
+#| fig-height: 4
+```
+````
+
+- `label: fig-...` lets you cross-reference with `@fig-bp-time` in the text.
+- `fig-cap` is the caption; `fig-alt` is the **alternative text** that screen readers read. Write alt text for every figure: describe what the figure shows, not just that it is a figure.
+- `fig-width` and `fig-height` set the size in inches.
+
+Here is a figure with all of these set:
+
+```{r}
+#| label: fig-bp-time
+#| fig-cap: "Mean systolic blood pressure (± SE) by group over 8 weeks. Simulated data."
+#| fig-alt: "Line plot of mean systolic blood pressure by week. The drug group's average falls over eight weeks while the placebo group's stays about the same."
+#| fig-width: 6
+#| fig-height: 4
+ggplot(analysis, aes(x = week, y = sbp, color = treatment_group)) +
+  stat_summary(fun.data = mean_se, geom = "pointrange") +
+  stat_summary(fun = mean, geom = "line") +
+  scale_x_continuous(breaks = c(0, 4, 8)) +
+  scale_color_manual(values = group_colors) +
+  labs(x = "Week", y = "Mean systolic BP (mmHg)", color = "Group")
+```
+
+## Common mistakes
+
+- **Putting a constant inside `aes()`**, or a variable outside it.
+- **Forgetting `+` at the end of a line**, so the plot stops and the next line errors. (`ggplot2` uses `+`, not the pipe `|>`, to add layers.)
+- **Forgetting `group = ...`** for lines, so `ggplot2` connects the wrong points.
+- **Using `ylim()` to zoom**, which silently removes data; use `coord_cartesian()`.
+- **Leaving out units, legend titles, or the meaning of error bars.**
+- **Bar charts that do not start at zero.**
+- **Showing only means.**
+- **Using red and green as the only distinction.**
+- **Saving figures by screenshot** instead of `ggsave()`.
+- **Overplotting:** thousands of points on top of each other. Use transparency (`alpha`), smaller points, or a density or binned plot.
+- **Copying plotting code you do not understand**, including AI-generated code.
+
+## Exercises
+
+::: {.callout-important}
+## Exercise 1: distributions
+Make a figure with one histogram panel per treatment group (use `facet_wrap()`) of **week 8** blood pressure. Use sensible bins and label everything.
+:::
+
+::: {.callout-tip collapse="true"}
+## Solution to Exercise 1
+```{r}
+#| fig-height: 3
+analysis |>
+  filter(week == 8) |>
+  ggplot(aes(x = sbp)) +
+  geom_histogram(binwidth = 5, color = "white") +
+  facet_wrap(~ treatment_group) +
+  labs(x = "Week 8 SBP (mmHg)", y = "Participants")
+```
+:::
+
+::: {.callout-important}
+## Exercise 2: scatter with groups
+Plot baseline SBP against age, with one color and one fitted line per treatment group, and a confidence band for each. Label the axes with units.
+:::
+
+::: {.callout-tip collapse="true"}
+## Solution to Exercise 2
+```{r}
+ggplot(baseline, aes(x = age, y = sbp, color = treatment_group, fill = treatment_group)) +
+  geom_point(alpha = 0.6) +
+  geom_smooth(method = "lm", formula = y ~ x, alpha = 0.15) +
+  scale_color_manual(values = group_colors) +
+  scale_fill_manual(values = group_colors) +
+  labs(x = "Age (years)", y = "Baseline systolic BP (mmHg)",
+       color = "Group", fill = "Group")
+```
+:::
+
+::: {.callout-important}
+## Exercise 3: change from baseline
+For each participant with both week 0 and week 8 values, compute the change (week 8 minus week 0). Make a figure that shows every participant's change, by group, **and** the group mean with a standard-error bar. Add a reference line at zero change.
+:::
+
+::: {.callout-tip collapse="true"}
+## Solution to Exercise 3
+```{r}
+change <- analysis |>
+  select(subject_id, treatment_group, week, sbp) |>
+  pivot_wider(names_from = week, values_from = sbp, names_prefix = "week_") |>
+  mutate(change = week_8 - week_0)
+
+ggplot(change, aes(x = treatment_group, y = change, color = treatment_group)) +
+  geom_jitter(width = 0.12, alpha = 0.6) +
+  stat_summary(fun.data = mean_se, geom = "pointrange", color = "black", shape = 18) +
+  geom_hline(yintercept = 0, linetype = "dashed", color = "gray50") +
+  scale_color_manual(values = group_colors, guide = "none") +
+  labs(x = "Group", y = "Change in SBP, week 0 to 8 (mmHg)")
+```
+Points are individuals; the black diamonds are group means with standard-error bars.
+:::
+
+::: {.callout-important}
+## Exercise 4: fix a bad figure
+The figure below is misleading and unlabeled. List everything wrong with it, then redraw it so it is honest and complete.
+:::
+
+```{r}
+#| fig-height: 3
+ggplot(wk8_means, aes(x = treatment_group, y = mean_sbp)) +
+  geom_col() +
+  coord_cartesian(ylim = c(115, 140))
+```
+
+::: {.callout-tip collapse="true"}
+## Solution to Exercise 4
+Problems: the y-axis is truncated (the bars exaggerate a difference), there are no axis labels or units, no indication of the variability or sample size, and the individual observations are hidden. A better version:
+
+```{r}
+analysis |>
+  filter(week == 8) |>
+  ggplot(aes(x = treatment_group, y = sbp, color = treatment_group)) +
+  geom_jitter(width = 0.12, alpha = 0.6) +
+  stat_summary(fun.data = mean_se, geom = "pointrange", color = "black", shape = 18) +
+  scale_color_manual(values = group_colors, guide = "none") +
+  labs(x = "Group", y = "Systolic BP at week 8 (mmHg)",
+       title = "Week 8 blood pressure (individuals, mean ± SE)")
+```
+:::
+
+## Check your understanding
+
+1. In the grammar of graphics, what is the difference between an aesthetic and a geom?
+2. When does something go inside `aes()` and when outside?
+3. Why should bar charts start at zero, and what can you use instead when they should not?
+4. What is the difference between a standard deviation, a standard error, and a confidence interval?
+5. Why show individual data points?
+6. What is alternative text, and why does a figure need it?
+7. Why use `coord_cartesian(ylim = ...)` rather than `ylim(...)` to zoom?
+
+::: {.callout-tip collapse="true"}
+## Answers
+1. An aesthetic is a *mapping* from a variable to a visual property (x, y, color, size); a geom is the *mark* that is drawn (points, lines, bars).
+2. Inside `aes()` for things that vary with the data (mapped to a variable); outside, as an argument to the geom, for fixed values.
+3. The length of a bar encodes the value, so a truncated bar misleads. Use points or lines (which do not require a zero baseline), or show the raw data.
+4. The SD is the spread of the data; the SE is the precision of the estimated mean (SD divided by the square root of n); a confidence interval is roughly mean ± 2 SE for large samples.
+5. They show sample size, spread, outliers, and structure that summaries hide.
+6. Text that describes what a figure shows, read by screen readers; it makes the figure accessible to readers who cannot see it.
+7. `coord_cartesian()` only changes the view, while `ylim()` removes data outside the limits before any statistics (smooths, summaries) are computed.
+:::
+
+## `ggplot2` and matplotlib/seaborn side by side
+
+| Idea | ggplot2 (R) | matplotlib / seaborn (Python) |
+|---|---|---|
+| Start a plot | `ggplot(data, aes(x, y))` | `fig, ax = plt.subplots()` |
+| Points | `geom_point()` | `ax.scatter()`, `sns.scatterplot()` |
+| Histogram | `geom_histogram()` | `ax.hist()`, `sns.histplot()` |
+| Box plot | `geom_boxplot()` | `sns.boxplot()` |
+| Mapping a variable to color | `aes(color = g)` | `hue="g"` |
+| Add a layer | `+ geom_...()` | call another function on the same `ax` |
+| Panels | `facet_wrap(~ g)` | `col="g"` in `sns.catplot()`, or `plt.subplots(1, n)` |
+| Labels | `labs(x = , y = )` | `ax.set(xlabel=, ylabel=)` |
+| Save | `ggsave("f.png", p)` | `fig.savefig("f.png")` |
+
+## Using AI with this topic
+
+Good uses: asking an assistant how to change one specific thing in a figure ("move the legend to the bottom"), to translate a figure to seaborn (and note differences), or to critique your figure: describe or paste your code and ask what a reader might misread. Be careful with: superseded `ggplot2` syntax (for example `qplot()` or old `size` arguments for lines), code that "looks" right but maps the wrong variable, and invented theme options. Always check the figure against the numbers: does the plotted mean match the value from your summary table? See [Using AI responsibly](../docs/05-using-ai-responsibly.md).
+
+## Learning log
+
+Add an entry to your learning log:
+
+- Which figure best answers a question about these data, and why?
+- What did a plot reveal that a table of numbers did not?
+- Which part of the grammar of graphics is still confusing?
+- Where did you add alt text, and was it hard to write?
+
+## Further reading
+
+- Claus Wilke, *Fundamentals of Data Visualization*, free at <https://clauswilke.com/dataviz/>.
+- Hadley Wickham, Danielle Navarro, and Thomas Lin Pedersen, *ggplot2: Elegant Graphics for Data Analysis* (3rd edition), free at <https://ggplot2-book.org/>.
+- The [`ggplot2` reference](https://ggplot2.tidyverse.org/reference/) and cheat sheet, and the [R Graph Gallery](https://r-graph-gallery.com/).
+- Rougier, Droettboom, and Bourne, "Ten Simple Rules for Better Figures", *PLOS Computational Biology* (2014): <https://journals.plos.org/ploscompbiol/article?id=10.1371/journal.pcbi.1003833>.
+- [Tutorial 6b](06b-visualization-python.qmd): the same figures with matplotlib and seaborn.

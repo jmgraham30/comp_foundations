@@ -56,6 +56,10 @@ website:
             href: tutorials/05a-data-wrangling-r.qmd
           - text: "5b. Data wrangling (Python)"
             href: tutorials/05b-data-wrangling-python.qmd
+          - text: "6a. Visualization (R)"
+            href: tutorials/06a-visualization-r.qmd
+          - text: "6b. Visualization (Python)"
+            href: tutorials/06b-visualization-python.qmd
       - section: "About"
         contents:
           - text: "Contributing"

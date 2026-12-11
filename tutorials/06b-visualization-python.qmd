@@ -1,0 +1,555 @@
+---
+title: "6b. Data Visualization in Python (matplotlib and seaborn)"
+subtitle: "Draw graphics that are honest, readable, and reproducible"
+jupyter: python3
+format:
+  html:
+    toc: true
+---
+
+::: {.callout-note}
+## At a glance
+**Time:** about 3 hours  
+**You need:** [Tutorial 5b (data wrangling in Python)](05b-data-wrangling-python.qmd) and the data files from it  
+**You will produce:** a Quarto document with a set of labeled, accessible figures, and a few saved image files  
+**R version:** [Tutorial 6a](06a-visualization-r.qmd) covers the same figures with `ggplot2`, including a fuller discussion of graphics principles
+:::
+
+## Learning goals
+
+By the end of this tutorial you will be able to:
+
+1. Choose a plot type that fits the question and the kind of data.
+2. Explain how a matplotlib figure is organized (figure, axes), and use its object-oriented interface.
+3. Make histograms, box plots, scatter plots, line plots, and summary plots with matplotlib and seaborn.
+4. Show the individual data points as well as summaries, and say what error bars represent.
+5. Label axes with units, use color-blind-safe colors, and add alternative text.
+6. Recognize and avoid misleading graphics (truncated axes, hidden data).
+7. Save figures at the right size and format, and control figure size and captions in Quarto.
+
+## Why this matters
+
+Figures are how scientific results are communicated, and how analysts *find* problems in the first place. A plot made in the first hour of analysis can reveal a data-entry error that would have survived any table. And in papers and talks, a clear figure is often the only thing a reader looks at. Good figures are made on purpose: with a question in mind, honest scales, and a reader who knows nothing about your data.
+
+## Principles in brief
+
+(The R tutorial [6a](06a-visualization-r.qmd) discusses these at more length.)
+
+- **Start with the question.** What comparison should the reader make? Put the things to be compared close together, on a common scale.
+- **Show the data.** When there are few enough points, show them. Summaries (means, bars) hide distributions, outliers, and sample sizes.
+- **Be honest with scales.** Bars must start at zero; a truncated bar chart exaggerates differences. Say what error bars mean (standard deviation? standard error? 95% interval?).
+- **Label everything.** Axis labels with units, a legend title, and a caption that says what the figure shows and how many observations it has.
+- **Use color carefully.** About 8% of men have some form of color-vision deficiency. Choose color-blind-safe palettes, and do not rely on color alone.
+- **Simplify.** Remove anything that does not carry information.
+
+## Set up the project
+
+```bash
+cd ~/projects
+mkdir visualization-python
+cd visualization-python
+git init
+uv init --bare
+uv add jupyter numpy pandas matplotlib seaborn
+mkdir -p data/raw output/figures
+cp ~/projects/comp_foundations/tutorials/data/raw/*.csv data/raw/
+```
+
+Add `.venv/` to `.gitignore`. Create `visualization.qmd` (header: `jupyter: python3`, `format: html`) and type the code below into it as you go.
+
+### Show every result
+
+Recall from [Tutorial 4](04-python-fundamentals.qmd): a rendered Python chunk shows only its last result unless you set this at the top of your document:
+
+```{python}
+#| label: show-every-result
+get_ipython().ast_node_interactivity = "all"
+```
+
+Plot commands such as `plt.xlabel(...)` return values that would otherwise print as clutter. Ending the **last line of a chunk** with a semicolon hides them (the figure itself still appears); that is why plotting chunks below end with `plt.show();` or a final semicolon.
+
+## The data
+
+We use the cleaned blood-pressure data from [Tutorial 5b](05b-data-wrangling-python.qmd). Here is a compact version of that cleaning pipeline, so this tutorial stands on its own:
+
+```{python}
+import numpy as np
+import pandas as pd
+
+def clean_names(df):
+    out = df.copy()
+    out.columns = (out.columns.str.strip().str.lower()
+                   .str.replace(r"\W+", "_", regex=True))
+    return out
+
+subjects = (pd.read_csv("data/raw/subjects.csv")
+            .pipe(clean_names)
+            .assign(
+                sex=lambda d: d["sex"].str.strip().str.lower().str[0].map({"f": "female", "m": "male"}),
+                treatment_group=lambda d: d["treatment_group"].str.strip().str.lower(),
+                age=lambda d: d["age"].where(d["age"].between(18, 100)),
+            ))
+
+bp_long = (pd.read_csv("data/raw/bp_wide.csv")
+           .pipe(clean_names)
+           .drop_duplicates()
+           .melt(id_vars="subject_id", var_name="visit", value_name="sbp")
+           .assign(week=lambda d: d["visit"].str.extract(r"week(\d+)", expand=False).astype(int),
+                   sbp=lambda d: d["sbp"].replace(-99, np.nan))
+           .drop(columns="visit"))
+
+analysis = subjects.merge(bp_long, on="subject_id", how="inner", validate="1:m")
+baseline = analysis[analysis["week"] == 0]
+analysis.shape, baseline.shape
+```
+
+```{python}
+analysis.head()
+```
+
+## Matplotlib: figures and axes
+
+`matplotlib` is the foundation: nearly every Python plotting library (including seaborn) draws with it. Its key idea: a **Figure** is the whole canvas, and it holds one or more **Axes**, each a single plot with its own coordinate system, labels, and data.
+
+The clearest way to work is the object-oriented style: create the figure and axes, then call methods on the axes.
+
+```{python}
+import matplotlib.pyplot as plt
+
+fig, ax = plt.subplots(figsize=(6, 4))
+ax.hist(baseline["sbp"].dropna(), bins=10, edgecolor="white")
+ax.set_xlabel("Systolic blood pressure at baseline (mmHg)")
+ax.set_ylabel("Number of participants")
+ax.set_title("Baseline blood pressure")
+plt.show();
+```
+
+`plt.subplots()` returns `fig` and `ax`. Everything else is a method on `ax`: `.hist`, `.set_xlabel`, `.set_title`. (You will also see the quick "pyplot" style, `plt.hist(...)`, which acts on the "current" axes; it is fine for a quick look, but the object-oriented style is clearer once a figure has several panels.)
+
+### Histograms: the bin width matters
+
+```{python}
+fig, axes = plt.subplots(1, 3, figsize=(10, 3), sharey=True)
+for ax, bins in zip(axes, [4, 10, 25]):
+    ax.hist(baseline["sbp"].dropna(), bins=bins, edgecolor="white")
+    ax.set_title(f"{bins} bins")
+    ax.set_xlabel("Baseline SBP (mmHg)")
+axes[0].set_ylabel("Participants")
+fig.tight_layout()
+plt.show();
+```
+
+The same data look quite different with different bins. Try several, and avoid drawing conclusions from a single arbitrary choice.
+
+::: {.callout-tip}
+## Try it
+Change the list of bin counts to `[3, 6, 12]`. Which version would you present, and why?
+:::
+
+## Seaborn: statistical graphics
+
+`seaborn` builds on matplotlib to make statistical plots with less code. You give it a DataFrame and the *names* of columns:
+
+```{python}
+import seaborn as sns
+
+sns.set_theme(style="whitegrid", palette="colorblind")
+group_order = ["placebo", "drug"]
+```
+
+`palette="colorblind"` selects colors distinguishable by people with common color-vision deficiencies.
+
+### Distributions
+
+```{python}
+fig, ax = plt.subplots(figsize=(6, 4))
+sns.histplot(data=baseline, x="sbp", hue="treatment_group", hue_order=group_order,
+             binwidth=5, element="step", ax=ax)
+ax.set_xlabel("Baseline systolic BP (mmHg)")
+ax.set_ylabel("Number of participants")
+plt.show();
+```
+
+```{python}
+fig, ax = plt.subplots(figsize=(6, 4))
+sns.kdeplot(data=baseline, x="sbp", hue="treatment_group", hue_order=group_order,
+            common_norm=False, fill=True, alpha=0.3, ax=ax)
+ax.set_xlabel("Baseline systolic BP (mmHg)")
+plt.show();
+```
+
+A **density plot** is a smoothed histogram. `common_norm=False` scales each group on its own, so groups of different sizes are comparable.
+
+### Comparing groups: show the data
+
+A box plot summarizes a distribution (median, quartiles, and outlying points). Adding the individual points keeps the sample size and the spread visible:
+
+```{python}
+fig, ax = plt.subplots(figsize=(6, 4))
+sns.boxplot(data=analysis, x="week", y="sbp", hue="treatment_group",
+            hue_order=group_order, showfliers=False, ax=ax)
+sns.stripplot(data=analysis, x="week", y="sbp", hue="treatment_group",
+              hue_order=group_order, dodge=True, alpha=0.5, size=3,
+              legend=False, ax=ax)
+ax.set_xlabel("Week")
+ax.set_ylabel("Systolic BP (mmHg)")
+ax.legend(title="Group", loc="upper left", bbox_to_anchor=(1.02, 1))
+plt.show();
+```
+
+(The `bbox_to_anchor` argument moves the legend outside the plot area, so it never hides data. We also hid the box plot's own outlier markers with `showfliers=False`, because the points are already drawn.)
+
+### Relationships: scatter plots
+
+```{python}
+fig, ax = plt.subplots(figsize=(6, 4))
+sns.scatterplot(data=baseline, x="age", y="sbp", hue="treatment_group",
+                hue_order=group_order, ax=ax)
+ax.set_xlabel("Age (years)")
+ax.set_ylabel("Baseline systolic BP (mmHg)")
+ax.legend(title="Group")
+plt.show();
+```
+
+Adding a fitted line (with a confidence band) summarizes the trend:
+
+```{python}
+fig, ax = plt.subplots(figsize=(6, 4))
+sns.regplot(data=baseline, x="age", y="sbp", ax=ax,
+            scatter_kws={"alpha": 0.6}, line_kws={"color": "black"})
+ax.set_xlabel("Age (years)")
+ax.set_ylabel("Baseline systolic BP (mmHg)")
+plt.show();
+```
+
+Participants with a missing age cannot be plotted; they are silently left out, so note it in your caption (for example, "n = 53 participants with known age and baseline blood pressure").
+
+### Change over time: trajectories
+
+For repeated measures, show **each participant's line**, so readers see the individual variation:
+
+```{python}
+fig, ax = plt.subplots(figsize=(6, 4))
+sns.lineplot(data=analysis, x="week", y="sbp", hue="treatment_group",
+             hue_order=group_order, units="subject_id", estimator=None,
+             alpha=0.35, linewidth=1, ax=ax)
+ax.set_xticks([0, 4, 8])
+ax.set_xlabel("Week")
+ax.set_ylabel("Systolic BP (mmHg)")
+ax.legend(title="Group", loc="upper left", bbox_to_anchor=(1.02, 1))
+plt.show();
+```
+
+### Summaries with uncertainty
+
+To show group averages over time with an error bar, let seaborn compute the standard error:
+
+```{python}
+fig, ax = plt.subplots(figsize=(6, 4))
+sns.lineplot(data=analysis, x="week", y="sbp", hue="treatment_group",
+             hue_order=group_order, errorbar="se", marker="o", ax=ax)
+ax.set_xticks([0, 4, 8])
+ax.set_xlabel("Week")
+ax.set_ylabel("Mean systolic BP (mmHg)")
+ax.set_title("Mean ± standard error")
+ax.legend(title="Group")
+plt.show();
+```
+
+::: {.callout-important}
+## Say what the error bars mean
+A standard error (SE) describes how precisely the *mean* is estimated; a standard deviation (SD) describes the spread of the *data*; a confidence interval is roughly 2 SEs on each side. They look similar and mean different things. Always state which one you plot, in the caption or the title.
+:::
+
+The same figure built by hand in matplotlib shows what seaborn did for you. First compute the summary table, then plot it:
+
+```{python}
+summary = (analysis.groupby(["treatment_group", "week"])["sbp"]
+           .agg(mean="mean", sd="std", n="count")
+           .reset_index())
+summary["se"] = summary["sd"] / np.sqrt(summary["n"])
+summary
+```
+
+```{python}
+fig, ax = plt.subplots(figsize=(6, 4))
+for group in group_order:
+    d = summary[summary["treatment_group"] == group]
+    ax.errorbar(d["week"], d["mean"], yerr=d["se"], marker="o", capsize=3, label=group)
+ax.set_xticks([0, 4, 8])
+ax.set_xlabel("Week")
+ax.set_ylabel("Mean systolic BP (mmHg)")
+ax.legend(title="Group")
+plt.show();
+```
+
+### Counts
+
+```{python}
+fig, ax = plt.subplots(figsize=(6, 4))
+sns.countplot(data=subjects, x="site", hue="treatment_group", hue_order=group_order, ax=ax)
+ax.set_xlabel("Site")
+ax.set_ylabel("Number of participants")
+ax.legend(title="Group")
+plt.show();
+```
+
+## Multiple panels
+
+**Small multiples** (the same plot repeated for each subset) make comparisons easy. Seaborn's figure-level functions (`catplot`, `relplot`, `displot`, `lmplot`) make them with a `col=` argument:
+
+```{python}
+g = sns.catplot(data=analysis, x="week", y="sbp", hue="treatment_group",
+                hue_order=group_order, col="site", kind="box",
+                height=3.2, aspect=0.9, showfliers=False)
+g.set_axis_labels("Week", "Systolic BP (mmHg)")
+g.legend.set_title("Group")
+plt.show();
+```
+
+## Customizing and annotating
+
+```{python}
+fig, ax = plt.subplots(figsize=(6, 4))
+sns.lineplot(data=analysis, x="week", y="sbp", hue="treatment_group",
+             hue_order=group_order, errorbar="se", marker="o", ax=ax)
+ax.axhline(140, linestyle="--", color="gray", linewidth=1)
+ax.text(8.1, 140.5, "140 mmHg", color="gray", va="bottom", ha="right")
+ax.set_xticks([0, 4, 8])
+ax.set(xlabel="Week", ylabel="Mean systolic BP (mmHg)",
+       title="Blood pressure over 8 weeks")
+ax.legend(title="Group", loc="lower left")
+plt.show();
+```
+
+`ax.set(...)` sets several properties at once. Useful ones: `xlim`, `ylim`, `xlabel`, `ylabel`, `title`. Fonts, line widths, and the overall look can be set globally with `sns.set_theme()` or `plt.rcParams`.
+
+## Honest graphics
+
+Here are the same two numbers (mean week-8 blood pressure in each group) drawn in two ways:
+
+```{python}
+wk8 = (analysis[analysis["week"] == 8].groupby("treatment_group")["sbp"].mean()
+       .reindex(group_order))
+wk8.round(1)
+```
+
+```{python}
+fig, axes = plt.subplots(1, 2, figsize=(8, 3.5))
+axes[0].bar(wk8.index, wk8.values)
+axes[0].set_ylim(110, 145)
+axes[0].set_title("Truncated axis (misleading)")
+axes[1].bar(wk8.index, wk8.values)
+axes[1].set_ylim(0, 160)
+axes[1].set_title("Axis starts at zero")
+for ax in axes:
+    ax.set_ylabel("Mean SBP at week 8 (mmHg)")
+fig.tight_layout()
+plt.show();
+```
+
+The left panel makes a modest difference look enormous because the bars do not start at zero. A bar's *length* encodes the value, so it must start at zero. If the interesting range is far from zero, use points (or a line) rather than bars. Better still, plot the individual observations, as we did above. Look at the figures in papers you read with this in mind.
+
+## Saving figures
+
+```{python}
+import tempfile
+from pathlib import Path
+
+out_dir = Path(tempfile.mkdtemp())
+fig, ax = plt.subplots(figsize=(6, 4))
+sns.boxplot(data=baseline, x="treatment_group", y="sbp", order=group_order, ax=ax)
+ax.set(xlabel="Group", ylabel="Baseline SBP (mmHg)")
+fig.savefig(out_dir / "baseline_box.png", dpi=300, bbox_inches="tight")
+fig.savefig(out_dir / "baseline_box.pdf", bbox_inches="tight")
+plt.close(fig);
+```
+
+```{python}
+sorted(p.name for p in out_dir.iterdir())
+```
+
+- **PNG** is a raster format: good for the web and slides; use `dpi=300` for print.
+- **PDF** and **SVG** are vector formats: they stay sharp at any size, and are preferred for papers.
+- **Set the size on purpose** (`figsize` in inches), matching how large the figure will be on the page, so that text stays legible.
+
+In your project, write to `output/figures/`, for example `fig.savefig("output/figures/baseline_box.png", dpi=300, bbox_inches="tight")`.
+
+## Figures in Quarto
+
+In a Quarto document you control a figure with chunk options. Compare:
+
+````
+```{{python}}
+#| label: fig-bp-time
+#| fig-cap: "Mean systolic blood pressure (± SE) by group over 8 weeks. Simulated data."
+#| fig-alt: "Line plot: the drug group's average blood pressure falls from about 134 to 120 mmHg, while the placebo group stays near 140."
+#| fig-width: 6
+#| fig-height: 4
+```
+````
+
+- `label: fig-...` lets you cross-reference with `@fig-bp-time` in the text.
+- `fig-cap` is the caption; `fig-alt` is the **alternative text** that screen readers read. Write alt text for every figure: describe what the figure shows, not just that it is a figure.
+- `fig-width` and `fig-height` set the size in inches.
+
+Here is a figure with all of these set:
+
+```{python}
+#| label: fig-bp-time
+#| fig-cap: "Mean systolic blood pressure (± SE) by group over 8 weeks. Simulated data."
+#| fig-alt: "Line plot of mean systolic blood pressure by week. The drug group's average falls over eight weeks while the placebo group's stays about the same."
+#| fig-width: 6
+#| fig-height: 4
+fig, ax = plt.subplots()
+sns.lineplot(data=analysis, x="week", y="sbp", hue="treatment_group",
+             hue_order=group_order, errorbar="se", marker="o", ax=ax)
+ax.set_xticks([0, 4, 8])
+ax.set(xlabel="Week", ylabel="Mean systolic BP (mmHg)")
+ax.legend(title="Group")
+plt.show();
+```
+
+## Common mistakes
+
+- **Mixing the two styles** (`plt.xlabel` and `ax.set_xlabel`) in a multi-panel figure, so labels land on the wrong panel. Use the object-oriented style.
+- **Forgetting that seaborn needs the right data shape.** Long ("tidy") data work best, which is why we reshaped in Tutorial 5.
+- **Leaving out units, legend titles, or the meaning of error bars.**
+- **Bar charts that do not start at zero.**
+- **Showing only means.**
+- **Using red and green as the only distinction.**
+- **Saving figures by screenshot** instead of `savefig()`, which makes them blurry and not reproducible.
+- **Overplotting:** thousands of points on top of each other. Use transparency (`alpha`), smaller points, or a density or binned plot.
+- **Copying plotting code you do not understand**, including AI-generated code.
+
+## Exercises
+
+::: {.callout-important}
+## Exercise 1: distributions
+Make a figure with two panels side by side (one per treatment group, using `plt.subplots(1, 2)`) showing the histogram of **week 8** blood pressure. Use the same x-axis limits for both and label everything.
+:::
+
+::: {.callout-tip collapse="true"}
+## Solution to Exercise 1
+```{python}
+wk8_data = analysis[analysis["week"] == 8]
+fig, axes = plt.subplots(1, 2, figsize=(8, 3.5), sharex=True, sharey=True)
+for ax, group in zip(axes, group_order):
+    ax.hist(wk8_data.loc[wk8_data["treatment_group"] == group, "sbp"].dropna(),
+            bins=8, edgecolor="white")
+    ax.set_title(group)
+    ax.set_xlabel("Week 8 SBP (mmHg)")
+axes[0].set_ylabel("Participants")
+fig.tight_layout()
+plt.show();
+```
+:::
+
+::: {.callout-important}
+## Exercise 2: scatter with groups
+Plot baseline SBP against age, with one color and one fitted line per treatment group (hint: `sns.lmplot`). Label the axes with units.
+:::
+
+::: {.callout-tip collapse="true"}
+## Solution to Exercise 2
+```{python}
+g = sns.lmplot(data=baseline, x="age", y="sbp", hue="treatment_group",
+               hue_order=group_order, height=4, aspect=1.3,
+               scatter_kws={"alpha": 0.6})
+g.set_axis_labels("Age (years)", "Baseline systolic BP (mmHg)")
+g.legend.set_title("Group")
+plt.show();
+```
+:::
+
+::: {.callout-important}
+## Exercise 3: change from baseline
+For each participant with both week 0 and week 8 values, compute the change (week 8 minus week 0). Make a figure that shows every participant's change, by group, **and** the group mean. Add a reference line at zero change.
+:::
+
+::: {.callout-tip collapse="true"}
+## Solution to Exercise 3
+```{python}
+wide = analysis.pivot(index="subject_id", columns="week", values="sbp")
+change = (wide[8] - wide[0]).rename("change").reset_index().merge(
+    subjects[["subject_id", "treatment_group"]], on="subject_id")
+
+fig, ax = plt.subplots(figsize=(6, 4))
+sns.stripplot(data=change, x="treatment_group", y="change", order=group_order,
+              alpha=0.6, ax=ax)
+sns.pointplot(data=change, x="treatment_group", y="change", order=group_order,
+              errorbar="se", linestyle="none", color="black", markers="D", ax=ax)
+ax.axhline(0, linestyle="--", color="gray")
+ax.set(xlabel="Group", ylabel="Change in SBP, week 0 to 8 (mmHg)")
+plt.show();
+```
+Points are individuals; the black diamonds are group means with standard-error bars.
+:::
+
+::: {.callout-important}
+## Exercise 4: fix a bad figure
+The figure below is misleading and unlabeled. List everything wrong with it, then redraw it so it is honest and complete.
+:::
+
+```{python}
+fig, ax = plt.subplots()
+ax.bar(["placebo", "drug"], [wk8["placebo"], wk8["drug"]])
+ax.set_ylim(115, 140)
+plt.show();
+```
+
+::: {.callout-tip collapse="true"}
+## Solution to Exercise 4
+Problems: the y-axis is truncated (the bars exaggerate a difference), there are no axis labels or units, no indication of the variability or sample size, and the individual observations are hidden. A better version:
+
+```{python}
+wk8_data = analysis[analysis["week"] == 8]
+fig, ax = plt.subplots(figsize=(5, 4))
+sns.stripplot(data=wk8_data, x="treatment_group", y="sbp", order=group_order,
+              alpha=0.6, ax=ax)
+sns.pointplot(data=wk8_data, x="treatment_group", y="sbp", order=group_order,
+              errorbar="se", linestyle="none", color="black", markers="D", ax=ax)
+ax.set(xlabel="Group", ylabel="Systolic BP at week 8 (mmHg)",
+       title="Week 8 blood pressure (individuals, mean ± SE)")
+plt.show();
+```
+:::
+
+## Check your understanding
+
+1. What is the difference between a matplotlib Figure and an Axes?
+2. Why should bar charts start at zero, and what can you use instead when they should not?
+3. What is the difference between a standard deviation, a standard error, and a confidence interval?
+4. Why show individual data points?
+5. What is alternative text, and why does a figure need it?
+6. When would you choose PDF or SVG over PNG?
+
+::: {.callout-tip collapse="true"}
+## Answers
+1. The Figure is the whole canvas; an Axes is one plot inside it, with its own axes, labels, and data. A figure can hold several Axes.
+2. The length of a bar encodes the value, so a truncated bar misleads. Use points or lines (which do not require a zero baseline), or show the raw data.
+3. The SD is the spread of the data; the SE is the precision of the estimated mean (SD divided by the square root of n); a confidence interval is roughly mean ± 2 SE for large samples.
+4. They show sample size, spread, outliers, and structure that summaries hide.
+5. Text that describes what a figure shows, read by screen readers; it makes the figure accessible to readers who cannot see it.
+6. For print and papers, because vector formats stay sharp at any size.
+:::
+
+## Using AI with this topic
+
+Good uses: asking an assistant how to change one specific thing in a figure ("move the legend outside the plot"), to translate a ggplot2 figure to seaborn (and note differences), or to critique your figure: describe or paste your code and ask what a reader might misread. Be careful with: mixing matplotlib's two interfaces (AI often does), deprecated seaborn arguments, and code that "looks" right but plots the wrong column. Always check the figure against the numbers: does the plotted mean match the value from your summary table? See [Using AI responsibly](../docs/05-using-ai-responsibly.md).
+
+## Learning log
+
+Add an entry to your learning log:
+
+- Which figure best answers a question about these data, and why?
+- What did a plot reveal that a table of numbers did not?
+- Which matplotlib or seaborn idea is still confusing?
+- Where did you add alt text, and was it hard to write?
+
+## Further reading
+
+- Claus Wilke, *Fundamentals of Data Visualization*, free at <https://clauswilke.com/dataviz/>.
+- Rougier, Droettboom, and Bourne, "Ten Simple Rules for Better Figures", *PLOS Computational Biology* (2014): <https://journals.plos.org/ploscompbiol/article?id=10.1371/journal.pcbi.1003833>.
+- The [matplotlib quick start](https://matplotlib.org/stable/users/explain/quick_start.html) and the [seaborn tutorial](https://seaborn.pydata.org/tutorial.html).
+- [Tutorial 6a](06a-visualization-r.qmd): the same figures with `ggplot2`.

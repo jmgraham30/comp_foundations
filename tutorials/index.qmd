@@ -12,5 +12,7 @@ Work through these in order. Each tutorial lists how long it should take, what y
 | 4 | [Python fundamentals](04-python-fundamentals.qmd) |
 | 5a | [Data wrangling in R (tidyverse)](05a-data-wrangling-r.qmd) |
 | 5b | [Data wrangling in Python (pandas)](05b-data-wrangling-python.qmd) |
+| 6a | [Data visualization in R (ggplot2)](06a-visualization-r.qmd) |
+| 6b | [Data visualization in Python (matplotlib and seaborn)](06b-visualization-python.qmd) |
 
 More tutorials will be added over time. See the full [topic list](../index.qmd#topics).
