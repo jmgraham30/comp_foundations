@@ -24,3 +24,5 @@ renv/staging/
 # Secrets
 .env
 *.pem
+
+**/*.quarto_ipynb

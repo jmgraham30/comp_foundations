@@ -8,6 +8,8 @@ project:
     - LICENSE.md
     - docs/*.md
     - tutorials/*.qmd
+  resources:
+    - docs/examples/*
 
 website:
   title: "Computational Foundations"

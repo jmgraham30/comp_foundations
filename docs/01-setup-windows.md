@@ -205,23 +205,7 @@ Create a throwaway test project and render a Quarto file.
 > uv add jupyter pandas matplotlib
 ```
 
-Create a file `check.qmd` with the following contents (in Positron: *File → New File*; or ask your mentor for a copy):
-
-````
----
-title: "Setup check"
-format: html
-jupyter: python3
----
-
-## Python
-
-```{python}
-import sys, pandas, matplotlib
-print(sys.version)
-print("pandas", pandas.__version__)
-```
-````
+Copy the sample file [`check.qmd`](examples/check.qmd) into the `setup-check` folder (on GitHub, open the file, click the *Raw* button, and save the page as `check.qmd`; or ask your mentor for a copy). It contains a short Python code cell that prints your Python version and the version of pandas.
 
 Then render it:
 
