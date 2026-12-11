@@ -4,6 +4,8 @@ Self-guided tutorials for learning the computing and coding skills that matter m
 
 Originally developed for an Honors Tutorial in the Department of Mathematics at the University of Scranton, and written so that any student with similar goals can work through it.
 
+> **Website:** <https://computational-foundations.netlify.app/>
+>
 > **Status:** under active development. Setup guides and orientation documents come first; tutorial modules are added over time (see [Topics](#topics)).
 
 ---
@@ -61,7 +63,7 @@ Read these early and return to them often.
 
 This is the planned syllabus. Items link to tutorials as they are written; unlinked topics are planned. **Core** topics are for everyone; **Elective** topics are chosen with your mentor based on your interests.
 
-| # | Topic | Track | Tutorial |
+| No. | Topic | Track | Tutorial |
 |---|---|---|---|
 | 1 | The command line and the file system | Core | *planned* |
 | 2 | Git and GitHub workflow | Core | *planned* |
