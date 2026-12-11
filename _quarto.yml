@@ -10,6 +10,7 @@ project:
     - tutorials/*.qmd
   resources:
     - docs/examples/*
+    - tutorials/examples/report/*
 
 website:
   title: "Computational Foundations"
@@ -60,6 +61,8 @@ website:
             href: tutorials/06a-visualization-r.qmd
           - text: "6b. Visualization (Python)"
             href: tutorials/06b-visualization-python.qmd
+          - text: "7. Reproducible reporting"
+            href: tutorials/07-reproducible-reporting-quarto.qmd
       - section: "About"
         contents:
           - text: "Contributing"

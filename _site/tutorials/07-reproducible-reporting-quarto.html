@@ -1,0 +1,1658 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en"><head>
+
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.11.9">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+
+<title>7. Reproducible Reporting with Quarto – Computational Foundations</title>
+<style>
+/* Default styles provided by pandoc.
+** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+*/
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: 1.5em;}
+div.column{flex: auto;}
+@media screen {
+div.columns{gap: min(4vw, 1.5em);}
+div.column{overflow-x: auto;}
+}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+/* CSS for syntax highlighting */
+html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+  { counter-reset: source-line 0; }
+pre.numberSource code > span
+  { position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+  { content: counter(source-line);
+    position: relative; left: -1em; text-align: right; vertical-align: baseline;
+    border: none; display: inline-block;
+    -webkit-touch-callout: none; -webkit-user-select: none;
+    -khtml-user-select: none; -moz-user-select: none;
+    -ms-user-select: none; user-select: none;
+    padding: 0 4px; width: 4em;
+  }
+pre.numberSource { margin-left: 3em;  padding-left: 4px; }
+div.sourceCode
+  {   }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+</style>
+
+
+<script src="../site_libs/quarto-nav/quarto-nav.js"></script>
+<script src="../site_libs/quarto-nav/headroom.min.js"></script>
+<script src="../site_libs/clipboard/clipboard.min.js"></script>
+<script src="../site_libs/quarto-search/autocomplete.umd.js"></script>
+<script src="../site_libs/quarto-search/fuse.min.js"></script>
+<script src="../site_libs/quarto-search/quarto-search.js"></script>
+<meta name="quarto:offset" content="../">
+<script src="../site_libs/quarto-html/quarto.js" type="module"></script>
+<script src="../site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="../site_libs/quarto-html/scrollable-regions/scrollable-regions.js" type="module"></script>
+<script src="../site_libs/quarto-html/popper.min.js"></script>
+<script src="../site_libs/quarto-html/tippy.umd.min.js"></script>
+<script src="../site_libs/quarto-html/anchor.min.js"></script>
+<link href="../site_libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="../site_libs/quarto-html/quarto-syntax-highlighting-63b5708e65d6cd79cd7618c58d0c21e7.css" rel="stylesheet" id="quarto-text-highlighting-styles">
+<script src="../site_libs/bootstrap/bootstrap.min.js"></script>
+<link href="../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="../site_libs/bootstrap/bootstrap-2d6878a0cbbbb92baba035c51c0899be.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<script id="quarto-search-options" type="application/json">{
+  "location": "navbar",
+  "copy-button": false,
+  "collapse-after": 3,
+  "panel-placement": "end",
+  "type": "overlay",
+  "limit": 50,
+  "keyboard-shortcut": [
+    "f",
+    "/",
+    "s"
+  ],
+  "show-item-context": false,
+  "language": {
+    "search-no-results-text": "No results",
+    "search-matching-documents-text": "matching documents",
+    "search-copy-link-title": "Copy link to search",
+    "search-hide-matches-text": "Hide additional matches",
+    "search-more-match-text": "more match in this document",
+    "search-more-matches-text": "more matches in this document",
+    "search-clear-button-title": "Clear",
+    "search-text-placeholder": "",
+    "search-detached-cancel-button-title": "Cancel",
+    "search-submit-button-title": "Submit",
+    "search-label": "Search"
+  }
+}</script>
+
+  <script src="https://cdnjs.cloudflare.com/polyfill/v3/polyfill.min.js?features=es6"></script>
+  <script defer="" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-chtml.js" type="text/javascript"></script>
+
+<script type="text/javascript">
+const typesetMath = (el) => {
+  if (window.MathJax) {
+    // MathJax Typeset
+    window.MathJax.typeset([el]);
+  } else if (window.katex) {
+    // KaTeX Render
+    var mathElements = el.getElementsByClassName("math");
+    var macros = [];
+    for (var i = 0; i < mathElements.length; i++) {
+      var texText = mathElements[i].firstChild;
+      if (mathElements[i].tagName == "SPAN" && texText && texText.data) {
+        window.katex.render(texText.data, mathElements[i], {
+          displayMode: mathElements[i].classList.contains('display'),
+          throwOnError: false,
+          macros: macros,
+          fleqn: false
+        });
+      }
+    }
+  }
+}
+window.Quarto = {
+  typesetMath
+};
+</script>
+
+</head>
+
+<body class="nav-sidebar docked nav-fixed quarto-light"><a id="quarto-skip-link" class="visually-hidden-focusable" href="#quarto-document-content">Skip to main content</a>
+
+<div id="quarto-search-results"></div>
+  <header id="quarto-header" class="headroom fixed-top">
+    <nav class="navbar navbar-expand-lg " data-bs-theme="dark" aria-label="Site">
+      <div class="navbar-container container-fluid">
+      <div class="navbar-brand-container mx-auto">
+    <a class="navbar-brand" href="../index.html">
+    <span class="navbar-title">Computational Foundations</span>
+    </a>
+  </div>
+          <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarCollapse" aria-controls="navbarCollapse" aria-expanded="false" aria-label="Toggle navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+  <span class="navbar-toggler-icon"></span>
+</button>
+          <div class="collapse navbar-collapse" id="navbarCollapse">
+            <ul class="navbar-nav navbar-nav-scroll me-auto">
+  <li class="nav-item">
+    <a class="nav-link active" href="../index.html" aria-current="page"> 
+<span class="menu-text">Home</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../tutorials/index.html"> 
+<span class="menu-text">Tutorials</span></a>
+  </li>  
+</ul>
+          </div> <!-- /navcollapse -->
+            <div class="quarto-navbar-tools">
+</div>
+            <div id="quarto-search" class="" title="Search"></div>
+      </div> <!-- /container-fluid -->
+    </nav>
+  <nav class="quarto-secondary-nav" aria-label="Toolbar">
+    <div class="container-fluid d-flex">
+      <button type="button" class="quarto-btn-toggle btn" data-bs-toggle="collapse" role="button" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Toggle sidebar navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+        <i class="bi bi-layout-text-sidebar-reverse"></i>
+      </button>
+        <nav class="quarto-page-breadcrumbs" aria-label="Breadcrumbs"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="../tutorials/index.html">Tutorials</a></li><li class="breadcrumb-item"><a href="../tutorials/07-reproducible-reporting-quarto.html">7. Reproducible reporting</a></li></ol></nav>
+        <a class="flex-grow-1" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">      
+        </a>
+      <button type="button" class="btn quarto-search-button" aria-label="Search" onclick="window.quartoOpenSearch();">
+        <i class="bi bi-search"></i>
+      </button>
+    </div>
+  </nav>
+</header>
+<!-- content -->
+<div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article page-navbar">
+<!-- sidebar -->
+  <nav id="quarto-sidebar" class="sidebar collapse collapse-horizontal quarto-sidebar-collapse-item sidebar-navigation docked overflow-auto" aria-label="Section">
+        <div class="mt-2 flex-shrink-0 align-items-center">
+        <div class="sidebar-search">
+        <div id="quarto-search" class="" title="Search"></div>
+        </div>
+        </div>
+    <div class="sidebar-menu-container"> 
+    <ul class="list-unstyled mt-1">
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../index.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Home</span></a>
+  </div>
+</li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-1" aria-controls="quarto-sidebar-section-1" aria-expanded="true">
+ <span class="menu-text" id="quarto-sidebar-section-1-label">Setup</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+      </div>
+      <ul id="quarto-sidebar-section-1" aria-labelledby="quarto-sidebar-section-1-label" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../docs/01-setup-mac.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Mac setup</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../docs/01-setup-windows.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Windows setup</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-2" aria-controls="quarto-sidebar-section-2" aria-expanded="true">
+ <span class="menu-text" id="quarto-sidebar-section-2-label">Orientation guides</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+      </div>
+      <ul id="quarto-sidebar-section-2" aria-labelledby="quarto-sidebar-section-2-label" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../docs/02-filesystem-and-projects.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">File system and projects</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../docs/03-python-environments.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Python environments</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../docs/04-r-packages.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">R packages</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../docs/05-using-ai-responsibly.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Using AI responsibly</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a href="../tutorials/index.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text" id="quarto-sidebar-section-3-label">Tutorials</span></a>
+            <button type="button" class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-3" aria-controls="quarto-sidebar-section-3" aria-expanded="true" aria-label="Toggle section: Tutorials">
+              <i class="bi bi-chevron-right ms-2" aria-hidden="true"></i>
+            </button> 
+      </div>
+      <ul id="quarto-sidebar-section-3" aria-labelledby="quarto-sidebar-section-3-label" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../tutorials/01-command-line-and-file-system.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">1. Command line and file system</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../tutorials/02-git-and-github.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">2. Git and GitHub</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../tutorials/03-r-fundamentals.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">3. R fundamentals</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../tutorials/04-python-fundamentals.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">4. Python fundamentals</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../tutorials/05a-data-wrangling-r.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">5a. Data wrangling (R)</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../tutorials/05b-data-wrangling-python.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">5b. Data wrangling (Python)</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../tutorials/06a-visualization-r.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">6a. Visualization (R)</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../tutorials/06b-visualization-python.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">6b. Visualization (Python)</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../tutorials/07-reproducible-reporting-quarto.html" class="sidebar-item-text sidebar-link active">
+ <span class="menu-text">7. Reproducible reporting</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-4" aria-controls="quarto-sidebar-section-4" aria-expanded="true">
+ <span class="menu-text" id="quarto-sidebar-section-4-label">About</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+      </div>
+      <ul id="quarto-sidebar-section-4" aria-labelledby="quarto-sidebar-section-4-label" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../CONTRIBUTING.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Contributing</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../LICENSE.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">License</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+    </ul>
+    </div>
+</nav>
+<div id="quarto-sidebar-glass" class="quarto-sidebar-collapse-item" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item"></div>
+<!-- margin-sidebar -->
+    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
+        <nav id="TOC" role="doc-toc" aria-labelledby="toc-title" class="toc-active">
+    <h2 id="toc-title">On this page</h2>
+   
+  <ul>
+  <li><a href="#learning-goals" id="toc-learning-goals" class="nav-link active" data-scroll-target="#learning-goals">Learning goals</a></li>
+  <li><a href="#why-this-matters" id="toc-why-this-matters" class="nav-link" data-scroll-target="#why-this-matters">Why this matters</a></li>
+  <li><a href="#the-idea-literate-programming" id="toc-the-idea-literate-programming" class="nav-link" data-scroll-target="#the-idea-literate-programming">The idea: literate programming</a></li>
+  <li><a href="#anatomy-of-a-quarto-document" id="toc-anatomy-of-a-quarto-document" class="nav-link" data-scroll-target="#anatomy-of-a-quarto-document">Anatomy of a Quarto document</a></li>
+  <li><a href="#markdown-essentials" id="toc-markdown-essentials" class="nav-link" data-scroll-target="#markdown-essentials">Markdown essentials</a></li>
+  <li><a href="#code-chunks-and-their-options" id="toc-code-chunks-and-their-options" class="nav-link" data-scroll-target="#code-chunks-and-their-options">Code chunks and their options</a></li>
+  <li><a href="#inline-code-numbers-that-update-themselves" id="toc-inline-code-numbers-that-update-themselves" class="nav-link" data-scroll-target="#inline-code-numbers-that-update-themselves">Inline code: numbers that update themselves</a></li>
+  <li><a href="#figures-and-tables-with-captions-and-cross-references" id="toc-figures-and-tables-with-captions-and-cross-references" class="nav-link" data-scroll-target="#figures-and-tables-with-captions-and-cross-references">Figures and tables with captions and cross-references</a></li>
+  <li><a href="#citations-and-bibliographies" id="toc-citations-and-bibliographies" class="nav-link" data-scroll-target="#citations-and-bibliographies">Citations and bibliographies</a></li>
+  <li><a href="#output-formats" id="toc-output-formats" class="nav-link" data-scroll-target="#output-formats">Output formats</a></li>
+  <li><a href="#projects-many-documents-one-set-of-settings" id="toc-projects-many-documents-one-set-of-settings" class="nav-link" data-scroll-target="#projects-many-documents-one-set-of-settings">Projects: many documents, one set of settings</a></li>
+  <li><a href="#parameters-and-slow-code" id="toc-parameters-and-slow-code" class="nav-link" data-scroll-target="#parameters-and-slow-code">Parameters and slow code</a></li>
+  <li><a href="#a-reproducibility-checklist" id="toc-a-reproducibility-checklist" class="nav-link" data-scroll-target="#a-reproducibility-checklist">A reproducibility checklist</a></li>
+  <li><a href="#hands-on-build-and-render-a-report" id="toc-hands-on-build-and-render-a-report" class="nav-link" data-scroll-target="#hands-on-build-and-render-a-report">Hands-on: build and render a report</a>
+  <ul class="collapse">
+  <li><a href="#set-up" id="toc-set-up" class="nav-link" data-scroll-target="#set-up">Set up</a></li>
+  <li><a href="#render" id="toc-render" class="nav-link" data-scroll-target="#render">Render</a></li>
+  <li><a href="#read-the-source-against-the-output" id="toc-read-the-source-against-the-output" class="nav-link" data-scroll-target="#read-the-source-against-the-output">Read the source against the output</a></li>
+  </ul></li>
+  <li><a href="#exercises" id="toc-exercises" class="nav-link" data-scroll-target="#exercises">Exercises</a></li>
+  <li><a href="#common-mistakes" id="toc-common-mistakes" class="nav-link" data-scroll-target="#common-mistakes">Common mistakes</a></li>
+  <li><a href="#check-your-understanding" id="toc-check-your-understanding" class="nav-link" data-scroll-target="#check-your-understanding">Check your understanding</a></li>
+  <li><a href="#using-ai-with-this-topic" id="toc-using-ai-with-this-topic" class="nav-link" data-scroll-target="#using-ai-with-this-topic">Using AI with this topic</a></li>
+  <li><a href="#learning-log" id="toc-learning-log" class="nav-link" data-scroll-target="#learning-log">Learning log</a></li>
+  <li><a href="#further-reading" id="toc-further-reading" class="nav-link" data-scroll-target="#further-reading">Further reading</a></li>
+  </ul>
+</nav>
+    </div>
+<!-- main -->
+<main class="content" id="quarto-document-content" tabindex="-1">
+
+<header id="title-block-header" class="quarto-title-block default"><nav class="quarto-page-breadcrumbs quarto-title-breadcrumbs d-none d-lg-block" aria-label="Breadcrumbs"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="../tutorials/index.html">Tutorials</a></li><li class="breadcrumb-item"><a href="../tutorials/07-reproducible-reporting-quarto.html">7. Reproducible reporting</a></li></ol></nav>
+<div class="quarto-title">
+<h1 class="title">7. Reproducible Reporting with Quarto</h1>
+<p class="subtitle lead">Turn an analysis into a document whose every number, table, and figure is computed</p>
+</div>
+
+
+
+<div class="quarto-title-meta">
+
+    
+  
+    
+  </div>
+  
+
+
+</header>
+
+
+<div class="callout callout-style-default callout-note callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Note</span>At a glance
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p><strong>Time:</strong> about 3 hours<br>
+<strong>You need:</strong> <a href="../tutorials/05a-data-wrangling-r.html">Tutorial 5 (data wrangling)</a> and <a href="../tutorials/06a-visualization-r.html">Tutorial 6 (visualization)</a>, in R or in Python (the Python versions are <a href="../tutorials/05b-data-wrangling-python.html">5b</a> and <a href="../tutorials/06b-visualization-python.html">6b</a>); Quarto 1.4 or newer<br>
+<strong>You will produce:</strong> a complete short report, rendered to HTML, Word, and PDF, and a template you can reuse for your semester project</p>
+</div>
+</div>
+<section id="learning-goals" class="level2">
+<h2 class="anchored" data-anchor-id="learning-goals">Learning goals</h2>
+<p>By the end of this tutorial you will be able to:</p>
+<ol type="1">
+<li>Explain what makes a report <em>reproducible</em>, and why copy-and-paste workflows are not.</li>
+<li>Describe the parts of a Quarto document (header, text, code) and the path from source to finished output.</li>
+<li>Write formatted text in Markdown, including headings, lists, links, equations, and callouts.</li>
+<li>Control code chunks with options, and put computed values directly into sentences with inline code.</li>
+<li>Add captioned, numbered, cross-referenced figures and tables.</li>
+<li>Cite references from a bibliography file.</li>
+<li>Render one source document to HTML, Word, and PDF.</li>
+<li>Check a report against a reproducibility checklist.</li>
+</ol>
+</section>
+<section id="why-this-matters" class="level2">
+<h2 class="anchored" data-anchor-id="why-this-matters">Why this matters</h2>
+<p>Imagine that a collaborator sends you new data a week before a deadline. If your results live in a spreadsheet, a pile of figures, and numbers typed into a Word file, you must redo everything by hand and hope that you catch every number. If your report is a Quarto document, you replace the data and click <em>Render</em>. This is the practical meaning of <strong>reproducibility</strong>: someone else (or you, six months from now) can regenerate the whole analysis, from raw data to final report, with a single command.</p>
+<p>Reproducibility is also increasingly an expectation. Journals, funders, and research groups ask for the code behind results, and errors from copying numbers between programs are a common source of corrections and retractions.</p>
+</section>
+<section id="the-idea-literate-programming" class="level2">
+<h2 class="anchored" data-anchor-id="the-idea-literate-programming">The idea: literate programming</h2>
+<p>Quarto documents combine three things in one file:</p>
+<ul>
+<li><strong>Narrative text</strong> that explains what you did and what it means,</li>
+<li><strong>Code</strong> that does the analysis, and</li>
+<li><strong>Results</strong> (tables, figures, numbers) that the code produces <em>when the document is rendered</em>.</li>
+</ul>
+<p>The results are never pasted in. They are regenerated from the code every time.</p>
+<pre><code>  report.qmd  ──►  run the code  ──►  Markdown + results  ──►  Pandoc  ──►  report.html / .docx / .pdf
+ (what you write)  (knitr for R,       (figures, tables,         (document converter
+                    Jupyter for Python)  computed numbers)         built into Quarto)</code></pre>
+</section>
+<section id="anatomy-of-a-quarto-document" class="level2">
+<h2 class="anchored" data-anchor-id="anatomy-of-a-quarto-document">Anatomy of a Quarto document</h2>
+<p>A Quarto document is a plain-text file ending in <code>.qmd</code>. It has three kinds of content.</p>
+<p>The <strong>header</strong> (YAML) sits between two lines of <code>---</code> and holds settings:</p>
+<pre><code>---
+title: "My report"
+author: "Your Name"
+date: today
+format: html
+---</code></pre>
+<p><strong>Text</strong> is written in Markdown (next section). <strong>Code chunks</strong> are fenced blocks. A chunk begins with three backticks and the language in braces, and ends with three backticks:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb3"><pre class="sourceCode markdown code-with-copy"><code class="sourceCode markdown"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="in">```{python}</span></span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a>x <span class="op">=</span> <span class="dv">2</span> <span class="op">+</span> <span class="dv">2</span></span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a>x</span>
+<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="callout callout-style-default callout-note callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Note</span>About the doubled braces
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>Here, and in the other examples that show chunk or inline syntax, we write the braces doubled (<code>{python}</code>) so that Quarto <em>displays</em> the chunk instead of running it. <strong>In your own documents, type single braces:</strong> <code>{python}</code> or <code>{r}</code>.</p>
+</div>
+</div>
+<p>Running <em>Render</em> executes every chunk from top to bottom, in a fresh session, and weaves the output into the document. That “fresh session” is the key: your document cannot depend on something you ran by hand earlier.</p>
+</section>
+<section id="markdown-essentials" class="level2">
+<h2 class="anchored" data-anchor-id="markdown-essentials">Markdown essentials</h2>
+<p>Markdown is a simple way to write formatted text with plain characters.</p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 50%">
+<col style="width: 50%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>You type</th>
+<th>You get</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code># Heading 1</code>, <code>## Heading 2</code>, <code>### Heading 3</code></td>
+<td>section headings</td>
+</tr>
+<tr class="even">
+<td><code>*italic*</code> and <code>**bold**</code></td>
+<td><em>italic</em> and <strong>bold</strong></td>
+</tr>
+<tr class="odd">
+<td><code>`code`</code></td>
+<td><code>code</code> (monospace)</td>
+</tr>
+<tr class="even">
+<td><code>- item</code> or <code>1. item</code></td>
+<td>bulleted or numbered lists (leave a <strong>blank line</strong> before the list)</td>
+</tr>
+<tr class="odd">
+<td><code>[text](https://example.org)</code></td>
+<td>a link</td>
+</tr>
+<tr class="even">
+<td><code>![caption](fig.png)</code></td>
+<td>an image</td>
+</tr>
+<tr class="odd">
+<td><code>$\bar{x} = \frac{1}{n}\sum x_i$</code></td>
+<td>an inline equation: <span class="math inline">\(\bar{x} = \frac{1}{n}\sum x_i\)</span></td>
+</tr>
+<tr class="even">
+<td><code>$$ s^2 = \frac{\sum (x_i-\bar{x})^2}{n-1} $$</code></td>
+<td>a displayed equation (centered, on its own line)</td>
+</tr>
+<tr class="odd">
+<td><code>&gt; text</code></td>
+<td>a block quote</td>
+</tr>
+<tr class="even">
+<td><code>---</code> (on its own line, with blank lines around)</td>
+<td>a horizontal rule</td>
+</tr>
+</tbody>
+</table>
+<p>Two features that are especially useful in reports are callout boxes and tabsets:</p>
+<pre><code>::: {.callout-warning}
+## A warning title
+Text of the callout. Types: note, tip, important, warning, caution.
+:::</code></pre>
+<div class="callout callout-style-default callout-tip callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Tip</span>Try it
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>Open any Quarto file from this course (for example <code>tutorials/01-command-line-and-file-system.qmd</code>) and look at its source next to the rendered page on the website. You have been reading Quarto output since the first tutorial.</p>
+</div>
+</div>
+</section>
+<section id="code-chunks-and-their-options" class="level2">
+<h2 class="anchored" data-anchor-id="code-chunks-and-their-options">Code chunks and their options</h2>
+<p>Options are written at the top of a chunk, each on a line beginning with <code>#|</code>:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb5"><pre class="sourceCode markdown code-with-copy"><code class="sourceCode markdown"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="in">```{python}</span></span>
+<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a><span class="co">#| echo: false</span></span>
+<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a><span class="co">#| label: fig-example</span></span>
+<span id="cb5-4"><a href="#cb5-4" aria-hidden="true" tabindex="-1"></a><span class="co">#| fig-cap: "A caption."</span></span>
+<span id="cb5-5"><a href="#cb5-5" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 33%">
+<col style="width: 33%">
+<col style="width: 33%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Option</th>
+<th>What it controls</th>
+<th>Typical use</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>echo: false</code></td>
+<td>hide the code, show the output</td>
+<td>reports for readers who want results</td>
+</tr>
+<tr class="even">
+<td><code>eval: false</code></td>
+<td>show the code but do not run it</td>
+<td>examples, or code that is slow</td>
+</tr>
+<tr class="odd">
+<td><code>include: false</code></td>
+<td>run the code but show nothing</td>
+<td>setup chunks that load data</td>
+</tr>
+<tr class="even">
+<td><code>output: false</code></td>
+<td>hide the printed output</td>
+<td>keep a result out of the text</td>
+</tr>
+<tr class="odd">
+<td><code>warning: false</code>, <code>message: false</code></td>
+<td>hide warnings or messages</td>
+<td>after you have read them</td>
+</tr>
+<tr class="even">
+<td><code>error: true</code></td>
+<td>keep going if the code fails</td>
+<td>teaching documents</td>
+</tr>
+<tr class="odd">
+<td><code>label: name</code></td>
+<td>name the chunk</td>
+<td>cross-references; finding errors</td>
+</tr>
+<tr class="even">
+<td><code>fig-cap</code>, <code>fig-alt</code>, <code>fig-width</code>, <code>fig-height</code></td>
+<td>figure caption, alt text, size</td>
+<td>every figure</td>
+</tr>
+<tr class="odd">
+<td><code>tbl-cap</code></td>
+<td>table caption</td>
+<td>every table</td>
+</tr>
+</tbody>
+</table>
+<p>To apply an option to <strong>every chunk</strong>, put it in the header:</p>
+<pre><code>execute:
+  echo: false
+  warning: false</code></pre>
+<div class="callout callout-style-default callout-important callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Important</span><code>echo: false</code> hides, it does not skip
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>Code with <code>echo: false</code> still runs. Hiding code makes a report easier to read; it does not make an analysis less reproducible, as long as the code is in the source file for anyone to read. Many reports put the polished text in front and let readers unfold the code (<code>code-fold: true</code> for HTML).</p>
+</div>
+</div>
+</section>
+<section id="inline-code-numbers-that-update-themselves" class="level2">
+<h2 class="anchored" data-anchor-id="inline-code-numbers-that-update-themselves">Inline code: numbers that update themselves</h2>
+<p>The most powerful habit in reproducible reporting is to <strong>never type a number that the computer can compute</strong>. Compute it in a chunk, and then write it into the sentence with inline code:</p>
+<div class="tabset-margin-container"></div><div class="panel-tabset">
+<ul class="nav nav-tabs" role="tablist"><li class="nav-item" role="presentation"><a class="nav-link active" id="tabset-1-1-tab" data-bs-toggle="tab" data-bs-target="#tabset-1-1" role="tab" aria-controls="tabset-1-1" aria-selected="true" href="">Python</a></li><li class="nav-item" role="presentation"><a class="nav-link" id="tabset-1-2-tab" data-bs-toggle="tab" data-bs-target="#tabset-1-2" role="tab" aria-controls="tabset-1-2" aria-selected="false" href="">R</a></li></ul>
+<div class="tab-content">
+<div id="tabset-1-1" class="tab-pane active" role="tabpanel" aria-labelledby="tabset-1-1-tab">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb7"><pre class="sourceCode markdown code-with-copy"><code class="sourceCode markdown"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a><span class="in">```{python}</span></span>
+<span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a>n_enrolled <span class="op">=</span> subjects[<span class="st">"subject_id"</span>].nunique()</span>
+<span id="cb7-3"><a href="#cb7-3" aria-hidden="true" tabindex="-1"></a>mean_drug <span class="op">=</span> change_drug.mean()</span>
+<span id="cb7-4"><a href="#cb7-4" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
+<span id="cb7-5"><a href="#cb7-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-6"><a href="#cb7-6" aria-hidden="true" tabindex="-1"></a>Of <span class="in">`{python} n_enrolled`</span> participants, the drug group changed by</span>
+<span id="cb7-7"><a href="#cb7-7" aria-hidden="true" tabindex="-1"></a><span class="in">`{{python}} f"{mean_drug:.1f}"`</span> mmHg on average.</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<div id="tabset-1-2" class="tab-pane" role="tabpanel" aria-labelledby="tabset-1-2-tab">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb8"><pre class="sourceCode markdown code-with-copy"><code class="sourceCode markdown"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a><span class="in">```{r}</span></span>
+<span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1"></a>n_enrolled <span class="ot">&lt;-</span> <span class="fu">n_distinct</span>(subjects<span class="sc">$</span>subject_id)</span>
+<span id="cb8-3"><a href="#cb8-3" aria-hidden="true" tabindex="-1"></a>mean_drug <span class="ot">&lt;-</span> <span class="fu">mean</span>(change_drug)</span>
+<span id="cb8-4"><a href="#cb8-4" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
+<span id="cb8-5"><a href="#cb8-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-6"><a href="#cb8-6" aria-hidden="true" tabindex="-1"></a>Of <span class="in">`r n_enrolled`</span> participants, the drug group changed by</span>
+<span id="cb8-7"><a href="#cb8-7" aria-hidden="true" tabindex="-1"></a><span class="in">`r sprintf("%.1f", mean_drug)`</span> mmHg on average.</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+</div>
+</div>
+<p>(Inline Python code requires Quarto 1.4 or newer. Remember to type single braces in your own document.) If the data change, the sentence changes. Format numbers deliberately: choose how many decimals to show, and write a small helper for p-values (for instance, “p &lt; 0.001” instead of “p = 0.0000000000013”).</p>
+<div class="callout callout-style-default callout-warning callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Warning</span>Rounded numbers may not add up
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>The example report you will render below says the drug group changed by -14.2 mmHg, the placebo group by -0.3 mmHg, and “a difference of -14.0”. But -14.2 minus -0.3 is -13.9! The difference is computed from the <em>unrounded</em> values (-14.231 and -0.259, whose difference is -13.972, which rounds to -14.0) and then rounded. This is the right way to compute, but readers notice, so decide how to handle it (an extra decimal place, or a note) and be consistent.</p>
+</div>
+</div>
+</section>
+<section id="figures-and-tables-with-captions-and-cross-references" class="level2">
+<h2 class="anchored" data-anchor-id="figures-and-tables-with-captions-and-cross-references">Figures and tables with captions and cross-references</h2>
+<p>Give a chunk a <strong>label that starts with <code>fig-</code> or <code>tbl-</code></strong>, and a caption. Then refer to it in the text with <code>@</code>, and Quarto numbers it and creates the link:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb9"><pre class="sourceCode markdown code-with-copy"><code class="sourceCode markdown"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a>As @fig-bp shows, blood pressure fell in the drug group. @tbl-characteristics</span>
+<span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a>lists the participants.</span>
+<span id="cb9-3"><a href="#cb9-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-4"><a href="#cb9-4" aria-hidden="true" tabindex="-1"></a><span class="in">```{python}</span></span>
+<span id="cb9-5"><a href="#cb9-5" aria-hidden="true" tabindex="-1"></a><span class="co">#| label: fig-bp</span></span>
+<span id="cb9-6"><a href="#cb9-6" aria-hidden="true" tabindex="-1"></a><span class="co">#| fig-cap: "Mean systolic blood pressure (± standard error) by group."</span></span>
+<span id="cb9-7"><a href="#cb9-7" aria-hidden="true" tabindex="-1"></a><span class="co">#| fig-alt: "Line plot of mean blood pressure at weeks 0, 4, and 8; the drug group falls."</span></span>
+<span id="cb9-8"><a href="#cb9-8" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<ul>
+<li>Labels use <strong>hyphens, not underscores or spaces</strong> (<code>fig-bp</code>, not <code>fig_bp</code>).</li>
+<li>Also available: sections (<code>{#sec-methods}</code> after a heading, referenced with <code>@sec-methods</code>) and equations (<code>{#eq-sd}</code> after a displayed equation).</li>
+<li>Always write <strong>alt text</strong> (<code>fig-alt</code>) describing what the figure shows.</li>
+</ul>
+<p>For tables, produce a table from a data frame:</p>
+<div class="tabset-margin-container"></div><div class="panel-tabset">
+<ul class="nav nav-tabs" role="tablist"><li class="nav-item" role="presentation"><a class="nav-link active" id="tabset-2-1-tab" data-bs-toggle="tab" data-bs-target="#tabset-2-1" role="tab" aria-controls="tabset-2-1" aria-selected="true" href="">Python</a></li><li class="nav-item" role="presentation"><a class="nav-link" id="tabset-2-2-tab" data-bs-toggle="tab" data-bs-target="#tabset-2-2" role="tab" aria-controls="tabset-2-2" aria-selected="false" href="">R</a></li></ul>
+<div class="tab-content">
+<div id="tabset-2-1" class="tab-pane active" role="tabpanel" aria-labelledby="tabset-2-1-tab">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb10"><pre class="sourceCode markdown code-with-copy"><code class="sourceCode markdown"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a><span class="in">```{python}</span></span>
+<span id="cb10-2"><a href="#cb10-2" aria-hidden="true" tabindex="-1"></a><span class="co">#| label: tbl-characteristics</span></span>
+<span id="cb10-3"><a href="#cb10-3" aria-hidden="true" tabindex="-1"></a><span class="co">#| tbl-cap: "Participant characteristics at enrollment."</span></span>
+<span id="cb10-4"><a href="#cb10-4" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> IPython.display <span class="im">import</span> Markdown</span>
+<span id="cb10-5"><a href="#cb10-5" aria-hidden="true" tabindex="-1"></a>Markdown(table1.to_markdown(index<span class="op">=</span><span class="va">False</span>))</span>
+<span id="cb10-6"><a href="#cb10-6" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>(<code>to_markdown()</code> needs the <code>tabulate</code> package: <code>uv add tabulate</code>.)</p>
+</div>
+<div id="tabset-2-2" class="tab-pane" role="tabpanel" aria-labelledby="tabset-2-2-tab">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb11"><pre class="sourceCode markdown code-with-copy"><code class="sourceCode markdown"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a><span class="in">```{r}</span></span>
+<span id="cb11-2"><a href="#cb11-2" aria-hidden="true" tabindex="-1"></a><span class="co">#| label: tbl-characteristics</span></span>
+<span id="cb11-3"><a href="#cb11-3" aria-hidden="true" tabindex="-1"></a><span class="co">#| tbl-cap: "Participant characteristics at enrollment."</span></span>
+<span id="cb11-4"><a href="#cb11-4" aria-hidden="true" tabindex="-1"></a>knitr<span class="sc">::</span><span class="fu">kable</span>(table1)</span>
+<span id="cb11-5"><a href="#cb11-5" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+</div>
+</div>
+<p>Building tables from code (and not by hand) means the values can never drift away from the data.</p>
+</section>
+<section id="citations-and-bibliographies" class="level2">
+<h2 class="anchored" data-anchor-id="citations-and-bibliographies">Citations and bibliographies</h2>
+<p>Keep your references in a <strong>BibTeX file</strong> (<code>references.bib</code>), one entry per source:</p>
+<pre><code>@article{wickham2014,
+  author  = {Wickham, Hadley},
+  title   = {Tidy Data},
+  journal = {Journal of Statistical Software},
+  year    = {2014},
+  volume  = {59},
+  number  = {10},
+  pages   = {1--23},
+  doi     = {10.18637/jss.v059.i10}
+}</code></pre>
+<p>Point to it in the header (<code>bibliography: references.bib</code>), then cite with <code>@key</code>:</p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 50%">
+<col style="width: 50%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>You type</th>
+<th>You get</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>[@wickham2014]</code></td>
+<td>(Wickham 2014)</td>
+</tr>
+<tr class="even">
+<td><code>@wickham2014 argued ...</code></td>
+<td>Wickham (2014) argued …</td>
+</tr>
+<tr class="odd">
+<td><code>[@sandve2013; @wilson2017]</code></td>
+<td>(Sandve et al.&nbsp;2013; Wilson et al.&nbsp;2017)</td>
+</tr>
+</tbody>
+</table>
+<p>The reference list appears wherever you place a final heading such as <code>## References</code>. The citation <em>style</em> (author-year, numbered, a journal’s format) is set with a CSL file: <code>csl: nature.csl</code> (styles are available from the <a href="https://www.zotero.org/styles">Zotero Style Repository</a>). Reference managers such as Zotero can export a <code>.bib</code> file for you. You can also get a BibTeX entry for most papers from the journal page or from <a href="https://doi.org" class="uri">https://doi.org</a>.</p>
+</section>
+<section id="output-formats" class="level2">
+<h2 class="anchored" data-anchor-id="output-formats">Output formats</h2>
+<p>The same source can be rendered into many formats. List them in the header:</p>
+<pre><code>format:
+  html:
+    toc: true
+    embed-resources: true
+  docx: default
+  typst: default</code></pre>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 33%">
+<col style="width: 33%">
+<col style="width: 33%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Format</th>
+<th>Use</th>
+<th>Notes</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>html</code></td>
+<td>the web, quick sharing</td>
+<td><code>embed-resources: true</code> makes one self-contained file you can email</td>
+</tr>
+<tr class="even">
+<td><code>docx</code></td>
+<td>collaborators who edit in Word</td>
+<td>a custom Word template can be set with <code>reference-doc:</code></td>
+</tr>
+<tr class="odd">
+<td><code>typst</code></td>
+<td>PDF, with no extra software</td>
+<td>Quarto includes the Typst engine</td>
+</tr>
+<tr class="even">
+<td><code>pdf</code></td>
+<td>PDF through LaTeX</td>
+<td>needs LaTeX; <code>quarto install tinytex</code> installs a small one</td>
+</tr>
+<tr class="odd">
+<td><code>revealjs</code></td>
+<td>slide presentations</td>
+<td>a <code>.qmd</code> becomes a slide deck; <code>#</code> and <code>##</code> start new slides</td>
+</tr>
+</tbody>
+</table>
+<p>Render with the <em>Render</em> button, or from the terminal:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb14"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb14-1"><a href="#cb14-1" aria-hidden="true" tabindex="-1"></a><span class="ex">quarto</span> render report.qmd               <span class="co"># all formats in the header</span></span>
+<span id="cb14-2"><a href="#cb14-2" aria-hidden="true" tabindex="-1"></a><span class="ex">quarto</span> render report.qmd <span class="at">--to</span> docx     <span class="co"># one format</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</section>
+<section id="projects-many-documents-one-set-of-settings" class="level2">
+<h2 class="anchored" data-anchor-id="projects-many-documents-one-set-of-settings">Projects: many documents, one set of settings</h2>
+<p>When you have several documents (chapters, or several reports), put shared settings in a <code>_quarto.yml</code> file in the project folder, and <code>quarto render</code> renders them all. This course website is such a project: <code>_quarto.yml</code> sets the theme, navigation, and which files to include. Quarto projects can also be books, manuscripts, and dashboards.</p>
+</section>
+<section id="parameters-and-slow-code" class="level2">
+<h2 class="anchored" data-anchor-id="parameters-and-slow-code">Parameters and slow code</h2>
+<p><strong>Parameters</strong> let one report be rendered for different inputs (for example, one report per site):</p>
+<div class="tabset-margin-container"></div><div class="panel-tabset">
+<ul class="nav nav-tabs" role="tablist"><li class="nav-item" role="presentation"><a class="nav-link active" id="tabset-3-1-tab" data-bs-toggle="tab" data-bs-target="#tabset-3-1" role="tab" aria-controls="tabset-3-1" aria-selected="true" href="">Python</a></li><li class="nav-item" role="presentation"><a class="nav-link" id="tabset-3-2-tab" data-bs-toggle="tab" data-bs-target="#tabset-3-2" role="tab" aria-controls="tabset-3-2" aria-selected="false" href="">R</a></li></ul>
+<div class="tab-content">
+<div id="tabset-3-1" class="tab-pane active" role="tabpanel" aria-labelledby="tabset-3-1-tab">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb15"><pre class="sourceCode markdown code-with-copy"><code class="sourceCode markdown"><span id="cb15-1"><a href="#cb15-1" aria-hidden="true" tabindex="-1"></a><span class="in">```{python}</span></span>
+<span id="cb15-2"><a href="#cb15-2" aria-hidden="true" tabindex="-1"></a><span class="co">#| tags: [parameters]</span></span>
+<span id="cb15-3"><a href="#cb15-3" aria-hidden="true" tabindex="-1"></a>site <span class="op">=</span> <span class="st">"Scranton"</span></span>
+<span id="cb15-4"><a href="#cb15-4" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>Render with <code>quarto render report.qmd -P site:Pittsburgh</code>.</p>
+</div>
+<div id="tabset-3-2" class="tab-pane" role="tabpanel" aria-labelledby="tabset-3-2-tab">
+<pre><code>---
+params:
+  site: "Scranton"
+---
+
+(then use `params$site` in code)</code></pre>
+<p>Render with <code>quarto render report.qmd -P site:Pittsburgh</code>.</p>
+</div>
+</div>
+</div>
+<p><strong>Slow computations</strong> (a long simulation or model fit) should not rerun on every render. In a Quarto <em>project</em> you can set <code>execute: freeze: auto</code> in <code>_quarto.yml</code>: documents are re-executed only when their source changes. In R you can also cache a single chunk with <code>#| cache: true</code>. Caching saves time but can serve stale results, so when in doubt, clear the cache and render from scratch before sharing.</p>
+</section>
+<section id="a-reproducibility-checklist" class="level2">
+<h2 class="anchored" data-anchor-id="a-reproducibility-checklist">A reproducibility checklist</h2>
+<p>Before you share a report, go through this list:</p>
+<ul class="task-list">
+<li><label><input type="checkbox"><strong>Renders from a clean state</strong>: restart the session and run <em>Render</em>, with no hand-run steps.</label></li>
+<li><label><input type="checkbox"><strong>Raw data are untouched</strong>; all cleaning is in code.</label></li>
+<li><label><input type="checkbox"><strong>Paths are relative</strong> to the project folder. No <code>C:\Users\...</code> or <code>/Users/...</code>.</label></li>
+<li><label><input type="checkbox"><strong>Every number in the text is computed</strong> (inline code), and tables and figures come from code.</label></li>
+<li><label><input type="checkbox"><strong>Random numbers have a seed.</strong></label></li>
+<li><label><input type="checkbox"><strong>Software versions are recorded</strong>: <code>sessionInfo()</code> (R) or the versions of Python and key packages, plus the lock file (<code>renv.lock</code>, <code>uv.lock</code>) committed to git. Quarto’s own version: <code>quarto --version</code>.</label></li>
+<li><label><input type="checkbox"><strong>Everything is in git</strong>, committed, and pushed to GitHub.</label></li>
+<li><label><input type="checkbox"><strong>A README</strong> says how to render the report.</label></li>
+<li><label><input type="checkbox"><strong>Figures have alt text, labeled axes, and captions</strong>; error bars are explained.</label></li>
+<li><label><input type="checkbox"><strong>Nothing sensitive is included</strong> (identifiers, passwords, restricted data) in the source or the output.</label></li>
+</ul>
+<p>These ideas are developed in the papers by Sandve and colleagues (2013) and by Wilson and colleagues (2017) listed under Further reading.</p>
+</section>
+<section id="hands-on-build-and-render-a-report" class="level2">
+<h2 class="anchored" data-anchor-id="hands-on-build-and-render-a-report">Hands-on: build and render a report</h2>
+<p>You will render a complete example report, read how it works, and then change it. The example is a short report on the simulated blood-pressure trial from the previous tutorials. It is provided in both languages; use the one you have been working in.</p>
+<section id="set-up" class="level3">
+<h3 class="anchored" data-anchor-id="set-up">Set up</h3>
+<div class="tabset-margin-container"></div><div class="panel-tabset">
+<ul class="nav nav-tabs" role="tablist"><li class="nav-item" role="presentation"><a class="nav-link active" id="tabset-4-1-tab" data-bs-toggle="tab" data-bs-target="#tabset-4-1" role="tab" aria-controls="tabset-4-1" aria-selected="true" href="">Python</a></li><li class="nav-item" role="presentation"><a class="nav-link" id="tabset-4-2-tab" data-bs-toggle="tab" data-bs-target="#tabset-4-2" role="tab" aria-controls="tabset-4-2" aria-selected="false" href="">R</a></li></ul>
+<div class="tab-content">
+<div id="tabset-4-1" class="tab-pane active" role="tabpanel" aria-labelledby="tabset-4-1-tab">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb17"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb17-1"><a href="#cb17-1" aria-hidden="true" tabindex="-1"></a><span class="bu">cd</span> ~/projects</span>
+<span id="cb17-2"><a href="#cb17-2" aria-hidden="true" tabindex="-1"></a><span class="fu">mkdir</span> bp-report</span>
+<span id="cb17-3"><a href="#cb17-3" aria-hidden="true" tabindex="-1"></a><span class="bu">cd</span> bp-report</span>
+<span id="cb17-4"><a href="#cb17-4" aria-hidden="true" tabindex="-1"></a><span class="fu">git</span> init</span>
+<span id="cb17-5"><a href="#cb17-5" aria-hidden="true" tabindex="-1"></a><span class="ex">uv</span> init <span class="at">--bare</span></span>
+<span id="cb17-6"><a href="#cb17-6" aria-hidden="true" tabindex="-1"></a><span class="ex">uv</span> add jupyter numpy pandas matplotlib seaborn scipy tabulate</span>
+<span id="cb17-7"><a href="#cb17-7" aria-hidden="true" tabindex="-1"></a><span class="fu">mkdir</span> <span class="at">-p</span> data/raw</span>
+<span id="cb17-8"><a href="#cb17-8" aria-hidden="true" tabindex="-1"></a><span class="fu">cp</span> ~/projects/comp_foundations/tutorials/data/raw/<span class="pp">*</span>.csv data/raw/</span>
+<span id="cb17-9"><a href="#cb17-9" aria-hidden="true" tabindex="-1"></a><span class="fu">cp</span> ~/projects/comp_foundations/tutorials/examples/report/bp-report-python.qmd .</span>
+<span id="cb17-10"><a href="#cb17-10" aria-hidden="true" tabindex="-1"></a><span class="fu">cp</span> ~/projects/comp_foundations/tutorials/examples/report/references.bib .</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>Add <code>.venv/</code> to a <code>.gitignore</code>.</p>
+</div>
+<div id="tabset-4-2" class="tab-pane" role="tabpanel" aria-labelledby="tabset-4-2-tab">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb18"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb18-1"><a href="#cb18-1" aria-hidden="true" tabindex="-1"></a><span class="bu">cd</span> ~/projects</span>
+<span id="cb18-2"><a href="#cb18-2" aria-hidden="true" tabindex="-1"></a><span class="fu">mkdir</span> bp-report</span>
+<span id="cb18-3"><a href="#cb18-3" aria-hidden="true" tabindex="-1"></a><span class="bu">cd</span> bp-report</span>
+<span id="cb18-4"><a href="#cb18-4" aria-hidden="true" tabindex="-1"></a><span class="fu">git</span> init</span>
+<span id="cb18-5"><a href="#cb18-5" aria-hidden="true" tabindex="-1"></a><span class="fu">mkdir</span> <span class="at">-p</span> data/raw</span>
+<span id="cb18-6"><a href="#cb18-6" aria-hidden="true" tabindex="-1"></a><span class="fu">cp</span> ~/projects/comp_foundations/tutorials/data/raw/<span class="pp">*</span>.csv data/raw/</span>
+<span id="cb18-7"><a href="#cb18-7" aria-hidden="true" tabindex="-1"></a><span class="fu">cp</span> ~/projects/comp_foundations/tutorials/examples/report/bp-report-r.qmd .</span>
+<span id="cb18-8"><a href="#cb18-8" aria-hidden="true" tabindex="-1"></a><span class="fu">cp</span> ~/projects/comp_foundations/tutorials/examples/report/references.bib .</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>Open the folder in Positron, then in the R console run <code>renv::init()</code>, <code>install.packages(c("tidyverse", "knitr", "rmarkdown"))</code>, and <code>renv::snapshot()</code>.</p>
+</div>
+</div>
+</div>
+<p>(The <code>cp</code> commands work on Mac and Windows PowerShell, assuming your clone of the course is in <code>~/projects/comp_foundations</code>.)</p>
+</section>
+<section id="render" class="level3">
+<h3 class="anchored" data-anchor-id="render">Render</h3>
+<div class="tabset-margin-container"></div><div class="panel-tabset">
+<ul class="nav nav-tabs" role="tablist"><li class="nav-item" role="presentation"><a class="nav-link active" id="tabset-5-1-tab" data-bs-toggle="tab" data-bs-target="#tabset-5-1" role="tab" aria-controls="tabset-5-1" aria-selected="true" href="">Python</a></li><li class="nav-item" role="presentation"><a class="nav-link" id="tabset-5-2-tab" data-bs-toggle="tab" data-bs-target="#tabset-5-2" role="tab" aria-controls="tabset-5-2" aria-selected="false" href="">R</a></li></ul>
+<div class="tab-content">
+<div id="tabset-5-1" class="tab-pane active" role="tabpanel" aria-labelledby="tabset-5-1-tab">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb19"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb19-1"><a href="#cb19-1" aria-hidden="true" tabindex="-1"></a><span class="ex">uv</span> run quarto render bp-report-python.qmd</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<div id="tabset-5-2" class="tab-pane" role="tabpanel" aria-labelledby="tabset-5-2-tab">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb20"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb20-1"><a href="#cb20-1" aria-hidden="true" tabindex="-1"></a><span class="ex">quarto</span> render bp-report-r.qmd</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+</div>
+</div>
+<p>You should get three new files: an <code>.html</code>, a <code>.docx</code>, and a <code>.pdf</code>. Open each. Compare how the same table, figure, and cross-references look in each format.</p>
+</section>
+<section id="read-the-source-against-the-output" class="level3">
+<h3 class="anchored" data-anchor-id="read-the-source-against-the-output">Read the source against the output</h3>
+<p>Open the <code>.qmd</code> file next to the rendered HTML and find, for each item below, the source that produced it:</p>
+<ol type="1">
+<li>The title block (header).</li>
+<li>The numbers in the <strong>Summary</strong> (inline code), and the chunk that computes them.</li>
+<li>“Table 1” and its caption, and the sentence that refers to it.</li>
+<li>“Figure 1”, its caption, and its alt text.</li>
+<li>The citations in the text, and the <strong>References</strong> list at the end.</li>
+<li>The Python or R version number in the <strong>Methods</strong> section.</li>
+</ol>
+<div class="callout callout-style-default callout-tip callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Tip</span>Try it: make the numbers change
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>In the data-cleaning code, change the age filter from <code>18, 100</code> to <code>18, 40</code> (so older participants become missing), and render again. Which numbers in the report changed, and which did not? You never touched the text.</p>
+</div>
+</div>
+</section>
+</section>
+<section id="exercises" class="level2">
+<h2 class="anchored" data-anchor-id="exercises">Exercises</h2>
+<div class="callout callout-style-default callout-important callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Important</span>Exercise 1: a document from scratch
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>In a new file <code>hello.qmd</code>, write a document with a title, an author, a date, an HTML format with a table of contents, a level-2 heading, a bulleted list of three items, a link, a bold word, and the inline equation for the sample mean. Render it.</p>
+</div>
+</div>
+<div class="callout callout-style-default callout-tip callout-titled">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-8-contents" aria-controls="callout-8" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Tip</span>Solution to Exercise 1
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-8" class="callout-8-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<pre><code>---
+title: "Hello Quarto"
+author: "Your Name"
+date: today
+format:
+  html:
+    toc: true
+---
+
+## My first section
+
+- Reproducible
+- Readable
+- **Reusable**
+
+See the [Quarto guide](https://quarto.org/docs/guide/). The sample mean is
+$\bar{x} = \frac{1}{n}\sum_{i=1}^n x_i$.</code></pre>
+</div>
+</div>
+</div>
+<div class="callout callout-style-default callout-important callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Important</span>Exercise 2: one more computed number
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>In the report, add a sentence to the Results that states the <strong>number of participants at each site</strong>, and the largest age in the data, using inline code for every number. (Compute the values in the setup chunk first.)</p>
+</div>
+</div>
+<div class="callout callout-style-default callout-tip callout-titled">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-10-contents" aria-controls="callout-10" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Tip</span>Solution to Exercise 2
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-10" class="callout-10-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<p>In the setup chunk (Python):</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb22"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb22-1"><a href="#cb22-1" aria-hidden="true" tabindex="-1"></a>site_counts <span class="op">=</span> subjects[<span class="st">"site"</span>].value_counts()</span>
+<span id="cb22-2"><a href="#cb22-2" aria-hidden="true" tabindex="-1"></a>max_age <span class="op">=</span> <span class="bu">int</span>(subjects[<span class="st">"age"</span>].<span class="bu">max</span>())</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>or in R:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb23"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb23-1"><a href="#cb23-1" aria-hidden="true" tabindex="-1"></a>site_counts <span class="ot">&lt;-</span> <span class="fu">count</span>(subjects, site)</span>
+<span id="cb23-2"><a href="#cb23-2" aria-hidden="true" tabindex="-1"></a>max_age <span class="ot">&lt;-</span> <span class="fu">max</span>(subjects<span class="sc">$</span>age, <span class="at">na.rm =</span> <span class="cn">TRUE</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>Then in the text, for example (Python; single braces in your own file): “Scranton enrolled <code>{python} site_counts["Scranton"]</code> participants, and the oldest participant was <code>{python} max_age</code> years old.” In R: <code>`r site_counts$n[site_counts$site == "Scranton"]`</code> and <code>`r max_age`</code>.</p>
+</div>
+</div>
+</div>
+<div class="callout callout-style-default callout-important callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Important</span>Exercise 3: a second figure with a cross-reference
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>Add a boxplot of week 8 blood pressure by group as a new, labeled figure with a caption and alt text, and refer to it from the text with <code>@fig-...</code>.</p>
+</div>
+</div>
+<div class="callout callout-style-default callout-tip callout-titled">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-12-contents" aria-controls="callout-12" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Tip</span>Solution to Exercise 3
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-12" class="callout-12-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<p>Give the chunk <code>#| label: fig-wk8</code>, a <code>fig-cap</code>, and a <code>fig-alt</code>, put the plotting code in it (see Tutorial 6), and write <code>@fig-wk8 shows ...</code> in the text. If the reference shows as <code>?@fig-wk8</code>, the label is misspelled or does not start with <code>fig-</code>.</p>
+</div>
+</div>
+</div>
+<div class="callout callout-style-default callout-important callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Important</span>Exercise 4: a new citation
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>Add the entry for a paper you want to cite to <code>references.bib</code>, cite it in the Discussion with <code>[@yourkey]</code>, and render. Check that it appears in the reference list.</p>
+</div>
+</div>
+<div class="callout callout-style-default callout-tip callout-titled">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-14-contents" aria-controls="callout-14" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Tip</span>Solution to Exercise 4
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-14" class="callout-14-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<p>Add an entry with a unique key (for example <code>@article{smith2020, ...}</code>), then write <code>[@smith2020]</code> in the text. If the citation shows as <code>?@smith2020</code> or the key is printed literally, check the key’s spelling and that the header includes <code>bibliography: references.bib</code>.</p>
+</div>
+</div>
+</div>
+<div class="callout callout-style-default callout-important callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Important</span>Exercise 5: your project skeleton
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>Create a new Quarto document for your own semester project with a Summary, Methods, Results, and Discussion section, a setup chunk that loads (placeholder) data, the output formats HTML and Word, and a <code>references.bib</code>. Commit it to a new GitHub repository.</p>
+</div>
+</div>
+</section>
+<section id="common-mistakes" class="level2">
+<h2 class="anchored" data-anchor-id="common-mistakes">Common mistakes</h2>
+<ul>
+<li><strong>Rendering from the wrong folder</strong>, so relative paths such as <code>data/raw/...</code> do not exist. Render from the project root.</li>
+<li><strong>A report that only works because of earlier, hand-run code.</strong> Always render from a clean state.</li>
+<li><strong>Typing numbers into the text</strong> instead of using inline code.</li>
+<li><strong>Chunk labels with underscores or spaces</strong>, or cross-references with the wrong prefix (<code>fig-</code>, <code>tbl-</code>).</li>
+<li><strong>Forgetting the blank line</strong> before a list or after a heading, so Markdown does not format it.</li>
+<li><strong>Tabs or wrong indentation in the YAML header.</strong> YAML is sensitive to spacing: use spaces, and indent consistently.</li>
+<li><strong>Missing software</strong>: the Python <code>jupyter</code> package, the R <code>rmarkdown</code> and <code>knitr</code> packages, or (for <code>pdf</code>) LaTeX. Read the error: it names what is missing.</li>
+<li><strong>Committing rendered output by accident</strong> (and large <code>_files</code> folders). Commit the source; ignore or deliberately publish the output.</li>
+<li><strong>Hiding problems</strong>: <code>echo: false</code> and <code>warning: false</code> are for polish <em>after</em> you have read the code’s output and warnings.</li>
+</ul>
+</section>
+<section id="check-your-understanding" class="level2">
+<h2 class="anchored" data-anchor-id="check-your-understanding">Check your understanding</h2>
+<ol type="1">
+<li>What does it mean for a report to be reproducible?</li>
+<li>What are the three kinds of content in a <code>.qmd</code> file?</li>
+<li>What is the difference between <code>echo: false</code> and <code>include: false</code>?</li>
+<li>Why is inline code better than typing a number into a sentence?</li>
+<li>What must a chunk label look like for a figure cross-reference to work?</li>
+<li>Which file holds your references, and how do you cite one in the text?</li>
+<li>How can one source document become a web page, a Word file, and a PDF?</li>
+</ol>
+<div class="callout callout-style-default callout-tip callout-titled">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-16-contents" aria-controls="callout-16" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Tip</span>Answers
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-16" class="callout-16-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<ol type="1">
+<li>Someone else (or you, later) can regenerate every result, from raw data to the finished report, by running the code, without manual steps.</li>
+<li>A YAML header, Markdown text, and code chunks.</li>
+<li><code>echo: false</code> runs the code and shows its output, hiding the code. <code>include: false</code> runs the code and shows neither the code nor the output.</li>
+<li>The number is computed from the data, so it is correct now and updates automatically if the data or the analysis change, with no copy-and-paste errors.</li>
+<li>It must begin with <code>fig-</code> (for tables, <code>tbl-</code>) and use hyphens, for example <code>#| label: fig-bp</code>, and be referred to as <code>@fig-bp</code>.</li>
+<li>A BibTeX file, such as <code>references.bib</code>, named in the header with <code>bibliography:</code>; you cite with <code>@key</code> or <code>[@key]</code>.</li>
+<li>List several formats in the header (or use <code>--to</code>); Quarto runs the code once and uses Pandoc to convert the result to each format.</li>
+</ol>
+</div>
+</div>
+</div>
+</section>
+<section id="using-ai-with-this-topic" class="level2">
+<h2 class="anchored" data-anchor-id="using-ai-with-this-topic">Using AI with this topic</h2>
+<p>Good uses: asking an assistant to explain a Quarto error, to produce the YAML for a particular combination of options, to convert a <code>.bib</code> entry from a citation, or to suggest how to restructure a report. A helpful check: ask it to review your document against the reproducibility checklist above. Be careful: AI assistants often mix up R Markdown (<code>.Rmd</code>) and Quarto syntax (for example the <code>#|</code> option style, <code>fig-cap</code> versus <code>fig.cap</code>, and <code>format:</code> versus <code>output:</code>), and invent options that do not exist. Check any option against the <a href="https://quarto.org/docs/reference/">Quarto documentation</a>. Also, never let an assistant write the <em>numbers</em> or conclusions in your report: those must come from your code. See <a href="../docs/05-using-ai-responsibly.html">Using AI responsibly</a>.</p>
+</section>
+<section id="learning-log" class="level2">
+<h2 class="anchored" data-anchor-id="learning-log">Learning log</h2>
+<p>Add an entry to your learning log:</p>
+<ul>
+<li>Which part of the report would have been most painful to update by hand?</li>
+<li>What went wrong when you rendered, and how did you find the cause?</li>
+<li>Which items on the reproducibility checklist does your semester project already satisfy, and which not yet?</li>
+<li>If you used AI, what did you ask, and how did you verify what it told you?</li>
+</ul>
+</section>
+<section id="further-reading" class="level2">
+<h2 class="anchored" data-anchor-id="further-reading">Further reading</h2>
+<ul>
+<li>The official <a href="https://quarto.org/docs/guide/">Quarto guide</a>, especially <a href="https://quarto.org/docs/authoring/markdown-basics.html">Markdown basics</a>, <a href="https://quarto.org/docs/authoring/cross-references.html">cross-references</a>, <a href="https://quarto.org/docs/authoring/citations.html">citations</a>, and the page on <a href="https://quarto.org/docs/output-formats/all-formats.html">HTML, Word, and PDF formats</a>.</li>
+<li>Sandve, Nekrutenko, Taylor, and Hovig, “Ten Simple Rules for Reproducible Computational Research”, <em>PLoS Computational Biology</em> (2013): <a href="https://doi.org/10.1371/journal.pcbi.1003285" class="uri">https://doi.org/10.1371/journal.pcbi.1003285</a>.</li>
+<li>Wilson, Bryan, Cranston, Kitzes, Nederbragt, and Teal, “Good Enough Practices in Scientific Computing”, <em>PLoS Computational Biology</em> (2017): <a href="https://doi.org/10.1371/journal.pcbi.1005510" class="uri">https://doi.org/10.1371/journal.pcbi.1005510</a>.</li>
+<li>The example report’s source files: <code>tutorials/examples/report/</code> in this repository.</li>
+</ul>
+
+
+</section>
+
+</main> <!-- /main -->
+<script id="quarto-html-after-body" type="application/javascript">
+  window.document.addEventListener("DOMContentLoaded", function (event) {
+    const icon = "";
+    const anchorJS = new window.AnchorJS();
+    anchorJS.options = {
+      placement: 'right',
+      icon: icon
+    };
+    anchorJS.add('.anchored');
+    const isCodeAnnotation = (el) => {
+      for (const clz of el.classList) {
+        if (clz.startsWith('code-annotation-')) {                     
+          return true;
+        }
+      }
+      return false;
+    }
+    const onCopySuccess = function(e) {
+      // button target
+      const button = e.trigger;
+      // don't keep focus
+      button.blur();
+      // flash "checked"
+      button.classList.add('code-copy-button-checked');
+      var currentTitle = button.getAttribute("title");
+      button.setAttribute("title", "Copied!");
+      let tooltip;
+      if (window.bootstrap) {
+        button.setAttribute("data-bs-toggle", "tooltip");
+        button.setAttribute("data-bs-placement", "left");
+        button.setAttribute("data-bs-title", "Copied!");
+        tooltip = new bootstrap.Tooltip(button, 
+          { trigger: "manual", 
+            customClass: "code-copy-button-tooltip",
+            offset: [0, -8]});
+        tooltip.show();    
+      }
+      setTimeout(function() {
+        if (tooltip) {
+          tooltip.hide();
+          button.removeAttribute("data-bs-title");
+          button.removeAttribute("data-bs-toggle");
+          button.removeAttribute("data-bs-placement");
+        }
+        button.setAttribute("title", currentTitle);
+        button.classList.remove('code-copy-button-checked');
+      }, 1000);
+      // clear code selection
+      e.clearSelection();
+    }
+    const getTextToCopy = function(trigger) {
+      const outerScaffold = trigger.parentElement.cloneNode(true);
+      const codeEl = outerScaffold.querySelector('code');
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
+        }
+      }
+      return codeEl.innerText;
+    }
+    const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+      text: getTextToCopy
+    });
+    clipboard.on('success', onCopySuccess);
+    if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+      const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+        text: getTextToCopy,
+        container: window.document.getElementById('quarto-embedded-source-code-modal')
+      });
+      clipboardModal.on('success', onCopySuccess);
+    }
+      var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+      var mailtoRegex = new RegExp(/^mailto:/);
+        var filterRegex = new RegExp('/' + window.location.host + '/');
+      var isInternal = (href) => {
+          return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+      }
+      // Inspect non-navigation links and adorn them if external
+      window.quartoDecorateExternalLinks = function (root) {
+     var links = (root || window.document).querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      for (var i=0; i<links.length; i++) {
+        const link = links[i];
+        if (!isInternal(link.href)) {
+          // undo the damage that might have been done by quarto-nav.js in the case of
+          // links that we want to consider external
+          if (link.dataset.originalHref !== undefined) {
+            link.href = link.dataset.originalHref;
+          }
+          if (!link.classList.contains('no-external-icon')) {
+          }
+        }
+      }
+      };
+      window.quartoDecorateExternalLinks(window.document);
+    // Esc closes the popup (WCAG 1.4.13) and focus leaving both trigger and
+    // popup closes it (WCAG 2.4.11); tippy handles neither for interactive popups.
+    const hideOnEscAndFocusOut = {
+      name: 'hideOnEscAndFocusOut',
+      defaultValue: true,
+      fn(instance) {
+        const dismiss = () => {
+          // A show scheduled by the trigger delay would otherwise reopen it
+          instance.clearDelayTimeouts();
+          instance.hide();
+        };
+        const onKeyDown = (event) => {
+          if (event.key !== 'Escape') {
+            return;
+          }
+          // Keep Esc from also reaching page handlers (e.g. reveal.js overview),
+          // except an open reveal.js slide menu, which Esc should close too.
+          // The menu handles keys only when its keyboard option is on.
+          const menuHandlesEsc = window.Reveal?.getPlugin?.('menu')?.isOpen() &&
+            window.Reveal.getConfig().menu?.keyboard !== false;
+          if (!menuHandlesEsc) {
+            event.stopPropagation();
+          }
+          if (instance.popper.contains(window.document.activeElement)) {
+            // Disabled while refocusing so the focus trigger does not reopen it
+            instance.disable();
+            instance.reference.focus();
+            instance.enable();
+          }
+          dismiss();
+        };
+        const onFocusOut = (event) => {
+          const target = event.relatedTarget;
+          if (target && !instance.reference.contains(target) &&
+              !instance.popper.contains(target)) {
+            dismiss();
+          }
+        };
+        // On the trigger too: a click trigger (code-annotations: select) has no
+        // blur handling. Attached for the instance's lifetime so leaving the
+        // trigger also cancels a show still pending on the trigger delay.
+        instance.reference.addEventListener('focusout', onFocusOut);
+        return {
+          onShow() {
+            window.document.addEventListener('keydown', onKeyDown, true);
+            instance.popper.addEventListener('focusout', onFocusOut);
+          },
+          onHide() {
+            window.document.removeEventListener('keydown', onKeyDown, true);
+            instance.popper.removeEventListener('focusout', onFocusOut);
+          },
+          onDestroy() {
+            instance.reference.removeEventListener('focusout', onFocusOut);
+          },
+        };
+      },
+    };
+    function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+      const config = {
+        allowHTML: true,
+        maxWidth: 500,
+        delay: 100,
+        arrow: false,
+        appendTo: function(el) {
+            return el.parentElement;
+        },
+        interactive: true,
+        interactiveBorder: 10,
+        theme: 'quarto',
+        placement: 'bottom-start',
+        plugins: [hideOnEscAndFocusOut],
+      };
+      if (contentFn) {
+        config.content = contentFn;
+      }
+      if (onTriggerFn) {
+        config.onTrigger = onTriggerFn;
+      }
+      if (onUntriggerFn) {
+        config.onUntrigger = onUntriggerFn;
+      }
+      window.tippy(el, config); 
+    }
+    const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+    for (var i=0; i<noterefs.length; i++) {
+      const ref = noterefs[i];
+      tippyHover(ref, function() {
+        // use id or data attribute instead here
+        let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+        try { href = new URL(href).hash; } catch {}
+        const id = href.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note) {
+          return note.innerHTML;
+        } else {
+          return "";
+        }
+      });
+    }
+    const xrefs = window.document.querySelectorAll('a.quarto-xref');
+    const processXRef = (id, note) => {
+      // Strip column container classes
+      const stripColumnClz = (el) => {
+        el.classList.remove("page-full", "page-columns");
+        if (el.children) {
+          for (const child of el.children) {
+            stripColumnClz(child);
+          }
+        }
+      }
+      stripColumnClz(note)
+      if (id === null || id.startsWith('sec-')) {
+        // Special case sections, only their first couple elements
+        const container = document.createElement("div");
+        if (note.children && note.children.length > 2) {
+          container.appendChild(note.children[0].cloneNode(true));
+          for (let i = 1; i < note.children.length; i++) {
+            const child = note.children[i];
+            if (child.tagName === "P" && child.innerText === "") {
+              continue;
+            } else {
+              container.appendChild(child.cloneNode(true));
+              break;
+            }
+          }
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(container);
+          }
+          return container.innerHTML
+        } else {
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(note);
+          }
+          return note.innerHTML;
+        }
+      } else {
+        // Remove any anchor links if they are present
+        const anchorLink = note.querySelector('a.anchorjs-link');
+        if (anchorLink) {
+          anchorLink.remove();
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        if (note.classList.contains("callout")) {
+          return note.outerHTML;
+        } else {
+          return note.innerHTML;
+        }
+      }
+    }
+    for (var i=0; i<xrefs.length; i++) {
+      const xref = xrefs[i];
+      tippyHover(xref, undefined, function(instance) {
+        instance.disable();
+        let url = xref.getAttribute('href');
+        let hash = undefined; 
+        if (url.startsWith('#')) {
+          hash = url;
+        } else {
+          try { hash = new URL(url).hash; } catch {}
+        }
+        if (hash) {
+          const id = hash.replace(/^#\/?/, "");
+          const note = window.document.getElementById(id);
+          if (note !== null) {
+            try {
+              const html = processXRef(id, note.cloneNode(true));
+              instance.setContent(html);
+            } finally {
+              instance.enable();
+              instance.show();
+            }
+          } else {
+            // See if we can fetch this
+            fetch(url.split('#')[0])
+            .then(res => res.text())
+            .then(html => {
+              const parser = new DOMParser();
+              const htmlDoc = parser.parseFromString(html, "text/html");
+              const note = htmlDoc.getElementById(id);
+              if (note !== null) {
+                const html = processXRef(id, note);
+                instance.setContent(html);
+              } 
+            }).finally(() => {
+              instance.enable();
+              instance.show();
+            });
+          }
+        } else {
+          // See if we can fetch a full url (with no hash to target)
+          // This is a special case and we should probably do some content thinning / targeting
+          fetch(url)
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.querySelector('main.content');
+            if (note !== null) {
+              // This should only happen for chapter cross references
+              // (since there is no id in the URL)
+              // remove the first header
+              if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+                note.children[0].remove();
+              }
+              const html = processXRef(null, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      }, function(instance) {
+      });
+    }
+        let selectedAnnoteEl;
+        const selectorForAnnotation = ( cell, annotation) => {
+          let cellAttr = 'data-code-cell="' + cell + '"';
+          let lineAttr = 'data-code-annotation="' +  annotation + '"';
+          const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+          return selector;
+        }
+        const selectCodeLines = (annoteEl) => {
+          const doc = window.document;
+          const targetCell = annoteEl.getAttribute("data-target-cell");
+          const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+          const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+          const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+          const lineIds = lines.map((line) => {
+            return targetCell + "-" + line;
+          })
+          // Each band is positioned against its own containing block, which is
+          // not the offsetParent of the lines, so place it from client rects.
+          const placeBand = (band, firstEl, lastEl, codeBlock) => {
+            const container = band.offsetParent;
+            if (container === null) {
+              return;
+            }
+            const containerRect = container.getBoundingClientRect();
+            // Reveal.js scales slides with a transform, so convert client
+            // pixels back to the CSS pixels of the container.
+            const scale = containerRect.height / container.offsetHeight || 1;
+            const firstRect = firstEl.getBoundingClientRect();
+            const lastRect = lastEl.getBoundingClientRect();
+            const top = (firstRect.top - containerRect.top) / scale - container.clientTop + container.scrollTop;
+            const height = (lastRect.bottom - firstRect.top) / scale;
+            band.style.top = top - 2 + "px";
+            band.style.height = height + 4 + "px";
+            if (codeBlock) {
+              // Without the copy button wrapper, the containing block is wider
+              // than the code block, so span the code block explicitly.
+              const blockRect = codeBlock.getBoundingClientRect();
+              band.style.left = (blockRect.left - containerRect.left) / scale - container.clientLeft + container.scrollLeft + "px";
+              band.style.width = blockRect.width / scale + "px";
+            }
+          };
+          if (lineIds.length > 0) {
+            const el = window.document.getElementById(lineIds[0]);
+            const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+            const parent = el.parentElement.parentElement;
+            // cook up a div (if necessary) and position it
+            let div = window.document.getElementById("code-annotation-line-highlight");
+            if (div === null) {
+              div = window.document.createElement("div");
+              div.setAttribute("id", "code-annotation-line-highlight");
+              div.style.position = 'absolute';
+              parent.appendChild(div);
+            }
+            placeBand(div, el, lastEl, parent.closest("div.sourceCode") || parent);
+            let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+            if (gutterDiv === null) {
+              gutterDiv = window.document.createElement("div");
+              gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+              gutterDiv.style.position = 'absolute';
+              const codeCell = window.document.getElementById(targetCell);
+              const gutter = codeCell.querySelector('.code-annotation-gutter');
+              gutter.appendChild(gutterDiv);
+            }
+            placeBand(gutterDiv, el, lastEl);
+            selectedAnnoteEl = annoteEl;
+          }
+        };
+        const unselectCodeLines = () => {
+          const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+          elementsIds.forEach((elId) => {
+            const div = window.document.getElementById(elId);
+            if (div) {
+              div.remove();
+            }
+          });
+          selectedAnnoteEl = undefined;
+        };
+          // Handle positioning of the toggle
+      window.addEventListener(
+        "resize",
+        throttle(() => {
+          elRect = undefined;
+          if (selectedAnnoteEl) {
+            selectCodeLines(selectedAnnoteEl);
+          }
+        }, 10)
+      );
+      function throttle(fn, ms) {
+      let throttle = false;
+      let timer;
+        return (...args) => {
+          if(!throttle) { // first call gets through
+              fn.apply(this, args);
+              throttle = true;
+          } else { // all the others get throttled
+              if(timer) clearTimeout(timer); // cancel #2
+              timer = setTimeout(() => {
+                fn.apply(this, args);
+                timer = throttle = false;
+              }, ms);
+          }
+        };
+      }
+        // Attach click handler to the DT
+        const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+        for (const annoteDlNode of annoteDls) {
+          annoteDlNode.addEventListener('click', (event) => {
+            const clickedEl = event.target;
+            if (clickedEl !== selectedAnnoteEl) {
+              unselectCodeLines();
+              const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+              if (activeEl) {
+                activeEl.classList.remove('code-annotation-active');
+              }
+              selectCodeLines(clickedEl);
+              clickedEl.classList.add('code-annotation-active');
+            } else {
+              // Unselect the line
+              unselectCodeLines();
+              clickedEl.classList.remove('code-annotation-active');
+            }
+          });
+        }
+    const findCites = (el) => {
+      const parentEl = el.parentElement;
+      if (parentEl) {
+        const cites = parentEl.dataset.cites;
+        if (cites) {
+          return {
+            el,
+            cites: cites.split(' ')
+          };
+        } else {
+          return findCites(el.parentElement)
+        }
+      } else {
+        return undefined;
+      }
+    };
+    var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+    for (var i=0; i<bibliorefs.length; i++) {
+      const ref = bibliorefs[i];
+      const citeInfo = findCites(ref);
+      if (citeInfo) {
+        tippyHover(citeInfo.el, function() {
+          var popup = window.document.createElement('div');
+          citeInfo.cites.forEach(function(cite) {
+            var citeDiv = window.document.createElement('div');
+            citeDiv.classList.add('hanging-indent');
+            citeDiv.classList.add('csl-entry');
+            var biblioDiv = window.document.getElementById('ref-' + cite);
+            if (biblioDiv) {
+              citeDiv.innerHTML = biblioDiv.innerHTML;
+            }
+            popup.appendChild(citeDiv);
+          });
+          return popup.innerHTML;
+        });
+      }
+    }
+  });
+  </script>
+  <script type="application/javascript">
+  window.quartoScrollableRegionsLabels = {"code":"Scrollable code","output":"Scrollable output"};
+  </script>
+</div> <!-- /content -->
+
+
+
+
+</body></html>

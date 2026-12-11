@@ -287,6 +287,12 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
  <span class="menu-text">6b. Visualization (Python)</span></a>
   </div>
 </li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../tutorials/07-reproducible-reporting-quarto.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">7. Reproducible reporting</span></a>
+  </div>
+</li>
       </ul>
   </li>
         <li class="sidebar-item sidebar-item-section">
@@ -445,7 +451,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <section id="the-data" class="level2">
 <h2 class="anchored" data-anchor-id="the-data">The data</h2>
 <p>We use the cleaned blood-pressure data from <a href="../tutorials/05b-data-wrangling-python.html">Tutorial 5b</a>. Here is a compact version of that cleaning pipeline, so this tutorial stands on its own:</p>
-<div id="bc1232bb" class="cell" data-execution_count="2">
+<div id="754f8308" class="cell" data-execution_count="2">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb3"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> numpy <span class="im">as</span> np</span>
 <span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> pandas <span class="im">as</span> pd</span>
 <span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a></span>
@@ -478,7 +484,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <pre><code>((171, 8), (57, 8))</code></pre>
 </div>
 </div>
-<div id="1f76fd09" class="cell" data-execution_count="3">
+<div id="c66fd1cd" class="cell" data-execution_count="3">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb5"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a>analysis.head()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-display" data-execution_count="3">
 <div>
@@ -565,7 +571,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <h2 class="anchored" data-anchor-id="matplotlib-figures-and-axes">Matplotlib: figures and axes</h2>
 <p><code>matplotlib</code> is the foundation: nearly every Python plotting library (including seaborn) draws with it. Its key idea: a <strong>Figure</strong> is the whole canvas, and it holds one or more <strong>Axes</strong>, each a single plot with its own coordinate system, labels, and data.</p>
 <p>The clearest way to work is the object-oriented style: create the figure and axes, then call methods on the axes.</p>
-<div id="d0e1e564" class="cell" data-execution_count="4">
+<div id="dcf5b158" class="cell" data-execution_count="4">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb6"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> matplotlib.pyplot <span class="im">as</span> plt</span>
 <span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb6-3"><a href="#cb6-3" aria-hidden="true" tabindex="-1"></a>fig, ax <span class="op">=</span> plt.subplots(figsize<span class="op">=</span>(<span class="dv">6</span>, <span class="dv">4</span>))</span>
@@ -585,7 +591,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <p><code>plt.subplots()</code> returns <code>fig</code> and <code>ax</code>. Everything else is a method on <code>ax</code>: <code>.hist</code>, <code>.set_xlabel</code>, <code>.set_title</code>. (You will also see the quick “pyplot” style, <code>plt.hist(...)</code>, which acts on the “current” axes; it is fine for a quick look, but the object-oriented style is clearer once a figure has several panels.)</p>
 <section id="histograms-the-bin-width-matters" class="level3">
 <h3 class="anchored" data-anchor-id="histograms-the-bin-width-matters">Histograms: the bin width matters</h3>
-<div id="a5cbe200" class="cell" data-execution_count="5">
+<div id="f50243ec" class="cell" data-execution_count="5">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb7"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a>fig, axes <span class="op">=</span> plt.subplots(<span class="dv">1</span>, <span class="dv">3</span>, figsize<span class="op">=</span>(<span class="dv">10</span>, <span class="dv">3</span>), sharey<span class="op">=</span><span class="va">True</span>)</span>
 <span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> ax, bins <span class="kw">in</span> <span class="bu">zip</span>(axes, [<span class="dv">4</span>, <span class="dv">10</span>, <span class="dv">25</span>]):</span>
 <span id="cb7-3"><a href="#cb7-3" aria-hidden="true" tabindex="-1"></a>    ax.hist(baseline[<span class="st">"sbp"</span>].dropna(), bins<span class="op">=</span>bins, edgecolor<span class="op">=</span><span class="st">"white"</span>)</span>
@@ -621,7 +627,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <section id="seaborn-statistical-graphics" class="level2">
 <h2 class="anchored" data-anchor-id="seaborn-statistical-graphics">Seaborn: statistical graphics</h2>
 <p><code>seaborn</code> builds on matplotlib to make statistical plots with less code. You give it a DataFrame and the <em>names</em> of columns:</p>
-<div id="7866b08c" class="cell" data-execution_count="6">
+<div id="54061d3a" class="cell" data-execution_count="6">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb8"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> seaborn <span class="im">as</span> sns</span>
 <span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb8-3"><a href="#cb8-3" aria-hidden="true" tabindex="-1"></a>sns.set_theme(style<span class="op">=</span><span class="st">"whitegrid"</span>, palette<span class="op">=</span><span class="st">"colorblind"</span>)</span>
@@ -630,7 +636,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <p><code>palette="colorblind"</code> selects colors distinguishable by people with common color-vision deficiencies.</p>
 <section id="distributions" class="level3">
 <h3 class="anchored" data-anchor-id="distributions">Distributions</h3>
-<div id="b14d1915" class="cell" data-execution_count="7">
+<div id="be952a13" class="cell" data-execution_count="7">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb9"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a>fig, ax <span class="op">=</span> plt.subplots(figsize<span class="op">=</span>(<span class="dv">6</span>, <span class="dv">4</span>))</span>
 <span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a>sns.histplot(data<span class="op">=</span>baseline, x<span class="op">=</span><span class="st">"sbp"</span>, hue<span class="op">=</span><span class="st">"treatment_group"</span>, hue_order<span class="op">=</span>group_order,</span>
 <span id="cb9-3"><a href="#cb9-3" aria-hidden="true" tabindex="-1"></a>             binwidth<span class="op">=</span><span class="dv">5</span>, element<span class="op">=</span><span class="st">"step"</span>, ax<span class="op">=</span>ax)</span>
@@ -645,7 +651,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </div>
 </div>
 </div>
-<div id="c56d710a" class="cell" data-execution_count="8">
+<div id="28173a3b" class="cell" data-execution_count="8">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb10"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a>fig, ax <span class="op">=</span> plt.subplots(figsize<span class="op">=</span>(<span class="dv">6</span>, <span class="dv">4</span>))</span>
 <span id="cb10-2"><a href="#cb10-2" aria-hidden="true" tabindex="-1"></a>sns.kdeplot(data<span class="op">=</span>baseline, x<span class="op">=</span><span class="st">"sbp"</span>, hue<span class="op">=</span><span class="st">"treatment_group"</span>, hue_order<span class="op">=</span>group_order,</span>
 <span id="cb10-3"><a href="#cb10-3" aria-hidden="true" tabindex="-1"></a>            common_norm<span class="op">=</span><span class="va">False</span>, fill<span class="op">=</span><span class="va">True</span>, alpha<span class="op">=</span><span class="fl">0.3</span>, ax<span class="op">=</span>ax)</span>
@@ -664,7 +670,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <section id="comparing-groups-show-the-data" class="level3">
 <h3 class="anchored" data-anchor-id="comparing-groups-show-the-data">Comparing groups: show the data</h3>
 <p>A box plot summarizes a distribution (median, quartiles, and outlying points). Adding the individual points keeps the sample size and the spread visible:</p>
-<div id="bdbbd335" class="cell" data-execution_count="9">
+<div id="48123f0a" class="cell" data-execution_count="9">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb11"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a>fig, ax <span class="op">=</span> plt.subplots(figsize<span class="op">=</span>(<span class="dv">6</span>, <span class="dv">4</span>))</span>
 <span id="cb11-2"><a href="#cb11-2" aria-hidden="true" tabindex="-1"></a>sns.boxplot(data<span class="op">=</span>analysis, x<span class="op">=</span><span class="st">"week"</span>, y<span class="op">=</span><span class="st">"sbp"</span>, hue<span class="op">=</span><span class="st">"treatment_group"</span>,</span>
 <span id="cb11-3"><a href="#cb11-3" aria-hidden="true" tabindex="-1"></a>            hue_order<span class="op">=</span>group_order, showfliers<span class="op">=</span><span class="va">False</span>, ax<span class="op">=</span>ax)</span>
@@ -687,7 +693,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </section>
 <section id="relationships-scatter-plots" class="level3">
 <h3 class="anchored" data-anchor-id="relationships-scatter-plots">Relationships: scatter plots</h3>
-<div id="963d292b" class="cell" data-execution_count="10">
+<div id="d35811d4" class="cell" data-execution_count="10">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb12"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb12-1"><a href="#cb12-1" aria-hidden="true" tabindex="-1"></a>fig, ax <span class="op">=</span> plt.subplots(figsize<span class="op">=</span>(<span class="dv">6</span>, <span class="dv">4</span>))</span>
 <span id="cb12-2"><a href="#cb12-2" aria-hidden="true" tabindex="-1"></a>sns.scatterplot(data<span class="op">=</span>baseline, x<span class="op">=</span><span class="st">"age"</span>, y<span class="op">=</span><span class="st">"sbp"</span>, hue<span class="op">=</span><span class="st">"treatment_group"</span>,</span>
 <span id="cb12-3"><a href="#cb12-3" aria-hidden="true" tabindex="-1"></a>                hue_order<span class="op">=</span>group_order, ax<span class="op">=</span>ax)</span>
@@ -704,7 +710,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </div>
 </div>
 <p>Adding a fitted line (with a confidence band) summarizes the trend:</p>
-<div id="e1342bb9" class="cell" data-execution_count="11">
+<div id="bd378c23" class="cell" data-execution_count="11">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb13"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb13-1"><a href="#cb13-1" aria-hidden="true" tabindex="-1"></a>fig, ax <span class="op">=</span> plt.subplots(figsize<span class="op">=</span>(<span class="dv">6</span>, <span class="dv">4</span>))</span>
 <span id="cb13-2"><a href="#cb13-2" aria-hidden="true" tabindex="-1"></a>sns.regplot(data<span class="op">=</span>baseline, x<span class="op">=</span><span class="st">"age"</span>, y<span class="op">=</span><span class="st">"sbp"</span>, ax<span class="op">=</span>ax,</span>
 <span id="cb13-3"><a href="#cb13-3" aria-hidden="true" tabindex="-1"></a>            scatter_kws<span class="op">=</span>{<span class="st">"alpha"</span>: <span class="fl">0.6</span>}, line_kws<span class="op">=</span>{<span class="st">"color"</span>: <span class="st">"black"</span>})</span>
@@ -724,7 +730,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <section id="change-over-time-trajectories" class="level3">
 <h3 class="anchored" data-anchor-id="change-over-time-trajectories">Change over time: trajectories</h3>
 <p>For repeated measures, show <strong>each participant’s line</strong>, so readers see the individual variation:</p>
-<div id="0eca5129" class="cell" data-execution_count="12">
+<div id="0e894787" class="cell" data-execution_count="12">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb14"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb14-1"><a href="#cb14-1" aria-hidden="true" tabindex="-1"></a>fig, ax <span class="op">=</span> plt.subplots(figsize<span class="op">=</span>(<span class="dv">6</span>, <span class="dv">4</span>))</span>
 <span id="cb14-2"><a href="#cb14-2" aria-hidden="true" tabindex="-1"></a>sns.lineplot(data<span class="op">=</span>analysis, x<span class="op">=</span><span class="st">"week"</span>, y<span class="op">=</span><span class="st">"sbp"</span>, hue<span class="op">=</span><span class="st">"treatment_group"</span>,</span>
 <span id="cb14-3"><a href="#cb14-3" aria-hidden="true" tabindex="-1"></a>             hue_order<span class="op">=</span>group_order, units<span class="op">=</span><span class="st">"subject_id"</span>, estimator<span class="op">=</span><span class="va">None</span>,</span>
@@ -746,7 +752,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <section id="summaries-with-uncertainty" class="level3">
 <h3 class="anchored" data-anchor-id="summaries-with-uncertainty">Summaries with uncertainty</h3>
 <p>To show group averages over time with an error bar, let seaborn compute the standard error:</p>
-<div id="1cd99fa1" class="cell" data-execution_count="13">
+<div id="4934ddcb" class="cell" data-execution_count="13">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb15"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb15-1"><a href="#cb15-1" aria-hidden="true" tabindex="-1"></a>fig, ax <span class="op">=</span> plt.subplots(figsize<span class="op">=</span>(<span class="dv">6</span>, <span class="dv">4</span>))</span>
 <span id="cb15-2"><a href="#cb15-2" aria-hidden="true" tabindex="-1"></a>sns.lineplot(data<span class="op">=</span>analysis, x<span class="op">=</span><span class="st">"week"</span>, y<span class="op">=</span><span class="st">"sbp"</span>, hue<span class="op">=</span><span class="st">"treatment_group"</span>,</span>
 <span id="cb15-3"><a href="#cb15-3" aria-hidden="true" tabindex="-1"></a>             hue_order<span class="op">=</span>group_order, errorbar<span class="op">=</span><span class="st">"se"</span>, marker<span class="op">=</span><span class="st">"o"</span>, ax<span class="op">=</span>ax)</span>
@@ -778,7 +784,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </div>
 </div>
 <p>The same figure built by hand in matplotlib shows what seaborn did for you. First compute the summary table, then plot it:</p>
-<div id="af3b9e26" class="cell" data-execution_count="14">
+<div id="69e89a11" class="cell" data-execution_count="14">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb16"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb16-1"><a href="#cb16-1" aria-hidden="true" tabindex="-1"></a>summary <span class="op">=</span> (analysis.groupby([<span class="st">"treatment_group"</span>, <span class="st">"week"</span>])[<span class="st">"sbp"</span>]</span>
 <span id="cb16-2"><a href="#cb16-2" aria-hidden="true" tabindex="-1"></a>           .agg(mean<span class="op">=</span><span class="st">"mean"</span>, sd<span class="op">=</span><span class="st">"std"</span>, n<span class="op">=</span><span class="st">"count"</span>)</span>
 <span id="cb16-3"><a href="#cb16-3" aria-hidden="true" tabindex="-1"></a>           .reset_index())</span>
@@ -861,7 +867,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </div>
 </div>
 </div>
-<div id="1e6d96a7" class="cell" data-execution_count="15">
+<div id="41b5d874" class="cell" data-execution_count="15">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb17"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb17-1"><a href="#cb17-1" aria-hidden="true" tabindex="-1"></a>fig, ax <span class="op">=</span> plt.subplots(figsize<span class="op">=</span>(<span class="dv">6</span>, <span class="dv">4</span>))</span>
 <span id="cb17-2"><a href="#cb17-2" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> group <span class="kw">in</span> group_order:</span>
 <span id="cb17-3"><a href="#cb17-3" aria-hidden="true" tabindex="-1"></a>    d <span class="op">=</span> summary[summary[<span class="st">"treatment_group"</span>] <span class="op">==</span> group]</span>
@@ -882,7 +888,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </section>
 <section id="counts" class="level3">
 <h3 class="anchored" data-anchor-id="counts">Counts</h3>
-<div id="9009bcf7" class="cell" data-execution_count="16">
+<div id="f55a3d65" class="cell" data-execution_count="16">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb18"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb18-1"><a href="#cb18-1" aria-hidden="true" tabindex="-1"></a>fig, ax <span class="op">=</span> plt.subplots(figsize<span class="op">=</span>(<span class="dv">6</span>, <span class="dv">4</span>))</span>
 <span id="cb18-2"><a href="#cb18-2" aria-hidden="true" tabindex="-1"></a>sns.countplot(data<span class="op">=</span>subjects, x<span class="op">=</span><span class="st">"site"</span>, hue<span class="op">=</span><span class="st">"treatment_group"</span>, hue_order<span class="op">=</span>group_order, ax<span class="op">=</span>ax)</span>
 <span id="cb18-3"><a href="#cb18-3" aria-hidden="true" tabindex="-1"></a>ax.set_xlabel(<span class="st">"Site"</span>)</span>
@@ -902,7 +908,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <section id="multiple-panels" class="level2">
 <h2 class="anchored" data-anchor-id="multiple-panels">Multiple panels</h2>
 <p><strong>Small multiples</strong> (the same plot repeated for each subset) make comparisons easy. Seaborn’s figure-level functions (<code>catplot</code>, <code>relplot</code>, <code>displot</code>, <code>lmplot</code>) make them with a <code>col=</code> argument:</p>
-<div id="e05cfb0b" class="cell" data-execution_count="17">
+<div id="b8ae75c5" class="cell" data-execution_count="17">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb19"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb19-1"><a href="#cb19-1" aria-hidden="true" tabindex="-1"></a>g <span class="op">=</span> sns.catplot(data<span class="op">=</span>analysis, x<span class="op">=</span><span class="st">"week"</span>, y<span class="op">=</span><span class="st">"sbp"</span>, hue<span class="op">=</span><span class="st">"treatment_group"</span>,</span>
 <span id="cb19-2"><a href="#cb19-2" aria-hidden="true" tabindex="-1"></a>                hue_order<span class="op">=</span>group_order, col<span class="op">=</span><span class="st">"site"</span>, kind<span class="op">=</span><span class="st">"box"</span>,</span>
 <span id="cb19-3"><a href="#cb19-3" aria-hidden="true" tabindex="-1"></a>                height<span class="op">=</span><span class="fl">3.2</span>, aspect<span class="op">=</span><span class="fl">0.9</span>, showfliers<span class="op">=</span><span class="va">False</span>)</span>
@@ -920,7 +926,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </section>
 <section id="customizing-and-annotating" class="level2">
 <h2 class="anchored" data-anchor-id="customizing-and-annotating">Customizing and annotating</h2>
-<div id="b6af55fb" class="cell" data-execution_count="18">
+<div id="95009de7" class="cell" data-execution_count="18">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb20"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb20-1"><a href="#cb20-1" aria-hidden="true" tabindex="-1"></a>fig, ax <span class="op">=</span> plt.subplots(figsize<span class="op">=</span>(<span class="dv">6</span>, <span class="dv">4</span>))</span>
 <span id="cb20-2"><a href="#cb20-2" aria-hidden="true" tabindex="-1"></a>sns.lineplot(data<span class="op">=</span>analysis, x<span class="op">=</span><span class="st">"week"</span>, y<span class="op">=</span><span class="st">"sbp"</span>, hue<span class="op">=</span><span class="st">"treatment_group"</span>,</span>
 <span id="cb20-3"><a href="#cb20-3" aria-hidden="true" tabindex="-1"></a>             hue_order<span class="op">=</span>group_order, errorbar<span class="op">=</span><span class="st">"se"</span>, marker<span class="op">=</span><span class="st">"o"</span>, ax<span class="op">=</span>ax)</span>
@@ -944,7 +950,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <section id="honest-graphics" class="level2">
 <h2 class="anchored" data-anchor-id="honest-graphics">Honest graphics</h2>
 <p>Here are the same two numbers (mean week-8 blood pressure in each group) drawn in two ways:</p>
-<div id="4f59db9d" class="cell" data-execution_count="19">
+<div id="fa7cc4e4" class="cell" data-execution_count="19">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb21"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb21-1"><a href="#cb21-1" aria-hidden="true" tabindex="-1"></a>wk8 <span class="op">=</span> (analysis[analysis[<span class="st">"week"</span>] <span class="op">==</span> <span class="dv">8</span>].groupby(<span class="st">"treatment_group"</span>)[<span class="st">"sbp"</span>].mean()</span>
 <span id="cb21-2"><a href="#cb21-2" aria-hidden="true" tabindex="-1"></a>       .reindex(group_order))</span>
 <span id="cb21-3"><a href="#cb21-3" aria-hidden="true" tabindex="-1"></a>wk8.<span class="bu">round</span>(<span class="dv">1</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
@@ -955,7 +961,7 @@ drug       120.2
 Name: sbp, dtype: float64</code></pre>
 </div>
 </div>
-<div id="cd934ddb" class="cell" data-execution_count="20">
+<div id="efd45a47" class="cell" data-execution_count="20">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb23"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb23-1"><a href="#cb23-1" aria-hidden="true" tabindex="-1"></a>fig, axes <span class="op">=</span> plt.subplots(<span class="dv">1</span>, <span class="dv">2</span>, figsize<span class="op">=</span>(<span class="dv">8</span>, <span class="fl">3.5</span>))</span>
 <span id="cb23-2"><a href="#cb23-2" aria-hidden="true" tabindex="-1"></a>axes[<span class="dv">0</span>].bar(wk8.index, wk8.values)</span>
 <span id="cb23-3"><a href="#cb23-3" aria-hidden="true" tabindex="-1"></a>axes[<span class="dv">0</span>].set_ylim(<span class="dv">110</span>, <span class="dv">145</span>)</span>
@@ -979,7 +985,7 @@ Name: sbp, dtype: float64</code></pre>
 </section>
 <section id="saving-figures" class="level2">
 <h2 class="anchored" data-anchor-id="saving-figures">Saving figures</h2>
-<div id="e6bf4ce1" class="cell" data-execution_count="21">
+<div id="973126e1" class="cell" data-execution_count="21">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb24"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb24-1"><a href="#cb24-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> tempfile</span>
 <span id="cb24-2"><a href="#cb24-2" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> pathlib <span class="im">import</span> Path</span>
 <span id="cb24-3"><a href="#cb24-3" aria-hidden="true" tabindex="-1"></a></span>
@@ -991,7 +997,7 @@ Name: sbp, dtype: float64</code></pre>
 <span id="cb24-9"><a href="#cb24-9" aria-hidden="true" tabindex="-1"></a>fig.savefig(out_dir <span class="op">/</span> <span class="st">"baseline_box.pdf"</span>, bbox_inches<span class="op">=</span><span class="st">"tight"</span>)</span>
 <span id="cb24-10"><a href="#cb24-10" aria-hidden="true" tabindex="-1"></a>plt.close(fig)<span class="op">;</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
-<div id="70cff535" class="cell" data-execution_count="22">
+<div id="3736e570" class="cell" data-execution_count="22">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb25"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb25-1"><a href="#cb25-1" aria-hidden="true" tabindex="-1"></a><span class="bu">sorted</span>(p.name <span class="cf">for</span> p <span class="kw">in</span> out_dir.iterdir())</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-display" data-execution_count="22">
 <pre><code>['baseline_box.pdf', 'baseline_box.png']</code></pre>
@@ -1083,7 +1089,7 @@ Figure&nbsp;1: Mean systolic blood pressure (± SE) by group over 8 weeks. Simul
 </div>
 <div id="callout-5" class="callout-5-contents callout-collapse collapse">
 <div class="callout-body-container callout-body">
-<div id="d7ea6a04" class="cell" data-execution_count="24">
+<div id="9a220577" class="cell" data-execution_count="24">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb29"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb29-1"><a href="#cb29-1" aria-hidden="true" tabindex="-1"></a>wk8_data <span class="op">=</span> analysis[analysis[<span class="st">"week"</span>] <span class="op">==</span> <span class="dv">8</span>]</span>
 <span id="cb29-2"><a href="#cb29-2" aria-hidden="true" tabindex="-1"></a>fig, axes <span class="op">=</span> plt.subplots(<span class="dv">1</span>, <span class="dv">2</span>, figsize<span class="op">=</span>(<span class="dv">8</span>, <span class="fl">3.5</span>), sharex<span class="op">=</span><span class="va">True</span>, sharey<span class="op">=</span><span class="va">True</span>)</span>
 <span id="cb29-3"><a href="#cb29-3" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> ax, group <span class="kw">in</span> <span class="bu">zip</span>(axes, group_order):</span>
@@ -1130,7 +1136,7 @@ Figure&nbsp;1: Mean systolic blood pressure (± SE) by group over 8 weeks. Simul
 </div>
 <div id="callout-7" class="callout-7-contents callout-collapse collapse">
 <div class="callout-body-container callout-body">
-<div id="dbe16d56" class="cell" data-execution_count="25">
+<div id="61603bc0" class="cell" data-execution_count="25">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb30"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb30-1"><a href="#cb30-1" aria-hidden="true" tabindex="-1"></a>g <span class="op">=</span> sns.lmplot(data<span class="op">=</span>baseline, x<span class="op">=</span><span class="st">"age"</span>, y<span class="op">=</span><span class="st">"sbp"</span>, hue<span class="op">=</span><span class="st">"treatment_group"</span>,</span>
 <span id="cb30-2"><a href="#cb30-2" aria-hidden="true" tabindex="-1"></a>               hue_order<span class="op">=</span>group_order, height<span class="op">=</span><span class="dv">4</span>, aspect<span class="op">=</span><span class="fl">1.3</span>,</span>
 <span id="cb30-3"><a href="#cb30-3" aria-hidden="true" tabindex="-1"></a>               scatter_kws<span class="op">=</span>{<span class="st">"alpha"</span>: <span class="fl">0.6</span>})</span>
@@ -1173,7 +1179,7 @@ Figure&nbsp;1: Mean systolic blood pressure (± SE) by group over 8 weeks. Simul
 </div>
 <div id="callout-9" class="callout-9-contents callout-collapse collapse">
 <div class="callout-body-container callout-body">
-<div id="e2384f0a" class="cell" data-execution_count="26">
+<div id="e46f3930" class="cell" data-execution_count="26">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb31"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb31-1"><a href="#cb31-1" aria-hidden="true" tabindex="-1"></a>wide <span class="op">=</span> analysis.pivot(index<span class="op">=</span><span class="st">"subject_id"</span>, columns<span class="op">=</span><span class="st">"week"</span>, values<span class="op">=</span><span class="st">"sbp"</span>)</span>
 <span id="cb31-2"><a href="#cb31-2" aria-hidden="true" tabindex="-1"></a>change <span class="op">=</span> (wide[<span class="dv">8</span>] <span class="op">-</span> wide[<span class="dv">0</span>]).rename(<span class="st">"change"</span>).reset_index().merge(</span>
 <span id="cb31-3"><a href="#cb31-3" aria-hidden="true" tabindex="-1"></a>    subjects[[<span class="st">"subject_id"</span>, <span class="st">"treatment_group"</span>]], on<span class="op">=</span><span class="st">"subject_id"</span>)</span>
@@ -1211,7 +1217,7 @@ Figure&nbsp;1: Mean systolic blood pressure (± SE) by group over 8 weeks. Simul
 <p>The figure below is misleading and unlabeled. List everything wrong with it, then redraw it so it is honest and complete.</p>
 </div>
 </div>
-<div id="3cf3dd45" class="cell" data-execution_count="27">
+<div id="256f629c" class="cell" data-execution_count="27">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb32"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb32-1"><a href="#cb32-1" aria-hidden="true" tabindex="-1"></a>fig, ax <span class="op">=</span> plt.subplots()</span>
 <span id="cb32-2"><a href="#cb32-2" aria-hidden="true" tabindex="-1"></a>ax.bar([<span class="st">"placebo"</span>, <span class="st">"drug"</span>], [wk8[<span class="st">"placebo"</span>], wk8[<span class="st">"drug"</span>]])</span>
 <span id="cb32-3"><a href="#cb32-3" aria-hidden="true" tabindex="-1"></a>ax.set_ylim(<span class="dv">115</span>, <span class="dv">140</span>)</span>
@@ -1237,7 +1243,7 @@ Figure&nbsp;1: Mean systolic blood pressure (± SE) by group over 8 weeks. Simul
 <div id="callout-11" class="callout-11-contents callout-collapse collapse">
 <div class="callout-body-container callout-body">
 <p>Problems: the y-axis is truncated (the bars exaggerate a difference), there are no axis labels or units, no indication of the variability or sample size, and the individual observations are hidden. A better version:</p>
-<div id="0c3c103b" class="cell" data-execution_count="28">
+<div id="eac4b935" class="cell" data-execution_count="28">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb33"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb33-1"><a href="#cb33-1" aria-hidden="true" tabindex="-1"></a>wk8_data <span class="op">=</span> analysis[analysis[<span class="st">"week"</span>] <span class="op">==</span> <span class="dv">8</span>]</span>
 <span id="cb33-2"><a href="#cb33-2" aria-hidden="true" tabindex="-1"></a>fig, ax <span class="op">=</span> plt.subplots(figsize<span class="op">=</span>(<span class="dv">5</span>, <span class="dv">4</span>))</span>
 <span id="cb33-3"><a href="#cb33-3" aria-hidden="true" tabindex="-1"></a>sns.stripplot(data<span class="op">=</span>wk8_data, x<span class="op">=</span><span class="st">"treatment_group"</span>, y<span class="op">=</span><span class="st">"sbp"</span>, order<span class="op">=</span>group_order,</span>

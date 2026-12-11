@@ -71,7 +71,7 @@ This is the planned syllabus. Items link to tutorials as they are written; unlin
 | 4 | Python fundamentals | Core | [Tutorial 4](tutorials/04-python-fundamentals.qmd) |
 | 5 | Data wrangling with tidyverse (R) and pandas (Python) | Core | [5a (R)](tutorials/05a-data-wrangling-r.qmd), [5b (Python)](tutorials/05b-data-wrangling-python.qmd) |
 | 6 | Data visualization: ggplot2 (R) and matplotlib/seaborn (Python) | Core | [6a (R)](tutorials/06a-visualization-r.qmd), [6b (Python)](tutorials/06b-visualization-python.qmd) |
-| 7 | Reproducible reporting with Quarto | Core | *planned* |
+| 7 | Reproducible reporting with Quarto | Core | [Tutorial 7](tutorials/07-reproducible-reporting-quarto.qmd) |
 | 8 | Writing functions, debugging, and testing | Core | *planned* |
 | 9 | Responsible use of AI coding assistants (revisited throughout) | Core | [guide](docs/05-using-ai-responsibly.md), tutorial *planned* |
 | 10 | Statistical computing: simulation, bootstrap, permutation tests | Core | *planned* |

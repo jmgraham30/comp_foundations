@@ -1,0 +1,555 @@
+---
+title: "7. Reproducible Reporting with Quarto"
+subtitle: "Turn an analysis into a document whose every number, table, and figure is computed"
+format:
+  html:
+    toc: true
+---
+
+::: {.callout-note}
+## At a glance
+**Time:** about 3 hours  
+**You need:** [Tutorial 5 (data wrangling)](05a-data-wrangling-r.qmd) and [Tutorial 6 (visualization)](06a-visualization-r.qmd), in R or in Python (the Python versions are [5b](05b-data-wrangling-python.qmd) and [6b](06b-visualization-python.qmd)); Quarto 1.4 or newer  
+**You will produce:** a complete short report, rendered to HTML, Word, and PDF, and a template you can reuse for your semester project
+:::
+
+## Learning goals
+
+By the end of this tutorial you will be able to:
+
+1. Explain what makes a report *reproducible*, and why copy-and-paste workflows are not.
+2. Describe the parts of a Quarto document (header, text, code) and the path from source to finished output.
+3. Write formatted text in Markdown, including headings, lists, links, equations, and callouts.
+4. Control code chunks with options, and put computed values directly into sentences with inline code.
+5. Add captioned, numbered, cross-referenced figures and tables.
+6. Cite references from a bibliography file.
+7. Render one source document to HTML, Word, and PDF.
+8. Check a report against a reproducibility checklist.
+
+## Why this matters
+
+Imagine that a collaborator sends you new data a week before a deadline. If your results live in a spreadsheet, a pile of figures, and numbers typed into a Word file, you must redo everything by hand and hope that you catch every number. If your report is a Quarto document, you replace the data and click *Render*. This is the practical meaning of **reproducibility**: someone else (or you, six months from now) can regenerate the whole analysis, from raw data to final report, with a single command.
+
+Reproducibility is also increasingly an expectation. Journals, funders, and research groups ask for the code behind results, and errors from copying numbers between programs are a common source of corrections and retractions.
+
+## The idea: literate programming
+
+Quarto documents combine three things in one file:
+
+- **Narrative text** that explains what you did and what it means,
+- **Code** that does the analysis, and
+- **Results** (tables, figures, numbers) that the code produces *when the document is rendered*.
+
+The results are never pasted in. They are regenerated from the code every time.
+
+```
+  report.qmd  ──►  run the code  ──►  Markdown + results  ──►  Pandoc  ──►  report.html / .docx / .pdf
+ (what you write)  (knitr for R,       (figures, tables,         (document converter
+                    Jupyter for Python)  computed numbers)         built into Quarto)
+```
+
+## Anatomy of a Quarto document
+
+A Quarto document is a plain-text file ending in `.qmd`. It has three kinds of content.
+
+The **header** (YAML) sits between two lines of `---` and holds settings:
+
+````
+---
+title: "My report"
+author: "Your Name"
+date: today
+format: html
+---
+````
+
+**Text** is written in Markdown (next section). **Code chunks** are fenced blocks. A chunk begins with three backticks and the language in braces, and ends with three backticks:
+
+````
+```{{python}}
+x = 2 + 2
+x
+```
+````
+
+::: {.callout-note}
+## About the doubled braces
+Here, and in the other examples that show chunk or inline syntax, we write the braces doubled (`{{python}}`) so that Quarto *displays* the chunk instead of running it. **In your own documents, type single braces:** `{python}` or `{r}`.
+:::
+
+Running *Render* executes every chunk from top to bottom, in a fresh session, and weaves the output into the document. That "fresh session" is the key: your document cannot depend on something you ran by hand earlier.
+
+## Markdown essentials
+
+Markdown is a simple way to write formatted text with plain characters.
+
+| You type | You get |
+|---|---|
+| `# Heading 1`, `## Heading 2`, `### Heading 3` | section headings |
+| `*italic*` and `**bold**` | *italic* and **bold** |
+| `` `code` `` | `code` (monospace) |
+| `- item` or `1. item` | bulleted or numbered lists (leave a **blank line** before the list) |
+| `[text](https://example.org)` | a link |
+| `![caption](fig.png)` | an image |
+| `$\bar{x} = \frac{1}{n}\sum x_i$` | an inline equation: $\bar{x} = \frac{1}{n}\sum x_i$ |
+| `$$ s^2 = \frac{\sum (x_i-\bar{x})^2}{n-1} $$` | a displayed equation (centered, on its own line) |
+| `> text` | a block quote |
+| `---` (on its own line, with blank lines around) | a horizontal rule |
+
+Two features that are especially useful in reports are callout boxes and tabsets:
+
+````
+::: {.callout-warning}
+## A warning title
+Text of the callout. Types: note, tip, important, warning, caution.
+:::
+````
+
+::: {.callout-tip}
+## Try it
+Open any Quarto file from this course (for example `tutorials/01-command-line-and-file-system.qmd`) and look at its source next to the rendered page on the website. You have been reading Quarto output since the first tutorial.
+:::
+
+## Code chunks and their options
+
+Options are written at the top of a chunk, each on a line beginning with `#|`:
+
+````
+```{{python}}
+#| echo: false
+#| label: fig-example
+#| fig-cap: "A caption."
+```
+````
+
+| Option | What it controls | Typical use |
+|---|---|---|
+| `echo: false` | hide the code, show the output | reports for readers who want results |
+| `eval: false` | show the code but do not run it | examples, or code that is slow |
+| `include: false` | run the code but show nothing | setup chunks that load data |
+| `output: false` | hide the printed output | keep a result out of the text |
+| `warning: false`, `message: false` | hide warnings or messages | after you have read them |
+| `error: true` | keep going if the code fails | teaching documents |
+| `label: name` | name the chunk | cross-references; finding errors |
+| `fig-cap`, `fig-alt`, `fig-width`, `fig-height` | figure caption, alt text, size | every figure |
+| `tbl-cap` | table caption | every table |
+
+To apply an option to **every chunk**, put it in the header:
+
+````
+execute:
+  echo: false
+  warning: false
+````
+
+::: {.callout-important}
+## `echo: false` hides, it does not skip
+Code with `echo: false` still runs. Hiding code makes a report easier to read; it does not make an analysis less reproducible, as long as the code is in the source file for anyone to read. Many reports put the polished text in front and let readers unfold the code (`code-fold: true` for HTML).
+:::
+
+## Inline code: numbers that update themselves
+
+The most powerful habit in reproducible reporting is to **never type a number that the computer can compute**. Compute it in a chunk, and then write it into the sentence with inline code:
+
+::: {.panel-tabset}
+
+### Python
+
+````
+```{{python}}
+n_enrolled = subjects["subject_id"].nunique()
+mean_drug = change_drug.mean()
+```
+
+Of `{{python}} n_enrolled` participants, the drug group changed by
+`{{python}} f"{mean_drug:.1f}"` mmHg on average.
+````
+
+### R
+
+````
+```{{r}}
+n_enrolled <- n_distinct(subjects$subject_id)
+mean_drug <- mean(change_drug)
+```
+
+Of `r n_enrolled` participants, the drug group changed by
+`r sprintf("%.1f", mean_drug)` mmHg on average.
+````
+
+:::
+
+(Inline Python code requires Quarto 1.4 or newer. Remember to type single braces in your own document.) If the data change, the sentence changes. Format numbers deliberately: choose how many decimals to show, and write a small helper for p-values (for instance, "p < 0.001" instead of "p = 0.0000000000013").
+
+::: {.callout-warning}
+## Rounded numbers may not add up
+The example report you will render below says the drug group changed by -14.2 mmHg, the placebo group by -0.3 mmHg, and "a difference of -14.0". But -14.2 minus -0.3 is -13.9! The difference is computed from the *unrounded* values (-14.231 and -0.259, whose difference is -13.972, which rounds to -14.0) and then rounded. This is the right way to compute, but readers notice, so decide how to handle it (an extra decimal place, or a note) and be consistent.
+:::
+
+## Figures and tables with captions and cross-references
+
+Give a chunk a **label that starts with `fig-` or `tbl-`**, and a caption. Then refer to it in the text with `@`, and Quarto numbers it and creates the link:
+
+````
+As @fig-bp shows, blood pressure fell in the drug group. @tbl-characteristics
+lists the participants.
+
+```{{python}}
+#| label: fig-bp
+#| fig-cap: "Mean systolic blood pressure (± standard error) by group."
+#| fig-alt: "Line plot of mean blood pressure at weeks 0, 4, and 8; the drug group falls."
+```
+````
+
+- Labels use **hyphens, not underscores or spaces** (`fig-bp`, not `fig_bp`).
+- Also available: sections (`{#sec-methods}` after a heading, referenced with `@sec-methods`) and equations (`{#eq-sd}` after a displayed equation).
+- Always write **alt text** (`fig-alt`) describing what the figure shows.
+
+For tables, produce a table from a data frame:
+
+::: {.panel-tabset}
+
+### Python
+
+````
+```{{python}}
+#| label: tbl-characteristics
+#| tbl-cap: "Participant characteristics at enrollment."
+from IPython.display import Markdown
+Markdown(table1.to_markdown(index=False))
+```
+````
+
+(`to_markdown()` needs the `tabulate` package: `uv add tabulate`.)
+
+### R
+
+````
+```{{r}}
+#| label: tbl-characteristics
+#| tbl-cap: "Participant characteristics at enrollment."
+knitr::kable(table1)
+```
+````
+
+:::
+
+Building tables from code (and not by hand) means the values can never drift away from the data.
+
+## Citations and bibliographies
+
+Keep your references in a **BibTeX file** (`references.bib`), one entry per source:
+
+````
+@article{wickham2014,
+  author  = {Wickham, Hadley},
+  title   = {Tidy Data},
+  journal = {Journal of Statistical Software},
+  year    = {2014},
+  volume  = {59},
+  number  = {10},
+  pages   = {1--23},
+  doi     = {10.18637/jss.v059.i10}
+}
+````
+
+Point to it in the header (`bibliography: references.bib`), then cite with `@key`:
+
+| You type | You get |
+|---|---|
+| `[@wickham2014]` | (Wickham 2014) |
+| `@wickham2014 argued ...` | Wickham (2014) argued ... |
+| `[@sandve2013; @wilson2017]` | (Sandve et al. 2013; Wilson et al. 2017) |
+
+The reference list appears wherever you place a final heading such as `## References`. The citation *style* (author-year, numbered, a journal's format) is set with a CSL file: `csl: nature.csl` (styles are available from the [Zotero Style Repository](https://www.zotero.org/styles)). Reference managers such as Zotero can export a `.bib` file for you. You can also get a BibTeX entry for most papers from the journal page or from <https://doi.org>.
+
+## Output formats
+
+The same source can be rendered into many formats. List them in the header:
+
+````
+format:
+  html:
+    toc: true
+    embed-resources: true
+  docx: default
+  typst: default
+````
+
+| Format | Use | Notes |
+|---|---|---|
+| `html` | the web, quick sharing | `embed-resources: true` makes one self-contained file you can email |
+| `docx` | collaborators who edit in Word | a custom Word template can be set with `reference-doc:` |
+| `typst` | PDF, with no extra software | Quarto includes the Typst engine |
+| `pdf` | PDF through LaTeX | needs LaTeX; `quarto install tinytex` installs a small one |
+| `revealjs` | slide presentations | a `.qmd` becomes a slide deck; `#` and `##` start new slides |
+
+Render with the *Render* button, or from the terminal:
+
+```bash
+quarto render report.qmd               # all formats in the header
+quarto render report.qmd --to docx     # one format
+```
+
+## Projects: many documents, one set of settings
+
+When you have several documents (chapters, or several reports), put shared settings in a `_quarto.yml` file in the project folder, and `quarto render` renders them all. This course website is such a project: `_quarto.yml` sets the theme, navigation, and which files to include. Quarto projects can also be books, manuscripts, and dashboards.
+
+## Parameters and slow code
+
+**Parameters** let one report be rendered for different inputs (for example, one report per site):
+
+::: {.panel-tabset}
+
+### Python
+
+````
+```{{python}}
+#| tags: [parameters]
+site = "Scranton"
+```
+````
+
+Render with `quarto render report.qmd -P site:Pittsburgh`.
+
+### R
+
+````
+---
+params:
+  site: "Scranton"
+---
+
+(then use `params$site` in code)
+````
+
+Render with `quarto render report.qmd -P site:Pittsburgh`.
+
+:::
+
+**Slow computations** (a long simulation or model fit) should not rerun on every render. In a Quarto *project* you can set `execute: freeze: auto` in `_quarto.yml`: documents are re-executed only when their source changes. In R you can also cache a single chunk with `#| cache: true`. Caching saves time but can serve stale results, so when in doubt, clear the cache and render from scratch before sharing.
+
+## A reproducibility checklist
+
+Before you share a report, go through this list:
+
+- [ ] **Renders from a clean state**: restart the session and run *Render*, with no hand-run steps.
+- [ ] **Raw data are untouched**; all cleaning is in code.
+- [ ] **Paths are relative** to the project folder. No `C:\Users\...` or `/Users/...`.
+- [ ] **Every number in the text is computed** (inline code), and tables and figures come from code.
+- [ ] **Random numbers have a seed.**
+- [ ] **Software versions are recorded**: `sessionInfo()` (R) or the versions of Python and key packages, plus the lock file (`renv.lock`, `uv.lock`) committed to git. Quarto's own version: `quarto --version`.
+- [ ] **Everything is in git**, committed, and pushed to GitHub.
+- [ ] **A README** says how to render the report.
+- [ ] **Figures have alt text, labeled axes, and captions**; error bars are explained.
+- [ ] **Nothing sensitive is included** (identifiers, passwords, restricted data) in the source or the output.
+
+These ideas are developed in the papers by Sandve and colleagues (2013) and by Wilson and colleagues (2017) listed under Further reading.
+
+## Hands-on: build and render a report
+
+You will render a complete example report, read how it works, and then change it. The example is a short report on the simulated blood-pressure trial from the previous tutorials. It is provided in both languages; use the one you have been working in.
+
+### Set up
+
+::: {.panel-tabset}
+
+### Python
+
+```bash
+cd ~/projects
+mkdir bp-report
+cd bp-report
+git init
+uv init --bare
+uv add jupyter numpy pandas matplotlib seaborn scipy tabulate
+mkdir -p data/raw
+cp ~/projects/comp_foundations/tutorials/data/raw/*.csv data/raw/
+cp ~/projects/comp_foundations/tutorials/examples/report/bp-report-python.qmd .
+cp ~/projects/comp_foundations/tutorials/examples/report/references.bib .
+```
+
+Add `.venv/` to a `.gitignore`.
+
+### R
+
+```bash
+cd ~/projects
+mkdir bp-report
+cd bp-report
+git init
+mkdir -p data/raw
+cp ~/projects/comp_foundations/tutorials/data/raw/*.csv data/raw/
+cp ~/projects/comp_foundations/tutorials/examples/report/bp-report-r.qmd .
+cp ~/projects/comp_foundations/tutorials/examples/report/references.bib .
+```
+
+Open the folder in Positron, then in the R console run `renv::init()`, `install.packages(c("tidyverse", "knitr", "rmarkdown"))`, and `renv::snapshot()`.
+
+:::
+
+(The `cp` commands work on Mac and Windows PowerShell, assuming your clone of the course is in `~/projects/comp_foundations`.)
+
+### Render
+
+::: {.panel-tabset}
+
+### Python
+
+```bash
+uv run quarto render bp-report-python.qmd
+```
+
+### R
+
+```bash
+quarto render bp-report-r.qmd
+```
+
+:::
+
+You should get three new files: an `.html`, a `.docx`, and a `.pdf`. Open each. Compare how the same table, figure, and cross-references look in each format.
+
+### Read the source against the output
+
+Open the `.qmd` file next to the rendered HTML and find, for each item below, the source that produced it:
+
+1. The title block (header).
+2. The numbers in the **Summary** (inline code), and the chunk that computes them.
+3. "Table 1" and its caption, and the sentence that refers to it.
+4. "Figure 1", its caption, and its alt text.
+5. The citations in the text, and the **References** list at the end.
+6. The Python or R version number in the **Methods** section.
+
+::: {.callout-tip}
+## Try it: make the numbers change
+In the data-cleaning code, change the age filter from `18, 100` to `18, 40` (so older participants become missing), and render again. Which numbers in the report changed, and which did not? You never touched the text.
+:::
+
+## Exercises
+
+::: {.callout-important}
+## Exercise 1: a document from scratch
+In a new file `hello.qmd`, write a document with a title, an author, a date, an HTML format with a table of contents, a level-2 heading, a bulleted list of three items, a link, a bold word, and the inline equation for the sample mean. Render it.
+:::
+
+::: {.callout-tip collapse="true"}
+## Solution to Exercise 1
+````
+---
+title: "Hello Quarto"
+author: "Your Name"
+date: today
+format:
+  html:
+    toc: true
+---
+
+## My first section
+
+- Reproducible
+- Readable
+- **Reusable**
+
+See the [Quarto guide](https://quarto.org/docs/guide/). The sample mean is
+$\bar{x} = \frac{1}{n}\sum_{i=1}^n x_i$.
+````
+:::
+
+::: {.callout-important}
+## Exercise 2: one more computed number
+In the report, add a sentence to the Results that states the **number of participants at each site**, and the largest age in the data, using inline code for every number. (Compute the values in the setup chunk first.)
+:::
+
+::: {.callout-tip collapse="true"}
+## Solution to Exercise 2
+In the setup chunk (Python):
+```python
+site_counts = subjects["site"].value_counts()
+max_age = int(subjects["age"].max())
+```
+or in R:
+```r
+site_counts <- count(subjects, site)
+max_age <- max(subjects$age, na.rm = TRUE)
+```
+Then in the text, for example (Python; single braces in your own file): "Scranton enrolled `{{python}} site_counts["Scranton"]` participants, and the oldest participant was `{{python}} max_age` years old." In R: `` `r site_counts$n[site_counts$site == "Scranton"]` `` and `` `r max_age` ``.
+:::
+
+::: {.callout-important}
+## Exercise 3: a second figure with a cross-reference
+Add a boxplot of week 8 blood pressure by group as a new, labeled figure with a caption and alt text, and refer to it from the text with `@fig-...`.
+:::
+
+::: {.callout-tip collapse="true"}
+## Solution to Exercise 3
+Give the chunk `#| label: fig-wk8`, a `fig-cap`, and a `fig-alt`, put the plotting code in it (see Tutorial 6), and write `@fig-wk8 shows ...` in the text. If the reference shows as `?@fig-wk8`, the label is misspelled or does not start with `fig-`.
+:::
+
+::: {.callout-important}
+## Exercise 4: a new citation
+Add the entry for a paper you want to cite to `references.bib`, cite it in the Discussion with `[@yourkey]`, and render. Check that it appears in the reference list.
+:::
+
+::: {.callout-tip collapse="true"}
+## Solution to Exercise 4
+Add an entry with a unique key (for example `@article{smith2020, ...}`), then write `[@smith2020]` in the text. If the citation shows as `?@smith2020` or the key is printed literally, check the key's spelling and that the header includes `bibliography: references.bib`.
+:::
+
+::: {.callout-important}
+## Exercise 5: your project skeleton
+Create a new Quarto document for your own semester project with a Summary, Methods, Results, and Discussion section, a setup chunk that loads (placeholder) data, the output formats HTML and Word, and a `references.bib`. Commit it to a new GitHub repository.
+:::
+
+## Common mistakes
+
+- **Rendering from the wrong folder**, so relative paths such as `data/raw/...` do not exist. Render from the project root.
+- **A report that only works because of earlier, hand-run code.** Always render from a clean state.
+- **Typing numbers into the text** instead of using inline code.
+- **Chunk labels with underscores or spaces**, or cross-references with the wrong prefix (`fig-`, `tbl-`).
+- **Forgetting the blank line** before a list or after a heading, so Markdown does not format it.
+- **Tabs or wrong indentation in the YAML header.** YAML is sensitive to spacing: use spaces, and indent consistently.
+- **Missing software**: the Python `jupyter` package, the R `rmarkdown` and `knitr` packages, or (for `pdf`) LaTeX. Read the error: it names what is missing.
+- **Committing rendered output by accident** (and large `_files` folders). Commit the source; ignore or deliberately publish the output.
+- **Hiding problems**: `echo: false` and `warning: false` are for polish *after* you have read the code's output and warnings.
+
+## Check your understanding
+
+1. What does it mean for a report to be reproducible?
+2. What are the three kinds of content in a `.qmd` file?
+3. What is the difference between `echo: false` and `include: false`?
+4. Why is inline code better than typing a number into a sentence?
+5. What must a chunk label look like for a figure cross-reference to work?
+6. Which file holds your references, and how do you cite one in the text?
+7. How can one source document become a web page, a Word file, and a PDF?
+
+::: {.callout-tip collapse="true"}
+## Answers
+1. Someone else (or you, later) can regenerate every result, from raw data to the finished report, by running the code, without manual steps.
+2. A YAML header, Markdown text, and code chunks.
+3. `echo: false` runs the code and shows its output, hiding the code. `include: false` runs the code and shows neither the code nor the output.
+4. The number is computed from the data, so it is correct now and updates automatically if the data or the analysis change, with no copy-and-paste errors.
+5. It must begin with `fig-` (for tables, `tbl-`) and use hyphens, for example `#| label: fig-bp`, and be referred to as `@fig-bp`.
+6. A BibTeX file, such as `references.bib`, named in the header with `bibliography:`; you cite with `@key` or `[@key]`.
+7. List several formats in the header (or use `--to`); Quarto runs the code once and uses Pandoc to convert the result to each format.
+:::
+
+## Using AI with this topic
+
+Good uses: asking an assistant to explain a Quarto error, to produce the YAML for a particular combination of options, to convert a `.bib` entry from a citation, or to suggest how to restructure a report. A helpful check: ask it to review your document against the reproducibility checklist above. Be careful: AI assistants often mix up R Markdown (`.Rmd`) and Quarto syntax (for example the `#|` option style, `fig-cap` versus `fig.cap`, and `format:` versus `output:`), and invent options that do not exist. Check any option against the [Quarto documentation](https://quarto.org/docs/reference/). Also, never let an assistant write the *numbers* or conclusions in your report: those must come from your code. See [Using AI responsibly](../docs/05-using-ai-responsibly.md).
+
+## Learning log
+
+Add an entry to your learning log:
+
+- Which part of the report would have been most painful to update by hand?
+- What went wrong when you rendered, and how did you find the cause?
+- Which items on the reproducibility checklist does your semester project already satisfy, and which not yet?
+- If you used AI, what did you ask, and how did you verify what it told you?
+
+## Further reading
+
+- The official [Quarto guide](https://quarto.org/docs/guide/), especially [Markdown basics](https://quarto.org/docs/authoring/markdown-basics.html), [cross-references](https://quarto.org/docs/authoring/cross-references.html), [citations](https://quarto.org/docs/authoring/citations.html), and the page on [HTML, Word, and PDF formats](https://quarto.org/docs/output-formats/all-formats.html).
+- Sandve, Nekrutenko, Taylor, and Hovig, "Ten Simple Rules for Reproducible Computational Research", *PLoS Computational Biology* (2013): <https://doi.org/10.1371/journal.pcbi.1003285>.
+- Wilson, Bryan, Cranston, Kitzes, Nederbragt, and Teal, "Good Enough Practices in Scientific Computing", *PLoS Computational Biology* (2017): <https://doi.org/10.1371/journal.pcbi.1005510>.
+- The example report's source files: `tutorials/examples/report/` in this repository.

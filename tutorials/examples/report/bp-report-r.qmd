@@ -1,0 +1,148 @@
+---
+title: "Blood pressure trial: preliminary report"
+subtitle: "Simulated data, for teaching purposes"
+author: "Your Name"
+date: today
+format:
+  html:
+    toc: true
+    embed-resources: true
+  docx:
+    toc: false
+  typst:
+    toc: false
+bibliography: references.bib
+execute:
+  echo: false
+  warning: false
+---
+
+```{r}
+#| label: setup
+#| include: false
+library(tidyverse)
+
+# ---- read and clean (see Tutorial 5a) ---------------------------------------
+clean_names <- function(df) {
+  names(df) <- names(df) |> str_trim() |> str_to_lower() |> str_replace_all("\\W+", "_")
+  df
+}
+
+subjects <- read_csv("data/raw/subjects.csv", show_col_types = FALSE) |>
+  clean_names() |>
+  mutate(
+    sex = str_sub(str_to_lower(str_trim(sex)), 1, 1),
+    sex = case_when(sex == "f" ~ "female", sex == "m" ~ "male"),
+    treatment_group = fct_relevel(str_to_lower(str_trim(treatment_group)), "placebo"),
+    age = if_else(between(age, 18, 100), age, NA_real_)
+  )
+
+bp_long <- read_csv("data/raw/bp_wide.csv", show_col_types = FALSE) |>
+  clean_names() |>
+  distinct() |>
+  pivot_longer(
+    cols = starts_with("sbp_week"),
+    names_to = "week",
+    names_prefix = "sbp_week",
+    names_transform = list(week = as.integer),
+    values_to = "sbp"
+  ) |>
+  mutate(sbp = na_if(sbp, -99))
+
+analysis <- inner_join(subjects, bp_long, by = "subject_id",
+                       relationship = "one-to-many")
+
+# ---- every number used in the text is computed here --------------------------
+group_colors <- c(placebo = "#0072B2", drug = "#E69F00")
+n_enrolled <- n_distinct(subjects$subject_id)
+n_analyzed <- n_distinct(analysis$subject_id)
+n_missing <- sum(is.na(analysis$sbp))
+
+change <- analysis |>
+  select(subject_id, treatment_group, week, sbp) |>
+  pivot_wider(names_from = week, values_from = sbp, names_prefix = "week_") |>
+  mutate(change = week_8 - week_0) |>
+  drop_na(change)
+
+mean_drug <- mean(change$change[change$treatment_group == "drug"])
+mean_plac <- mean(change$change[change$treatment_group == "placebo"])
+diff <- mean_drug - mean_plac
+test <- t.test(change ~ treatment_group, data = change)   # Welch test by default
+
+fmt_p <- function(p) if (p < 0.001) "p < 0.001" else sprintf("p = %.3f", p)
+```
+
+## Summary
+
+Of `r n_enrolled` participants enrolled, `r n_analyzed` had blood-pressure
+measurements and are included in this report. Over eight weeks, systolic blood pressure
+changed by `r sprintf("%.1f", mean_drug)` mmHg on average in the drug group and by
+`r sprintf("%.1f", mean_plac)` mmHg in the placebo group, a difference of
+`r sprintf("%.1f", diff)` mmHg (Welch two-sample *t*-test, `r fmt_p(test$p.value)`).
+These are simulated data, so the numbers illustrate the *method* and describe no real patients.
+
+## Methods
+
+Data were read from two files (`subjects.csv` and `bp_wide.csv`) and cleaned by code, leaving the
+raw files unchanged: inconsistent labels were standardized, impossible ages and the code `-99`
+were set to missing, duplicate rows were removed, and blood-pressure measurements were
+reshaped to long ("tidy") format [@wickham2014]. The two tables were then joined by participant ID.
+Change in blood pressure was defined as the week 8 value minus the week 0 value, and
+groups were compared with Welch's two-sample *t*-test. Analyses were run in R
+`r getRversion()` with the tidyverse (`r as.character(packageVersion("tidyverse"))`).
+
+## Results
+
+### Participants
+
+@tbl-characteristics describes the participants. `r n_missing` individual blood-pressure
+measurements were missing and are excluded from the summaries below.
+
+```{r}
+#| label: tbl-characteristics
+#| tbl-cap: "Participant characteristics at enrollment, by treatment group."
+subjects |>
+  group_by(treatment_group) |>
+  summarize(
+    N = n(),
+    `Age, mean (SD)` = sprintf("%.1f (%.1f)", mean(age, na.rm = TRUE), sd(age, na.rm = TRUE)),
+    `Female, %` = sprintf("%.0f", 100 * mean(sex == "female")),
+    .groups = "drop"
+  ) |>
+  rename(Group = treatment_group) |>
+  knitr::kable(align = "lrrr")
+```
+
+### Blood pressure over time
+
+@fig-bp shows mean systolic blood pressure at each visit. Blood pressure fell in the drug
+group and stayed about the same in the placebo group.
+
+```{r}
+#| label: fig-bp
+#| fig-cap: "Mean systolic blood pressure (± standard error) by treatment group. Simulated data."
+#| fig-alt: "Line plot of mean systolic blood pressure at weeks 0, 4, and 8. The drug group's average falls over the eight weeks, while the placebo group's average stays roughly constant."
+#| fig-width: 6
+#| fig-height: 4
+ggplot(analysis, aes(x = week, y = sbp, color = treatment_group)) +
+  stat_summary(fun.data = mean_se, geom = "pointrange") +
+  stat_summary(fun = mean, geom = "line") +
+  scale_x_continuous(breaks = c(0, 4, 8)) +
+  scale_color_manual(values = group_colors) +
+  labs(x = "Week", y = "Mean systolic BP (mmHg)", color = "Group") +
+  theme_bw(base_size = 12)
+```
+
+## Discussion
+
+In this simulated trial, the drug group had a larger average reduction in blood pressure than the
+placebo group. This report is **preliminary**: it does not adjust for site, age, or sex, and
+it ignores the fact that some measurements are missing. Good figures [@rougier2014] and
+fully scripted analyses [@sandve2013; @wilson2017] make such limits easy to see and to fix.
+
+## Reproducibility
+
+This document was produced from a single source file. Every number, table, and figure above is
+computed by the code it contains, so re-rendering with new data updates the whole report.
+
+## References
