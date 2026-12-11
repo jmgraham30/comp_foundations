@@ -17,7 +17,6 @@ renv/staging/
 
 # Quarto
 /.quarto/
-/_site/
 *_files/
 /_freeze/
 

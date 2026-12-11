@@ -1,0 +1,13 @@
+---
+title: "Setup check"
+format: html
+jupyter: python3
+---
+
+## Python
+
+```{python}
+import sys, pandas, matplotlib
+print(sys.version)
+print("pandas", pandas.__version__)
+```

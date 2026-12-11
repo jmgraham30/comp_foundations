@@ -1,0 +1,1197 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en"><head>
+
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.11.9">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+
+<title>r-packages – Computational Foundations</title>
+<style>
+/* Default styles provided by pandoc.
+** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+*/
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: 1.5em;}
+div.column{flex: auto;}
+@media screen {
+div.columns{gap: min(4vw, 1.5em);}
+div.column{overflow-x: auto;}
+}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+/* CSS for syntax highlighting */
+html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+  { counter-reset: source-line 0; }
+pre.numberSource code > span
+  { position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+  { content: counter(source-line);
+    position: relative; left: -1em; text-align: right; vertical-align: baseline;
+    border: none; display: inline-block;
+    -webkit-touch-callout: none; -webkit-user-select: none;
+    -khtml-user-select: none; -moz-user-select: none;
+    -ms-user-select: none; user-select: none;
+    padding: 0 4px; width: 4em;
+  }
+pre.numberSource { margin-left: 3em;  padding-left: 4px; }
+div.sourceCode
+  {   }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+</style>
+
+
+<script src="../site_libs/quarto-nav/quarto-nav.js"></script>
+<script src="../site_libs/quarto-nav/headroom.min.js"></script>
+<script src="../site_libs/clipboard/clipboard.min.js"></script>
+<script src="../site_libs/quarto-search/autocomplete.umd.js"></script>
+<script src="../site_libs/quarto-search/fuse.min.js"></script>
+<script src="../site_libs/quarto-search/quarto-search.js"></script>
+<meta name="quarto:offset" content="../">
+<script src="../site_libs/quarto-html/quarto.js" type="module"></script>
+<script src="../site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="../site_libs/quarto-html/scrollable-regions/scrollable-regions.js" type="module"></script>
+<script src="../site_libs/quarto-html/popper.min.js"></script>
+<script src="../site_libs/quarto-html/tippy.umd.min.js"></script>
+<script src="../site_libs/quarto-html/anchor.min.js"></script>
+<link href="../site_libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="../site_libs/quarto-html/quarto-syntax-highlighting-63b5708e65d6cd79cd7618c58d0c21e7.css" rel="stylesheet" id="quarto-text-highlighting-styles">
+<script src="../site_libs/bootstrap/bootstrap.min.js"></script>
+<link href="../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="../site_libs/bootstrap/bootstrap-d31a0c91b01e363be7b7a36e602e2c70.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<script id="quarto-search-options" type="application/json">{
+  "location": "navbar",
+  "copy-button": false,
+  "collapse-after": 3,
+  "panel-placement": "end",
+  "type": "overlay",
+  "limit": 50,
+  "keyboard-shortcut": [
+    "f",
+    "/",
+    "s"
+  ],
+  "show-item-context": false,
+  "language": {
+    "search-no-results-text": "No results",
+    "search-matching-documents-text": "matching documents",
+    "search-copy-link-title": "Copy link to search",
+    "search-hide-matches-text": "Hide additional matches",
+    "search-more-match-text": "more match in this document",
+    "search-more-matches-text": "more matches in this document",
+    "search-clear-button-title": "Clear",
+    "search-text-placeholder": "",
+    "search-detached-cancel-button-title": "Cancel",
+    "search-submit-button-title": "Submit",
+    "search-label": "Search"
+  }
+}</script>
+
+
+</head>
+
+<body class="nav-sidebar floating nav-fixed quarto-light"><a id="quarto-skip-link" class="visually-hidden-focusable" href="#quarto-document-content">Skip to main content</a>
+
+<div id="quarto-search-results"></div>
+  <header id="quarto-header" class="headroom fixed-top">
+    <nav class="navbar navbar-expand-lg " data-bs-theme="dark" aria-label="Site">
+      <div class="navbar-container container-fluid">
+      <div class="navbar-brand-container mx-auto">
+    <a class="navbar-brand" href="../index.html">
+    <span class="navbar-title">Computational Foundations</span>
+    </a>
+  </div>
+          <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarCollapse" aria-controls="navbarCollapse" aria-expanded="false" aria-label="Toggle navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+  <span class="navbar-toggler-icon"></span>
+</button>
+          <div class="collapse navbar-collapse" id="navbarCollapse">
+            <ul class="navbar-nav navbar-nav-scroll me-auto">
+  <li class="nav-item">
+    <a class="nav-link" href="../index.html"> 
+<span class="menu-text">Home</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../tutorials/index.html"> 
+<span class="menu-text">Tutorials</span></a>
+  </li>  
+</ul>
+          </div> <!-- /navcollapse -->
+            <div class="quarto-navbar-tools">
+</div>
+            <div id="quarto-search" class="" title="Search"></div>
+      </div> <!-- /container-fluid -->
+    </nav>
+  <nav class="quarto-secondary-nav" aria-label="Toolbar">
+    <div class="container-fluid d-flex">
+      <button type="button" class="quarto-btn-toggle btn" data-bs-toggle="collapse" role="button" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Toggle sidebar navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+        <i class="bi bi-layout-text-sidebar-reverse"></i>
+      </button>
+        <nav class="quarto-page-breadcrumbs" aria-label="Breadcrumbs"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="../docs/04-r-packages.html">R packages</a></li></ol></nav>
+        <a class="flex-grow-1" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">      
+        </a>
+    </div>
+  </nav>
+</header>
+<!-- content -->
+<div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article page-navbar">
+<!-- sidebar -->
+  <nav id="quarto-sidebar" class="sidebar collapse collapse-horizontal quarto-sidebar-collapse-item sidebar-navigation floating overflow-auto" aria-label="Section">
+    <div class="sidebar-menu-container"> 
+    <ul class="list-unstyled mt-1">
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../docs/01-setup-mac.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Mac setup</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../docs/01-setup-windows.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Windows setup</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../docs/02-filesystem-and-projects.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">File system and projects</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../docs/03-python-environments.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Python environments</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../docs/04-r-packages.html" class="sidebar-item-text sidebar-link active">
+ <span class="menu-text">R packages</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../docs/05-using-ai-responsibly.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Using AI responsibly</span></a>
+  </div>
+</li>
+    </ul>
+    </div>
+</nav>
+<div id="quarto-sidebar-glass" class="quarto-sidebar-collapse-item" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item"></div>
+<!-- margin-sidebar -->
+    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
+        <nav id="TOC" role="doc-toc" aria-labelledby="toc-title" class="toc-active">
+    <h2 id="toc-title">On this page</h2>
+   
+  <ul>
+  <li><a href="#r-projects-and-packages" id="toc-r-projects-and-packages" class="nav-link active" data-scroll-target="#r-projects-and-packages">R Projects and Packages</a>
+  <ul class="collapse">
+  <li><a href="#r-vs.-packages-vs.-libraries" id="toc-r-vs.-packages-vs.-libraries" class="nav-link" data-scroll-target="#r-vs.-packages-vs.-libraries">1. R vs.&nbsp;packages vs.&nbsp;libraries</a></li>
+  <li><a href="#reproducible-projects-with-renv" id="toc-reproducible-projects-with-renv" class="nav-link" data-scroll-target="#reproducible-projects-with-renv">2. Reproducible projects with renv</a>
+  <ul class="collapse">
+  <li><a href="#start-a-project" id="toc-start-a-project" class="nav-link" data-scroll-target="#start-a-project">Start a project</a></li>
+  <li><a href="#helpful-habits" id="toc-helpful-habits" class="nav-link" data-scroll-target="#helpful-habits">Helpful habits</a></li>
+  </ul></li>
+  <li><a href="#finding-and-judging-packages" id="toc-finding-and-judging-packages" class="nav-link" data-scroll-target="#finding-and-judging-packages">3. Finding and judging packages</a></li>
+  <li><a href="#package-guide" id="toc-package-guide" class="nav-link" data-scroll-target="#package-guide">4. Package guide</a>
+  <ul class="collapse">
+  <li><a href="#the-tidyverse-everyday-data-science" id="toc-the-tidyverse-everyday-data-science" class="nav-link" data-scroll-target="#the-tidyverse-everyday-data-science">The tidyverse: everyday data science</a></li>
+  <li><a href="#reproducible-reporting-and-project-tools" id="toc-reproducible-reporting-and-project-tools" class="nav-link" data-scroll-target="#reproducible-reporting-and-project-tools">Reproducible reporting and project tools</a></li>
+  <li><a href="#statistical-modeling" id="toc-statistical-modeling" class="nav-link" data-scroll-target="#statistical-modeling">Statistical modeling</a></li>
+  <li><a href="#biostatistics" id="toc-biostatistics" class="nav-link" data-scroll-target="#biostatistics">Biostatistics</a></li>
+  <li><a href="#bayesian" id="toc-bayesian" class="nav-link" data-scroll-target="#bayesian">Bayesian</a></li>
+  <li><a href="#bioconductor-genomics-and-high-dimensional-data" id="toc-bioconductor-genomics-and-high-dimensional-data" class="nav-link" data-scroll-target="#bioconductor-genomics-and-high-dimensional-data">Bioconductor (genomics and high-dimensional data)</a></li>
+  <li><a href="#neuroscience-and-signal-processing" id="toc-neuroscience-and-signal-processing" class="nav-link" data-scroll-target="#neuroscience-and-signal-processing">Neuroscience and signal processing</a></li>
+  <li><a href="#data-import-and-formats" id="toc-data-import-and-formats" class="nav-link" data-scroll-target="#data-import-and-formats">Data import and formats</a></li>
+  <li><a href="#testing-debugging-and-code-quality" id="toc-testing-debugging-and-code-quality" class="nav-link" data-scroll-target="#testing-debugging-and-code-quality">Testing, debugging, and code quality</a></li>
+  </ul></li>
+  <li><a href="#practice" id="toc-practice" class="nav-link" data-scroll-target="#practice">5. Practice</a></li>
+  </ul></li>
+  </ul>
+</nav>
+    </div>
+<!-- main -->
+<main class="content" id="quarto-document-content" tabindex="-1"><header id="title-block-header" class="quarto-title-block"></header>
+
+
+
+
+<section id="r-projects-and-packages" class="level1">
+<h1>R Projects and Packages</h1>
+<p><a href="../README.html">← Back to README</a></p>
+<p>This guide covers how to set up an R project with reproducible packages (<code>renv</code>) and then surveys the packages most useful for statistics and neuroscience. It assumes you finished the setup for <a href="../docs/01-setup-mac.html">Mac</a> or <a href="../docs/01-setup-windows.html">Windows</a>.</p>
+<section id="r-vs.-packages-vs.-libraries" class="level2">
+<h2 class="anchored" data-anchor-id="r-vs.-packages-vs.-libraries">1. R vs.&nbsp;packages vs.&nbsp;libraries</h2>
+<ul>
+<li><strong>R</strong> is the language and its base installation (managed with <code>rig</code>).</li>
+<li>A <strong>package</strong> is a bundle of functions, data, and documentation written by others. Most of R’s power comes from packages.</li>
+<li>A <strong>library</strong> is the folder where installed packages live. <code>install.packages("x")</code> puts a package in a library; <code>library(x)</code> loads it for your current session.</li>
+</ul>
+<p>You install a package <strong>once</strong> per library, but you load it <strong>every session</strong>.</p>
+</section>
+<section id="reproducible-projects-with-renv" class="level2">
+<h2 class="anchored" data-anchor-id="reproducible-projects-with-renv">2. Reproducible projects with renv</h2>
+<p>Packages change over time, sometimes in ways that alter results. <code>renv</code> gives each project its own private library and records exact versions in <code>renv.lock</code>, the R counterpart of <code>uv.lock</code>.</p>
+<section id="start-a-project" class="level3">
+<h3 class="anchored" data-anchor-id="start-a-project">Start a project</h3>
+<ol type="1">
+<li>In Positron: <em>File → Open Folder…</em> on your (new) project folder. In RStudio: <em>File → New Project…</em>.</li>
+<li>In the R console:</li>
+</ol>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a>renv<span class="sc">::</span><span class="fu">init</span>()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>This creates <code>renv/</code>, <code>renv.lock</code>, and an <code>.Rprofile</code>.</p>
+<ol start="3" type="1">
+<li>Install packages as usual (they go into the project library):</li>
+</ol>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb2"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="fu">install.packages</span>(<span class="st">"tidyverse"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<ol start="4" type="1">
+<li>After installing or updating packages and checking your code still works:</li>
+</ol>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb3"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a>renv<span class="sc">::</span><span class="fu">snapshot</span>()     <span class="co"># record the current package versions in renv.lock</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<ol start="5" type="1">
+<li>On another computer, or after cloning a project:</li>
+</ol>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb4"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a>renv<span class="sc">::</span><span class="fu">restore</span>()      <span class="co"># install exactly the versions in renv.lock</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>Commit <code>renv.lock</code> and <code>.Rprofile</code> to git. Don’t commit <code>renv/library/</code> (the <code>.gitignore</code> template here excludes it).</p>
+</section>
+<section id="helpful-habits" class="level3">
+<h3 class="anchored" data-anchor-id="helpful-habits">Helpful habits</h3>
+<ul>
+<li>Run <code>renv::status()</code> if something seems out of sync.</li>
+<li>Update deliberately: <code>renv::update("ggplot2")</code>, test, then <code>renv::snapshot()</code>.</li>
+<li>Add <code>usethis::use_blank_slate()</code> once so R never saves or restores a hidden workspace.</li>
+<li>Use <code>here::here("data", "raw", "file.csv")</code> to build file paths from the project root.</li>
+</ul>
+</section>
+</section>
+<section id="finding-and-judging-packages" class="level2">
+<h2 class="anchored" data-anchor-id="finding-and-judging-packages">3. Finding and judging packages</h2>
+<ul>
+<li><strong>CRAN</strong> is the main repository: packages are reviewed and tested. <code>install.packages()</code> uses it.</li>
+<li><strong>Bioconductor</strong> is a repository of bioinformatics and genomics packages; install with <code>BiocManager::install("DESeq2")</code>.</li>
+<li><strong>GitHub</strong> hosts development versions: <code>pak::pak("user/repo")</code>. Use sparingly; they are less stable.</li>
+</ul>
+<p>Before relying on a package, check: Is it maintained (recent releases)? Is it documented (vignettes)? Is it widely used? Does it have a paper or a reputable author? An AI assistant may recommend a package that doesn’t exist or is abandoned; always verify it on CRAN or GitHub.</p>
+</section>
+<section id="package-guide" class="level2">
+<h2 class="anchored" data-anchor-id="package-guide">4. Package guide</h2>
+<p>Install only what you need for the task at hand.</p>
+<section id="the-tidyverse-everyday-data-science" class="level3">
+<h3 class="anchored" data-anchor-id="the-tidyverse-everyday-data-science">The tidyverse: everyday data science</h3>
+<p><code>install.packages("tidyverse")</code> installs a family of packages designed to work together. Core members:</p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 50%">
+<col style="width: 50%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Package</th>
+<th>Purpose</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><strong>dplyr</strong></td>
+<td>Filter, select, mutate, group, summarize, and join data frames</td>
+</tr>
+<tr class="even">
+<td><strong>tidyr</strong></td>
+<td>Reshape data between wide and long formats; handle missing values</td>
+</tr>
+<tr class="odd">
+<td><strong>ggplot2</strong></td>
+<td>Layered, publication-quality graphics (the grammar of graphics)</td>
+</tr>
+<tr class="even">
+<td><strong>readr</strong></td>
+<td>Fast reading and writing of CSV and other text files</td>
+</tr>
+<tr class="odd">
+<td><strong>tibble</strong></td>
+<td>A modern data frame</td>
+</tr>
+<tr class="even">
+<td><strong>stringr</strong></td>
+<td>String manipulation</td>
+</tr>
+<tr class="odd">
+<td><strong>forcats</strong></td>
+<td>Working with categorical variables (factors)</td>
+</tr>
+<tr class="even">
+<td><strong>lubridate</strong></td>
+<td>Dates and times</td>
+</tr>
+<tr class="odd">
+<td><strong>purrr</strong></td>
+<td>Functional programming: apply a function across many things</td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="reproducible-reporting-and-project-tools" class="level3">
+<h3 class="anchored" data-anchor-id="reproducible-reporting-and-project-tools">Reproducible reporting and project tools</h3>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 50%">
+<col style="width: 50%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Package</th>
+<th>Purpose</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><strong>quarto</strong></td>
+<td>Render Quarto documents from R</td>
+</tr>
+<tr class="even">
+<td><strong>knitr</strong>, <strong>rmarkdown</strong></td>
+<td>The engines behind code-in-document reporting</td>
+</tr>
+<tr class="odd">
+<td><strong>renv</strong></td>
+<td>Project package management (above)</td>
+</tr>
+<tr class="even">
+<td><strong>here</strong></td>
+<td>Project-relative file paths</td>
+</tr>
+<tr class="odd">
+<td><strong>usethis</strong></td>
+<td>Helpers for setting up projects, git, and GitHub from R</td>
+</tr>
+<tr class="even">
+<td><strong>targets</strong></td>
+<td>Pipeline tool that reruns only what changed (advanced)</td>
+</tr>
+<tr class="odd">
+<td><strong>gt</strong>, <strong>kableExtra</strong></td>
+<td>Beautiful tables</td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="statistical-modeling" class="level3">
+<h3 class="anchored" data-anchor-id="statistical-modeling">Statistical modeling</h3>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 50%">
+<col style="width: 50%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Package</th>
+<th>Purpose</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><strong>stats</strong> (built in)</td>
+<td><code>lm()</code>, <code>glm()</code>, <code>t.test()</code>, <code>nls()</code> and more; learn these first</td>
+</tr>
+<tr class="even">
+<td><strong>broom</strong></td>
+<td>Turns model output into tidy data frames</td>
+</tr>
+<tr class="odd">
+<td><strong>tidymodels</strong></td>
+<td>A consistent framework for modeling and machine learning (parsnip, recipes, rsample, yardstick, tune)</td>
+</tr>
+<tr class="even">
+<td><strong>lme4</strong>, <strong>lmerTest</strong></td>
+<td>Linear and generalized linear mixed-effects models</td>
+</tr>
+<tr class="odd">
+<td><strong>nlme</strong>, <strong>mgcv</strong></td>
+<td>Mixed models and generalized additive models (GAMs)</td>
+</tr>
+<tr class="even">
+<td><strong>emmeans</strong></td>
+<td>Estimated marginal means and post-hoc comparisons</td>
+</tr>
+<tr class="odd">
+<td><strong>car</strong></td>
+<td>Regression diagnostics and ANOVA tools</td>
+</tr>
+<tr class="even">
+<td><strong>performance</strong>, <strong>parameters</strong>, <strong>easystats</strong></td>
+<td>Model checking and reporting</td>
+</tr>
+<tr class="odd">
+<td><strong>marginaleffects</strong></td>
+<td>Interpreting model predictions and effects</td>
+</tr>
+<tr class="even">
+<td><strong>glmnet</strong></td>
+<td>Lasso, ridge, and elastic net regression</td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="biostatistics" class="level3">
+<h3 class="anchored" data-anchor-id="biostatistics">Biostatistics</h3>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 50%">
+<col style="width: 50%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Package</th>
+<th>Purpose</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><strong>survival</strong></td>
+<td>Core survival analysis: Kaplan–Meier, Cox proportional hazards</td>
+</tr>
+<tr class="even">
+<td><strong>survminer</strong>, <strong>ggsurvfit</strong></td>
+<td>Survival plots</td>
+</tr>
+<tr class="odd">
+<td><strong>cmprsk</strong>, <strong>tidycmprsk</strong></td>
+<td>Competing risks</td>
+</tr>
+<tr class="even">
+<td><strong>gtsummary</strong></td>
+<td>Publication-ready summary and regression tables (“Table 1”)</td>
+</tr>
+<tr class="odd">
+<td><strong>pwr</strong>, <strong>powerSurvEpi</strong></td>
+<td>Power and sample-size calculation</td>
+</tr>
+<tr class="even">
+<td><strong>MASS</strong></td>
+<td>Classic statistical functions and datasets</td>
+</tr>
+<tr class="odd">
+<td><strong>meta</strong>, <strong>metafor</strong></td>
+<td>Meta-analysis</td>
+</tr>
+<tr class="even">
+<td><strong>epiR</strong>, <strong>epitools</strong></td>
+<td>Epidemiology tools</td>
+</tr>
+<tr class="odd">
+<td><strong>mice</strong></td>
+<td>Multiple imputation of missing data</td>
+</tr>
+<tr class="even">
+<td><strong>ggdist</strong>, <strong>patchwork</strong></td>
+<td>Visualizing distributions; combining plots</td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="bayesian" class="level3">
+<h3 class="anchored" data-anchor-id="bayesian">Bayesian</h3>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 50%">
+<col style="width: 50%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Package</th>
+<th>Purpose</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><strong>brms</strong></td>
+<td>Bayesian regression models in familiar formula syntax (uses Stan)</td>
+</tr>
+<tr class="even">
+<td><strong>rstanarm</strong></td>
+<td>Pre-compiled Bayesian regression models</td>
+</tr>
+<tr class="odd">
+<td><strong>rstan</strong>, <strong>cmdstanr</strong></td>
+<td>Direct interfaces to Stan</td>
+</tr>
+<tr class="even">
+<td><strong>bayesplot</strong>, <strong>posterior</strong>, <strong>tidybayes</strong></td>
+<td>Diagnostics, summaries, and plotting</td>
+</tr>
+</tbody>
+</table>
+<p><em>Bayesian packages need a C++ compiler toolchain: Xcode tools on Mac, Rtools on Windows (installed by <code>rig</code>).</em></p>
+</section>
+<section id="bioconductor-genomics-and-high-dimensional-data" class="level3">
+<h3 class="anchored" data-anchor-id="bioconductor-genomics-and-high-dimensional-data">Bioconductor (genomics and high-dimensional data)</h3>
+<p>Install the installer first: <code>install.packages("BiocManager")</code>. Then for example:</p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 50%">
+<col style="width: 50%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Package</th>
+<th>Purpose</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><strong>Biobase</strong>, <strong>SummarizedExperiment</strong></td>
+<td>Core data structures for omics data</td>
+</tr>
+<tr class="even">
+<td><strong>limma</strong></td>
+<td>Linear models for microarray/RNA-seq expression</td>
+</tr>
+<tr class="odd">
+<td><strong>DESeq2</strong>, <strong>edgeR</strong></td>
+<td>Differential expression for RNA-seq counts</td>
+</tr>
+<tr class="even">
+<td><strong>GenomicRanges</strong></td>
+<td>Intervals on genomes</td>
+</tr>
+<tr class="odd">
+<td><strong>clusterProfiler</strong></td>
+<td>Gene set / pathway enrichment</td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="neuroscience-and-signal-processing" class="level3">
+<h3 class="anchored" data-anchor-id="neuroscience-and-signal-processing">Neuroscience and signal processing</h3>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 50%">
+<col style="width: 50%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Package</th>
+<th>Purpose</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><strong>oro.nifti</strong>, <strong>neuroim2</strong>, <strong>RNifti</strong></td>
+<td>Reading and manipulating NIfTI neuroimaging files</td>
+</tr>
+<tr class="even">
+<td><strong>fslr</strong>, <strong>ANTsR</strong></td>
+<td>Interfaces to FSL and ANTs neuroimaging tools (ANTsR is typically installed from GitHub)</td>
+</tr>
+<tr class="odd">
+<td><strong>eegUtils</strong>, <strong>eeguana</strong></td>
+<td>EEG processing and visualization (check whether each is on CRAN or only GitHub before installing)</td>
+</tr>
+<tr class="even">
+<td><strong>signal</strong>, <strong>seewave</strong>, <strong>wavelets</strong></td>
+<td>Filtering, spectral, and wavelet analysis</td>
+</tr>
+<tr class="odd">
+<td><strong>STAR</strong></td>
+<td>Spike-train analysis</td>
+</tr>
+<tr class="even">
+<td><strong>R.matlab</strong></td>
+<td>Read MATLAB <code>.mat</code> files</td>
+</tr>
+<tr class="odd">
+<td><strong>reticulate</strong></td>
+<td>Call Python from R, and use Python objects in R. Lets one document mix both languages</td>
+</tr>
+</tbody>
+</table>
+<p><em>Neuroscience package availability changes; verify each on CRAN/GitHub.</em></p>
+<p>(In neuroscience, Python is generally stronger for imaging and electrophysiology; R is generally stronger for statistical modeling of the resulting measurements. Learning to hand data from one to the other is a valuable skill.)</p>
+</section>
+<section id="data-import-and-formats" class="level3">
+<h3 class="anchored" data-anchor-id="data-import-and-formats">Data import and formats</h3>
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th>Package</th>
+<th>Purpose</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><strong>readxl</strong>, <strong>writexl</strong></td>
+<td>Excel files</td>
+</tr>
+<tr class="even">
+<td><strong>haven</strong></td>
+<td>SPSS, Stata, and SAS files</td>
+</tr>
+<tr class="odd">
+<td><strong>arrow</strong></td>
+<td>Parquet and large datasets</td>
+</tr>
+<tr class="even">
+<td><strong>DBI</strong>, <strong>RSQLite</strong>, <strong>duckdb</strong></td>
+<td>Databases and SQL</td>
+</tr>
+<tr class="odd">
+<td><strong>janitor</strong></td>
+<td>Cleaning messy column names and tabulations</td>
+</tr>
+<tr class="even">
+<td><strong>data.table</strong></td>
+<td>Very fast data manipulation (alternative to dplyr)</td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="testing-debugging-and-code-quality" class="level3">
+<h3 class="anchored" data-anchor-id="testing-debugging-and-code-quality">Testing, debugging, and code quality</h3>
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th>Package</th>
+<th>Purpose</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><strong>testthat</strong></td>
+<td>Automated tests</td>
+</tr>
+<tr class="even">
+<td><strong>styler</strong>, <strong>lintr</strong></td>
+<td>Code formatting and style checks</td>
+</tr>
+<tr class="odd">
+<td><strong>devtools</strong></td>
+<td>Building and checking your own packages</td>
+</tr>
+<tr class="even">
+<td><strong>bench</strong>, <strong>profvis</strong></td>
+<td>Measuring speed and finding bottlenecks</td>
+</tr>
+</tbody>
+</table>
+</section>
+</section>
+<section id="practice" class="level2">
+<h2 class="anchored" data-anchor-id="practice">5. Practice</h2>
+<ol type="1">
+<li>Open a new folder <code>r-practice</code> in Positron, run <code>git init</code>, and <code>renv::init()</code>.</li>
+<li>Install <code>tidyverse</code> and <code>broom</code>, then <code>renv::snapshot()</code>.</li>
+<li>Write a <code>practice.qmd</code> that simulates a linear relationship with noise, fits <code>lm()</code>, tidies the output with <code>broom</code>, and plots with <code>ggplot2</code>. Render it.</li>
+<li>Commit <code>renv.lock</code>, <code>.Rprofile</code>, and <code>practice.qmd</code>. Push to GitHub.</li>
+<li>Delete <code>renv/library</code>, run <code>renv::restore()</code>, and confirm it still renders.</li>
+</ol>
+
+
+</section>
+</section>
+
+</main> <!-- /main -->
+<script id="quarto-html-after-body" type="application/javascript">
+  window.document.addEventListener("DOMContentLoaded", function (event) {
+    const icon = "";
+    const anchorJS = new window.AnchorJS();
+    anchorJS.options = {
+      placement: 'right',
+      icon: icon
+    };
+    anchorJS.add('.anchored');
+    const isCodeAnnotation = (el) => {
+      for (const clz of el.classList) {
+        if (clz.startsWith('code-annotation-')) {                     
+          return true;
+        }
+      }
+      return false;
+    }
+    const onCopySuccess = function(e) {
+      // button target
+      const button = e.trigger;
+      // don't keep focus
+      button.blur();
+      // flash "checked"
+      button.classList.add('code-copy-button-checked');
+      var currentTitle = button.getAttribute("title");
+      button.setAttribute("title", "Copied!");
+      let tooltip;
+      if (window.bootstrap) {
+        button.setAttribute("data-bs-toggle", "tooltip");
+        button.setAttribute("data-bs-placement", "left");
+        button.setAttribute("data-bs-title", "Copied!");
+        tooltip = new bootstrap.Tooltip(button, 
+          { trigger: "manual", 
+            customClass: "code-copy-button-tooltip",
+            offset: [0, -8]});
+        tooltip.show();    
+      }
+      setTimeout(function() {
+        if (tooltip) {
+          tooltip.hide();
+          button.removeAttribute("data-bs-title");
+          button.removeAttribute("data-bs-toggle");
+          button.removeAttribute("data-bs-placement");
+        }
+        button.setAttribute("title", currentTitle);
+        button.classList.remove('code-copy-button-checked');
+      }, 1000);
+      // clear code selection
+      e.clearSelection();
+    }
+    const getTextToCopy = function(trigger) {
+      const outerScaffold = trigger.parentElement.cloneNode(true);
+      const codeEl = outerScaffold.querySelector('code');
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
+        }
+      }
+      return codeEl.innerText;
+    }
+    const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+      text: getTextToCopy
+    });
+    clipboard.on('success', onCopySuccess);
+    if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+      const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+        text: getTextToCopy,
+        container: window.document.getElementById('quarto-embedded-source-code-modal')
+      });
+      clipboardModal.on('success', onCopySuccess);
+    }
+      var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+      var mailtoRegex = new RegExp(/^mailto:/);
+        var filterRegex = new RegExp('/' + window.location.host + '/');
+      var isInternal = (href) => {
+          return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+      }
+      // Inspect non-navigation links and adorn them if external
+      window.quartoDecorateExternalLinks = function (root) {
+     var links = (root || window.document).querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      for (var i=0; i<links.length; i++) {
+        const link = links[i];
+        if (!isInternal(link.href)) {
+          // undo the damage that might have been done by quarto-nav.js in the case of
+          // links that we want to consider external
+          if (link.dataset.originalHref !== undefined) {
+            link.href = link.dataset.originalHref;
+          }
+          if (!link.classList.contains('no-external-icon')) {
+          }
+        }
+      }
+      };
+      window.quartoDecorateExternalLinks(window.document);
+    // Esc closes the popup (WCAG 1.4.13) and focus leaving both trigger and
+    // popup closes it (WCAG 2.4.11); tippy handles neither for interactive popups.
+    const hideOnEscAndFocusOut = {
+      name: 'hideOnEscAndFocusOut',
+      defaultValue: true,
+      fn(instance) {
+        const dismiss = () => {
+          // A show scheduled by the trigger delay would otherwise reopen it
+          instance.clearDelayTimeouts();
+          instance.hide();
+        };
+        const onKeyDown = (event) => {
+          if (event.key !== 'Escape') {
+            return;
+          }
+          // Keep Esc from also reaching page handlers (e.g. reveal.js overview),
+          // except an open reveal.js slide menu, which Esc should close too.
+          // The menu handles keys only when its keyboard option is on.
+          const menuHandlesEsc = window.Reveal?.getPlugin?.('menu')?.isOpen() &&
+            window.Reveal.getConfig().menu?.keyboard !== false;
+          if (!menuHandlesEsc) {
+            event.stopPropagation();
+          }
+          if (instance.popper.contains(window.document.activeElement)) {
+            // Disabled while refocusing so the focus trigger does not reopen it
+            instance.disable();
+            instance.reference.focus();
+            instance.enable();
+          }
+          dismiss();
+        };
+        const onFocusOut = (event) => {
+          const target = event.relatedTarget;
+          if (target && !instance.reference.contains(target) &&
+              !instance.popper.contains(target)) {
+            dismiss();
+          }
+        };
+        // On the trigger too: a click trigger (code-annotations: select) has no
+        // blur handling. Attached for the instance's lifetime so leaving the
+        // trigger also cancels a show still pending on the trigger delay.
+        instance.reference.addEventListener('focusout', onFocusOut);
+        return {
+          onShow() {
+            window.document.addEventListener('keydown', onKeyDown, true);
+            instance.popper.addEventListener('focusout', onFocusOut);
+          },
+          onHide() {
+            window.document.removeEventListener('keydown', onKeyDown, true);
+            instance.popper.removeEventListener('focusout', onFocusOut);
+          },
+          onDestroy() {
+            instance.reference.removeEventListener('focusout', onFocusOut);
+          },
+        };
+      },
+    };
+    function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+      const config = {
+        allowHTML: true,
+        maxWidth: 500,
+        delay: 100,
+        arrow: false,
+        appendTo: function(el) {
+            return el.parentElement;
+        },
+        interactive: true,
+        interactiveBorder: 10,
+        theme: 'quarto',
+        placement: 'bottom-start',
+        plugins: [hideOnEscAndFocusOut],
+      };
+      if (contentFn) {
+        config.content = contentFn;
+      }
+      if (onTriggerFn) {
+        config.onTrigger = onTriggerFn;
+      }
+      if (onUntriggerFn) {
+        config.onUntrigger = onUntriggerFn;
+      }
+      window.tippy(el, config); 
+    }
+    const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+    for (var i=0; i<noterefs.length; i++) {
+      const ref = noterefs[i];
+      tippyHover(ref, function() {
+        // use id or data attribute instead here
+        let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+        try { href = new URL(href).hash; } catch {}
+        const id = href.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note) {
+          return note.innerHTML;
+        } else {
+          return "";
+        }
+      });
+    }
+    const xrefs = window.document.querySelectorAll('a.quarto-xref');
+    const processXRef = (id, note) => {
+      // Strip column container classes
+      const stripColumnClz = (el) => {
+        el.classList.remove("page-full", "page-columns");
+        if (el.children) {
+          for (const child of el.children) {
+            stripColumnClz(child);
+          }
+        }
+      }
+      stripColumnClz(note)
+      if (id === null || id.startsWith('sec-')) {
+        // Special case sections, only their first couple elements
+        const container = document.createElement("div");
+        if (note.children && note.children.length > 2) {
+          container.appendChild(note.children[0].cloneNode(true));
+          for (let i = 1; i < note.children.length; i++) {
+            const child = note.children[i];
+            if (child.tagName === "P" && child.innerText === "") {
+              continue;
+            } else {
+              container.appendChild(child.cloneNode(true));
+              break;
+            }
+          }
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(container);
+          }
+          return container.innerHTML
+        } else {
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(note);
+          }
+          return note.innerHTML;
+        }
+      } else {
+        // Remove any anchor links if they are present
+        const anchorLink = note.querySelector('a.anchorjs-link');
+        if (anchorLink) {
+          anchorLink.remove();
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        if (note.classList.contains("callout")) {
+          return note.outerHTML;
+        } else {
+          return note.innerHTML;
+        }
+      }
+    }
+    for (var i=0; i<xrefs.length; i++) {
+      const xref = xrefs[i];
+      tippyHover(xref, undefined, function(instance) {
+        instance.disable();
+        let url = xref.getAttribute('href');
+        let hash = undefined; 
+        if (url.startsWith('#')) {
+          hash = url;
+        } else {
+          try { hash = new URL(url).hash; } catch {}
+        }
+        if (hash) {
+          const id = hash.replace(/^#\/?/, "");
+          const note = window.document.getElementById(id);
+          if (note !== null) {
+            try {
+              const html = processXRef(id, note.cloneNode(true));
+              instance.setContent(html);
+            } finally {
+              instance.enable();
+              instance.show();
+            }
+          } else {
+            // See if we can fetch this
+            fetch(url.split('#')[0])
+            .then(res => res.text())
+            .then(html => {
+              const parser = new DOMParser();
+              const htmlDoc = parser.parseFromString(html, "text/html");
+              const note = htmlDoc.getElementById(id);
+              if (note !== null) {
+                const html = processXRef(id, note);
+                instance.setContent(html);
+              } 
+            }).finally(() => {
+              instance.enable();
+              instance.show();
+            });
+          }
+        } else {
+          // See if we can fetch a full url (with no hash to target)
+          // This is a special case and we should probably do some content thinning / targeting
+          fetch(url)
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.querySelector('main.content');
+            if (note !== null) {
+              // This should only happen for chapter cross references
+              // (since there is no id in the URL)
+              // remove the first header
+              if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+                note.children[0].remove();
+              }
+              const html = processXRef(null, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      }, function(instance) {
+      });
+    }
+        let selectedAnnoteEl;
+        const selectorForAnnotation = ( cell, annotation) => {
+          let cellAttr = 'data-code-cell="' + cell + '"';
+          let lineAttr = 'data-code-annotation="' +  annotation + '"';
+          const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+          return selector;
+        }
+        const selectCodeLines = (annoteEl) => {
+          const doc = window.document;
+          const targetCell = annoteEl.getAttribute("data-target-cell");
+          const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+          const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+          const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+          const lineIds = lines.map((line) => {
+            return targetCell + "-" + line;
+          })
+          // Each band is positioned against its own containing block, which is
+          // not the offsetParent of the lines, so place it from client rects.
+          const placeBand = (band, firstEl, lastEl, codeBlock) => {
+            const container = band.offsetParent;
+            if (container === null) {
+              return;
+            }
+            const containerRect = container.getBoundingClientRect();
+            // Reveal.js scales slides with a transform, so convert client
+            // pixels back to the CSS pixels of the container.
+            const scale = containerRect.height / container.offsetHeight || 1;
+            const firstRect = firstEl.getBoundingClientRect();
+            const lastRect = lastEl.getBoundingClientRect();
+            const top = (firstRect.top - containerRect.top) / scale - container.clientTop + container.scrollTop;
+            const height = (lastRect.bottom - firstRect.top) / scale;
+            band.style.top = top - 2 + "px";
+            band.style.height = height + 4 + "px";
+            if (codeBlock) {
+              // Without the copy button wrapper, the containing block is wider
+              // than the code block, so span the code block explicitly.
+              const blockRect = codeBlock.getBoundingClientRect();
+              band.style.left = (blockRect.left - containerRect.left) / scale - container.clientLeft + container.scrollLeft + "px";
+              band.style.width = blockRect.width / scale + "px";
+            }
+          };
+          if (lineIds.length > 0) {
+            const el = window.document.getElementById(lineIds[0]);
+            const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+            const parent = el.parentElement.parentElement;
+            // cook up a div (if necessary) and position it
+            let div = window.document.getElementById("code-annotation-line-highlight");
+            if (div === null) {
+              div = window.document.createElement("div");
+              div.setAttribute("id", "code-annotation-line-highlight");
+              div.style.position = 'absolute';
+              parent.appendChild(div);
+            }
+            placeBand(div, el, lastEl, parent.closest("div.sourceCode") || parent);
+            let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+            if (gutterDiv === null) {
+              gutterDiv = window.document.createElement("div");
+              gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+              gutterDiv.style.position = 'absolute';
+              const codeCell = window.document.getElementById(targetCell);
+              const gutter = codeCell.querySelector('.code-annotation-gutter');
+              gutter.appendChild(gutterDiv);
+            }
+            placeBand(gutterDiv, el, lastEl);
+            selectedAnnoteEl = annoteEl;
+          }
+        };
+        const unselectCodeLines = () => {
+          const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+          elementsIds.forEach((elId) => {
+            const div = window.document.getElementById(elId);
+            if (div) {
+              div.remove();
+            }
+          });
+          selectedAnnoteEl = undefined;
+        };
+          // Handle positioning of the toggle
+      window.addEventListener(
+        "resize",
+        throttle(() => {
+          elRect = undefined;
+          if (selectedAnnoteEl) {
+            selectCodeLines(selectedAnnoteEl);
+          }
+        }, 10)
+      );
+      function throttle(fn, ms) {
+      let throttle = false;
+      let timer;
+        return (...args) => {
+          if(!throttle) { // first call gets through
+              fn.apply(this, args);
+              throttle = true;
+          } else { // all the others get throttled
+              if(timer) clearTimeout(timer); // cancel #2
+              timer = setTimeout(() => {
+                fn.apply(this, args);
+                timer = throttle = false;
+              }, ms);
+          }
+        };
+      }
+        // Attach click handler to the DT
+        const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+        for (const annoteDlNode of annoteDls) {
+          annoteDlNode.addEventListener('click', (event) => {
+            const clickedEl = event.target;
+            if (clickedEl !== selectedAnnoteEl) {
+              unselectCodeLines();
+              const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+              if (activeEl) {
+                activeEl.classList.remove('code-annotation-active');
+              }
+              selectCodeLines(clickedEl);
+              clickedEl.classList.add('code-annotation-active');
+            } else {
+              // Unselect the line
+              unselectCodeLines();
+              clickedEl.classList.remove('code-annotation-active');
+            }
+          });
+        }
+    const findCites = (el) => {
+      const parentEl = el.parentElement;
+      if (parentEl) {
+        const cites = parentEl.dataset.cites;
+        if (cites) {
+          return {
+            el,
+            cites: cites.split(' ')
+          };
+        } else {
+          return findCites(el.parentElement)
+        }
+      } else {
+        return undefined;
+      }
+    };
+    var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+    for (var i=0; i<bibliorefs.length; i++) {
+      const ref = bibliorefs[i];
+      const citeInfo = findCites(ref);
+      if (citeInfo) {
+        tippyHover(citeInfo.el, function() {
+          var popup = window.document.createElement('div');
+          citeInfo.cites.forEach(function(cite) {
+            var citeDiv = window.document.createElement('div');
+            citeDiv.classList.add('hanging-indent');
+            citeDiv.classList.add('csl-entry');
+            var biblioDiv = window.document.getElementById('ref-' + cite);
+            if (biblioDiv) {
+              citeDiv.innerHTML = biblioDiv.innerHTML;
+            }
+            popup.appendChild(citeDiv);
+          });
+          return popup.innerHTML;
+        });
+      }
+    }
+  });
+  </script>
+  <script type="application/javascript">
+  window.quartoScrollableRegionsLabels = {"code":"Scrollable code","output":"Scrollable output"};
+  </script>
+</div> <!-- /content -->
+
+
+
+
+</body></html>
