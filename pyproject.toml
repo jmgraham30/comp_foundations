@@ -1,0 +1,13 @@
+[project]
+name = "comp-foundations-site"
+version = "0.1.0"
+description = "Python environment used to render the Computational Foundations website (the tutorials' Python code)."
+requires-python = ">=3.10"
+dependencies = [
+    "jupyter",
+    "matplotlib>=3.9",
+    "numpy",
+    "pandas",
+    "scikit-learn",
+    "scipy",
+]

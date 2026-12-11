@@ -219,6 +219,12 @@ ul.task-list li input[type="checkbox"] {
  <span class="menu-text">3. R fundamentals</span></a>
   </div>
 </li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./tutorials/04-python-fundamentals.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">4. Python fundamentals</span></a>
+  </div>
+</li>
       </ul>
   </li>
         <li class="sidebar-item sidebar-item-section">
@@ -254,7 +260,7 @@ ul.task-list li input[type="checkbox"] {
   <li><a href="#contributing-and-maintaining" id="toc-contributing-and-maintaining" class="nav-link active" data-scroll-target="#contributing-and-maintaining">Contributing and maintaining</a>
   <ul class="collapse">
   <li><a href="#previewing-the-site-locally" id="toc-previewing-the-site-locally" class="nav-link" data-scroll-target="#previewing-the-site-locally">Previewing the site locally</a></li>
-  <li><a href="#publishing-the-website" id="toc-publishing-the-website" class="nav-link" data-scroll-target="#publishing-the-website">Publishing the website</a></li>
+  <li><a href="#rendering-and-publishing-the-website" id="toc-rendering-and-publishing-the-website" class="nav-link" data-scroll-target="#rendering-and-publishing-the-website">Rendering and publishing the website</a></li>
   <li><a href="#adding-a-tutorial" id="toc-adding-a-tutorial" class="nav-link" data-scroll-target="#adding-a-tutorial">Adding a tutorial</a></li>
   <li><a href="#reporting-problems" id="toc-reporting-problems" class="nav-link" data-scroll-target="#reporting-problems">Reporting problems</a></li>
   <li><a href="#keeping-setup-guides-current" id="toc-keeping-setup-guides-current" class="nav-link" data-scroll-target="#keeping-setup-guides-current">Keeping setup guides current</a></li>
@@ -275,10 +281,15 @@ ul.task-list li input[type="checkbox"] {
 <p>Install Quarto, then from the repository root:</p>
 <pre><code>quarto preview</code></pre>
 </section>
-<section id="publishing-the-website" class="level2">
-<h2 class="anchored" data-anchor-id="publishing-the-website">Publishing the website</h2>
+<section id="rendering-and-publishing-the-website" class="level2">
+<h2 class="anchored" data-anchor-id="rendering-and-publishing-the-website">Rendering and publishing the website</h2>
+<p>The Python code in the tutorials runs when the site is rendered, using the environment recorded in <code>pyproject.toml</code> and <code>uv.lock</code>. The R tutorials need R with the <code>knitr</code> and <code>rmarkdown</code> packages installed. One-time setup, from the repository root:</p>
+<pre><code>uv sync</code></pre>
+<p>Then render with:</p>
+<pre><code>uv run quarto render</code></pre>
+<p>(Use <code>uv run quarto preview</code> while writing.) If you add a Python package that a tutorial needs, use <code>uv add &lt;package&gt;</code> and commit both <code>pyproject.toml</code> and <code>uv.lock</code>.</p>
 <p>The site at <a href="https://computational-foundations.netlify.app/" class="uri">https://computational-foundations.netlify.app/</a> is served from the committed <code>_site/</code> folder, so <strong>render before you commit</strong>:</p>
-<pre><code>quarto render
+<pre><code>uv run quarto render
 git add -A
 git commit -m "Describe the change"
 git push</code></pre>

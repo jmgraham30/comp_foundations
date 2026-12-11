@@ -50,6 +50,8 @@ website:
             href: tutorials/02-git-and-github.qmd
           - text: "3. R fundamentals"
             href: tutorials/03-r-fundamentals.qmd
+          - text: "4. Python fundamentals"
+            href: tutorials/04-python-fundamentals.qmd
       - section: "About"
         contents:
           - text: "Contributing"

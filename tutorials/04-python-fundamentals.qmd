@@ -1,0 +1,665 @@
+---
+title: "4. Python Fundamentals"
+subtitle: "Variables, arrays, data frames, functions, and a first small analysis, compared with R"
+jupyter: python3
+format:
+  html:
+    toc: true
+---
+
+::: {.callout-note}
+## At a glance
+**Time:** about 3 hours (split over two sittings is fine)  
+**You need:** a finished [setup](../README.md#setup), Tutorials [1](01-command-line-and-file-system.qmd) to [3](03-r-fundamentals.qmd), and the [Python guide](../docs/03-python-environments.md)  
+**You will produce:** a `uv` project with a Quarto document containing your own working code for every section below
+:::
+
+## Learning goals
+
+By the end of this tutorial you will be able to:
+
+1. Create a Python project with its own environment, and write and render a Quarto document in it.
+2. Store values in variables and recognize Python's basic data types.
+3. Use lists, dictionaries, and NumPy arrays, and explain what "vectorized" means.
+4. Build and explore a pandas data frame: inspect it, select rows and columns, add columns, and handle missing values.
+5. Write functions and use `if`, `for`, and comprehensions to control what code does.
+6. Compute group summaries and make basic plots.
+7. Read a Python error message (a *traceback*) and use it to find the problem.
+8. Run a first two-group comparison and a simple simulation.
+9. Name the main differences between R and Python that cause beginners the most trouble.
+
+## Why this matters
+
+Python is the dominant language for neuroimaging, electrophysiology, machine learning, and data pipelines, and increasingly for statistics too. This tutorial parallels [Tutorial 3](03-r-fundamentals.qmd) section by section, so you can learn Python by comparing it to R. If you have not done the R tutorial, you can still follow this one; we will point out the differences that matter.
+
+## Work in your own project, not just by reading
+
+As before, **type and run** the examples in your own document. Reading code is not the same as writing it.
+
+### Create the project
+
+In the terminal, create a project folder, a git repository, and a Python environment (see the [Python guide](../docs/03-python-environments.md)):
+
+```bash
+cd ~/projects
+mkdir python-fundamentals
+cd python-fundamentals
+git init
+uv init --bare
+uv add jupyter numpy pandas matplotlib scikit-learn scipy
+```
+
+Create a `.gitignore` that contains the line `.venv/` (see [Tutorial 2](02-git-and-github.qmd)) *before* your first commit. Open the folder in Positron with *File → Open Folder…*; Positron should find the `.venv` interpreter automatically (if not, choose it in the interpreter picker).
+
+Create a file `python-fundamentals.qmd` with this header:
+
+````
+---
+title: "Python fundamentals practice"
+jupyter: python3
+format: html
+---
+````
+
+Add a heading for each section below. Type the examples into code chunks of your own, run them (in Positron, `Ctrl/⌘ + Enter` runs the current line or selection), and **change something and predict the result before running**. To render, click *Render* in Positron or run `uv run quarto render python-fundamentals.qmd`.
+
+::: {.callout-tip}
+## A code chunk in your document
+Python code lives in a fenced chunk like this one. Everything in the chunk below is shown with its output, just as it will appear when you render your own document:
+
+```{python}
+2 + 3
+```
+:::
+
+## Python as a calculator, and variables
+
+```{python}
+2 + 3 * 4        # ordinary arithmetic; * and / come before + and -
+(2 + 3) * 4      # parentheses change the order
+10 / 3
+10 // 3          # integer ("floor") division
+10 % 3           # remainder
+2 ** 10          # exponent (note: ** not ^)
+```
+
+A **variable** is a name attached to a value. In Python you assign with `=`:
+
+```{python}
+n_subjects = 24
+mean_age = 21.5
+n_subjects * 2
+```
+
+Naming rules are like R's: letters, numbers, and `_`; no leading digit; case matters. The Python convention is `snake_case`.
+
+Functions like square root live in modules you **import**:
+
+```{python}
+import math
+
+math.sqrt(16)
+math.log(100)       # natural log
+math.log10(100)
+math.pi
+```
+
+A comment starts with `#`. And one thing is very different from R: **indentation is part of the syntax**. You will see it with `if`, `for`, and functions below. Use four spaces, never mix tabs and spaces.
+
+## Data types
+
+Ask for a value's type with `type()`:
+
+```{python}
+type(3.14)         # float
+type(5)            # int
+type("hello")      # str (text)
+type(True)         # bool: note the capital T
+type(None)         # NoneType: "no value"
+```
+
+Python has no single "missing value" like R's `NA`. Instead, `None` means "nothing here", and numeric data use `nan` ("not a number"), a special floating-point value:
+
+```{python}
+import numpy as np
+
+np.nan
+np.nan + 1               # an unknown plus 1 is unknown
+np.isnan(np.nan)
+```
+
+Converting types can fail. In R this produced a *warning* and `NA`; in Python it stops with an *error*:
+
+```{python}
+int("42")
+float("3.5")
+```
+
+```{python}
+#| error: true
+int("forty-two")
+```
+
+::: {.callout-tip}
+## Try it
+What is `type("5")`? What is `"5" + 1`? What is `"5" * 3`? Run each one, then read the next section.
+:::
+
+## Reading errors (do this early)
+
+Python errors are called **tracebacks**. Compare:
+
+```{python}
+#| error: true
+"5" + 1
+```
+
+```{python}
+#| error: true
+mena([1, 2, 3])
+```
+
+**Read a traceback from the bottom.** The last line names the kind of error (`TypeError`, `NameError`) and describes it. Lines above it show where in your code it happened. A good routine for every error:
+
+1. Read the **last line** first, slowly, then the lines above it.
+2. Check for typos, missing colons or parentheses, wrong capitalization, and wrong indentation.
+3. Check that the thing you are using exists and is what you think it is (`type(x)`, `print(x)`).
+4. Look up the function: `help(len)` or, in Positron, hover over it.
+5. Only then search the web or ask an AI assistant, and include the exact message and the code that caused it.
+
+Common error types: `NameError` (a name that does not exist), `TypeError` (the wrong kind of value), `ValueError` (the right kind but a bad value), `IndexError` and `KeyError` (a position or key that is not there), `SyntaxError` (code that is not valid Python).
+
+## Built-in collections: lists, tuples, dictionaries
+
+Before NumPy, Python's own collections.
+
+A **list** is an ordered, changeable collection and can mix types:
+
+```{python}
+reaction_ms = [312, 289, 405, 350, 298]
+len(reaction_ms)
+reaction_ms[0]              # Python counts from 0, unlike R
+reaction_ms[-1]             # negative indices count from the end
+reaction_ms[1:3]            # a slice: positions 1 and 2 (the end is NOT included)
+reaction_ms.append(333)     # change the list in place
+reaction_ms
+```
+
+A **tuple** is like a list that cannot be changed: `(1, 2, 3)`. A **dictionary** (`dict`) maps keys to values, much like a named list in R:
+
+```{python}
+subject = {"id": "S01", "age": 21, "scores": [88, 92]}
+subject["id"]
+subject["scores"]
+subject["site"] = "Scranton"     # add a new key
+subject
+```
+
+Unlike R vectors, **lists do not do arithmetic on all elements**:
+
+```{python}
+[1, 2, 3] * 2           # repeats the list!
+[1, 2, 3] + [4, 5, 6]   # joins the lists!
+```
+
+That is why for numerical work we use NumPy arrays.
+
+## NumPy arrays (Python's vectors)
+
+A **NumPy array** holds values of one type and supports vectorized math, like an R vector. NumPy is the foundation of nearly every scientific Python package.
+
+```{python}
+import numpy as np
+
+reaction = np.array([312, 289, 405, 350, 298])
+reaction.shape
+reaction / 1000                    # vectorized: every element
+reaction - reaction.mean()         # deviations from the mean
+reaction > 300                     # a boolean array
+```
+
+### Summaries
+
+```{python}
+np.mean(reaction)
+np.median(reaction)
+np.std(reaction, ddof=1)           # see the warning below!
+reaction.min(), reaction.max()
+np.percentile(reaction, [25, 50, 75])
+```
+
+:::: {.callout-note}
+## Seeing `np.float64(...)`
+Recent versions of NumPy display single numbers as `np.float64(312.0)`. That is just a label for the type; the value is the number inside.
+::::
+
+::: {.callout-warning}
+## `np.std` is not R's `sd`
+R's `sd()` divides by $n-1$ (the *sample* standard deviation). NumPy's `np.std` divides by $n$ by default. To match R you must write `ddof=1`. Forgetting this is one of the most common silent differences between the two languages. (The pandas method `.std()` uses $n-1$ by default.)
+:::
+
+### Building arrays
+
+```{python}
+np.arange(1, 11)                   # 1 to 10 (the end, 11, is excluded)
+np.linspace(0, 1, 5)               # 5 evenly spaced values from 0 to 1
+np.repeat(["A", "B"], 3)           # A A A B B B (R: rep(each = 3))
+np.tile(["A", "B"], 3)             # A B A B A B (R: rep(times = 3))
+```
+
+### Indexing and masks
+
+```{python}
+reaction[1]                        # second element: index 1
+reaction[[0, 2]]                   # first and third
+reaction[1:]                       # everything from the second on
+reaction[reaction > 300]           # boolean mask: keep where True
+np.where(reaction > 300)[0]        # positions where True (0-based)
+```
+
+### Missing values in arrays
+
+```{python}
+rt = np.array([312, 289, np.nan, 350])
+np.mean(rt)                        # one nan makes the whole mean nan
+np.nanmean(rt)                     # the nan-aware version ignores it
+np.isnan(rt).sum()                 # how many are missing
+```
+
+As in R, if you drop missing values, **say so and report how many**.
+
+## Two-dimensional arrays
+
+```{python}
+m = np.arange(1, 7).reshape(2, 3)
+m
+m.shape
+m[1, 2]            # row index 1, column index 2
+m.T                # transpose
+```
+
+## pandas data frames
+
+A **DataFrame** from the `pandas` library is Python's version of R's data frame: a table whose columns can have different types. It is the central object for data analysis in Python.
+
+We will use a real, de-identified clinical dataset that ships with scikit-learn (so no download is needed): measurements made on cell nuclei from 569 breast tissue samples, labeled malignant or benign.
+
+```{python}
+import pandas as pd
+from sklearn.datasets import load_breast_cancer
+
+bc = load_breast_cancer(as_frame=True)
+df = bc.frame[["mean radius", "mean texture", "mean area", "target"]].copy()
+df.columns = ["mean_radius", "mean_texture", "mean_area", "target"]
+df["diagnosis"] = df["target"].map({0: "malignant", 1: "benign"})
+df = df.drop(columns="target")
+```
+
+Always begin by looking at what you have:
+
+```{python}
+df.shape
+df.head()
+df.dtypes
+df.describe()
+```
+
+### Selecting columns and rows
+
+```{python}
+df["mean_area"].head(3)                      # one column (a Series)
+df[["mean_radius", "mean_area"]].head(3)     # several columns
+df.iloc[0:3]                                 # rows by position (first 3)
+df.loc[df["diagnosis"] == "malignant", ["mean_radius", "mean_area"]].head(3)
+df.query("diagnosis == 'benign' and mean_area < 400").head(3)
+```
+
+`.iloc` selects by **position**; `.loc` selects by **label or condition**. (In R, `df[rows, cols]` plays both roles.)
+
+### Adding columns
+
+```{python}
+df["area_cm2"] = df["mean_area"] / 100
+df["large"] = np.where(df["mean_area"] > 700, "large", "small")
+df.head()
+pd.crosstab(df["large"], df["diagnosis"])        # counts, like R's table()
+```
+
+### Missing values in a data frame
+
+Our dataset happens to have none, so here is a small table with some missing values:
+
+```{python}
+visits = pd.DataFrame({
+    "subject": ["S01", "S02", "S03", "S04"],
+    "age": [21, np.nan, 23, 22],
+    "score": [88, 92, np.nan, np.nan],
+})
+visits
+visits.isna().sum()           # missing count per column
+visits["age"].mean()          # pandas skips missing values by default!
+visits.dropna()               # keep only complete rows
+len(visits), len(visits.dropna())
+```
+
+::: {.callout-warning}
+## Different defaults than R, and than NumPy
+In pandas, `.mean()` **ignores** missing values by default; in R and in NumPy they poison the result. Neither is wrong, but you must *know* which behavior you are getting. `dropna()` removes rows with *any* missing value; look at how many rows that costs, decide deliberately, and report it.
+:::
+
+### Grouped summaries
+
+```{python}
+df.groupby("diagnosis")["mean_area"].mean()
+df.groupby("diagnosis")["mean_area"].agg(["count", "mean", "std"])
+df.groupby("diagnosis")[["mean_radius", "mean_texture", "mean_area"]].mean()
+```
+
+## Functions
+
+You have been calling functions all along. Arguments can be given by position or name, and may have defaults:
+
+```{python}
+round(3.14159, 2)
+round(ndigits=2, number=3.14159)      # by name: order does not matter
+```
+
+To read a function's documentation, type `help(round)` in your console (not in the document), or hover over the name in Positron.
+
+### Writing your own
+
+Python functions use `def`, a colon, and an **indented** body, and return with `return`:
+
+```{python}
+def zscore(x):
+    """Standardize a numeric array to mean 0 and sd 1 (ignoring missing values)."""
+    x = np.asarray(x, dtype=float)
+    return (x - np.nanmean(x)) / np.nanstd(x, ddof=1)
+
+zscore([1, 2, 3, 4, 5])
+zscore([1, 2, np.nan, 4, 5])
+```
+
+The text in triple quotes is a **docstring**: documentation attached to the function.
+
+### Conditions and loops
+
+```{python}
+x = 7
+if x > 5:
+    print("x is large")
+else:
+    print("x is small")
+```
+
+```{python}
+for d in ["malignant", "benign"]:
+    m = df.loc[df["diagnosis"] == d, "mean_area"].mean()
+    print("diagnosis", d, "mean area", round(m, 1))
+```
+
+A **list comprehension** builds a list in one line:
+
+```{python}
+squares = [i ** 2 for i in range(1, 6)]
+squares
+[i for i in range(1, 11) if i % 2 == 0]       # with a condition
+```
+
+## Plots
+
+`matplotlib` is Python's fundamental plotting library.
+
+```{python}
+import matplotlib.pyplot as plt
+
+plt.hist(df["mean_area"], bins=30)
+plt.xlabel("Mean nucleus area")
+plt.ylabel("Number of samples")
+plt.title("Distribution of mean area")
+plt.show()
+```
+
+```{python}
+groups = [g["mean_area"].values for _, g in df.groupby("diagnosis")]
+labels = [name for name, _ in df.groupby("diagnosis")]
+plt.boxplot(groups, tick_labels=labels)
+plt.xlabel("Diagnosis")
+plt.ylabel("Mean nucleus area")
+plt.show()
+```
+
+```{python}
+plt.scatter(df["mean_radius"], df["mean_area"], s=10)
+plt.xlabel("Mean radius")
+plt.ylabel("Mean area")
+plt.show()
+```
+
+(Later we use `seaborn` and `plotnine` for polished statistical graphics. Always label axes and say what the points are.)
+
+## Random numbers and a first simulation
+
+Python's modern approach is a random number **generator object** created with a seed:
+
+```{python}
+rng = np.random.default_rng(2027)
+x = rng.normal(loc=50, scale=10, size=100)    # 100 draws from a normal distribution
+x.mean(), x.std(ddof=1)
+plt.hist(x, bins=15)
+plt.show()
+```
+
+The sample mean and sd are close to, but not exactly, the true values 50 and 10: that is **sampling variability**. We can study it by repeating the experiment 1000 times:
+
+```{python}
+rng = np.random.default_rng(1)
+samples = rng.normal(loc=50, scale=10, size=(1000, 10))   # 1000 samples of size 10
+sample_means = samples.mean(axis=1)                       # one mean per row
+sample_means.mean(), sample_means.std(ddof=1)             # compare with 10 / sqrt(10)
+10 / math.sqrt(10)
+```
+
+The spread of the sample means matches the theory (the standard error, $\sigma/\sqrt{n}$), exactly as in the R tutorial. Notice there is no loop: we generated a 1000-by-10 array and averaged across each row (`axis=1`).
+
+## A first analysis
+
+Does mean nucleus area differ between malignant and benign samples?
+
+```{python}
+from scipy import stats
+
+malignant = df.loc[df["diagnosis"] == "malignant", "mean_area"]
+benign = df.loc[df["diagnosis"] == "benign", "mean_area"]
+result = stats.ttest_ind(malignant, benign, equal_var=False)   # Welch's t-test
+result
+```
+
+```{python}
+fit = stats.linregress(df["mean_radius"], df["mean_area"])
+fit.slope, fit.intercept, fit.rvalue ** 2
+```
+
+::: {.callout-important}
+## Run code you do not yet fully understand, but do not conclude yet
+These lines run Welch's two-sample *t*-test and a simple linear regression. Later modules explain their assumptions and how to check them. For now practice the *workflow*: look at the data, compute, read the output, and describe what you see in your own words, **without overreaching**. Ask: what are the units? How were the samples collected? Are these independent observations? (Also remember that a very small *p*-value in a large sample says little about whether a difference is *useful*, or how a diagnostic would perform.)
+:::
+
+## Reading and writing data files
+
+```{python}
+import tempfile, os
+
+path = os.path.join(tempfile.mkdtemp(), "bc.csv")
+df.to_csv(path, index=False)
+df2 = pd.read_csv(path)
+df2.shape
+df2.dtypes
+```
+
+As in R, a CSV file stores no type information, so check the types after reading. In your own project you will use a *relative* path to a file in `data/raw`, built with `pathlib`:
+
+```python
+from pathlib import Path
+
+trial = pd.read_csv(Path("data") / "raw" / "trial.csv")
+```
+
+Remember: never edit raw data files; write cleaned versions to `data/processed`. A great real-world skill is **handing data between languages**: write a CSV from R with `write.csv()`, and read it in Python with `pd.read_csv()`, or the reverse.
+
+## Habits for reproducible work
+
+- **Run your document from a clean state.** Restart the kernel and run all chunks (or just render).
+- **Set a seed** with `np.random.default_rng(seed)` whenever you use random numbers.
+- **Record your environment.** `uv add` updates `pyproject.toml` and `uv.lock`; commit both. See versions with:
+
+```{python}
+import sys, pandas
+print(sys.version.split()[0])
+print("numpy", np.__version__)
+print("pandas", pandas.__version__)
+```
+
+- **Commit to git** when you finish a section, with a message that says what you did.
+
+## R and Python: the differences that bite
+
+| | R | Python |
+|---|---|---|
+| Assignment | `x <- 5` | `x = 5` |
+| First element | `x[1]` (counts from 1) | `x[0]` (counts from 0) |
+| Slice `a:b` | includes both ends | `x[a:b]` stops *before* `b` |
+| Standard deviation | `sd(x)` uses $n-1$ | `np.std(x)` uses $n$; use `ddof=1` |
+| Missing values | `NA`, `na.rm = TRUE` | `np.nan`, `np.nanmean`; pandas skips them by default |
+| Logical values | `TRUE`, `FALSE` | `True`, `False` |
+| "Nothing" | `NULL` | `None` |
+| Exponent | `2^3` | `2 ** 3` |
+| Blocks of code | braces `{ }` | **indentation** and a colon |
+| Vectorized math | built in | NumPy arrays (lists do not) |
+| Data frame | `data.frame` / tibble | pandas `DataFrame` |
+| Row/column select | `df[rows, cols]` | `df.loc[...]` and `df.iloc[...]` |
+| Groups | `aggregate`, `tapply` | `df.groupby(...)` |
+| Methods | `f(x)` mostly | `x.method()` and `f(x)` both |
+| Package install | `install.packages()`, `renv` | `uv add` |
+
+## Common mistakes
+
+- Using `=` where you meant `==` in a condition (`if x = 3` is a `SyntaxError`).
+- Off-by-one errors from counting from 0 and from slices that exclude the end.
+- Forgetting the colon after `if`, `for`, or `def`, or inconsistent indentation.
+- Using `np.std` without `ddof=1` and comparing with R.
+- Expecting a list to behave like a vector (`[1, 2] * 2` repeats it).
+- Modifying a copy of a data frame when you meant the original (and the reverse). Use `.copy()` deliberately.
+- Installing packages with plain `pip install` instead of `uv add`, so the environment is not recorded.
+- Copying code you do not understand, including from an AI assistant.
+
+## Exercises
+
+Put your solutions in your own `python-fundamentals.qmd`. Try each before opening the solution.
+
+::: {.callout-important}
+## Exercise 1: reaction times
+Create the array `rt = np.array([312, 289, 405, 350, np.nan, 298])`. Compute the mean ignoring the missing value, count the missing values, and count how many reaction times exceed 300 ms.
+:::
+
+::: {.callout-tip collapse="true"}
+## Solution to Exercise 1
+```{python}
+rt = np.array([312, 289, 405, 350, np.nan, 298])
+np.nanmean(rt)
+np.isnan(rt).sum()
+(rt > 300).sum()      # nan > 300 is False, so the missing value is silently not counted
+```
+Notice that no `na.rm`-style argument was needed for the last one, but that is because comparison with `nan` quietly returns `False`. Be aware of silent behavior.
+:::
+
+::: {.callout-important}
+## Exercise 2: your own function
+Write a function `se()` that computes the standard error of the mean, $s/\sqrt{n}$ (with $s$ using $n-1$), of numeric data after removing missing values. Use it on `mean_area` for each diagnosis group.
+:::
+
+::: {.callout-tip collapse="true"}
+## Solution to Exercise 2
+```{python}
+def se(x):
+    x = np.asarray(x, dtype=float)
+    x = x[~np.isnan(x)]
+    return x.std(ddof=1) / np.sqrt(len(x))
+
+df.groupby("diagnosis")["mean_area"].apply(se)
+```
+:::
+
+::: {.callout-important}
+## Exercise 3: group comparison
+For `mean_texture`, compute the count, mean, and standard deviation in each diagnosis group, then make a boxplot by group with labeled axes. How would you describe the difference in words?
+:::
+
+::: {.callout-tip collapse="true"}
+## Solution to Exercise 3
+```{python}
+df.groupby("diagnosis")["mean_texture"].agg(["count", "mean", "std"])
+
+groups = [g["mean_texture"].values for _, g in df.groupby("diagnosis")]
+labels = [name for name, _ in df.groupby("diagnosis")]
+plt.boxplot(groups, tick_labels=labels)
+plt.xlabel("Diagnosis")
+plt.ylabel("Mean nucleus texture")
+plt.show()
+```
+Describe the difference using the printed means and the overlap of the boxes. For example: the groups differ on average, but the distributions overlap substantially.
+:::
+
+::: {.callout-important}
+## Exercise 4: simulation
+Repeat the sample-mean simulation with sample size 40 instead of 10 (true mean 50, sd 10). How does the spread of the sample means change? Compare with $10/\sqrt{40}$.
+:::
+
+::: {.callout-tip collapse="true"}
+## Solution to Exercise 4
+```{python}
+rng = np.random.default_rng(1)
+means40 = rng.normal(50, 10, size=(1000, 40)).mean(axis=1)
+means40.std(ddof=1), 10 / math.sqrt(40)
+```
+A larger sample gives a smaller standard error, so the sample means cluster more tightly around 50.
+:::
+
+## Check your understanding
+
+1. What is the difference between `x = 5` and `x == 5`?
+2. Why does `[1, 2, 3] * 2` not do what `c(1, 2, 3) * 2` does in R, and what would you use instead?
+3. What does `x[1:3]` return in Python, and how is it different from R?
+4. Why does `np.std(x)` give a different answer than R's `sd(x)`?
+5. What is the difference between `df.loc[...]` and `df.iloc[...]`?
+6. Why is it risky that pandas `.mean()` skips missing values automatically?
+
+::: {.callout-tip collapse="true"}
+## Answers
+1. `x = 5` assigns the value; `x == 5` compares and returns `True` or `False`.
+2. A Python list repeats when multiplied; arithmetic on every element needs a NumPy array: `np.array([1, 2, 3]) * 2`.
+3. It returns the elements at positions 1, 2 (the second and third elements), because counting starts at 0 and the end is excluded. R's `x[1:3]` returns the first through third elements.
+4. `np.std` divides by $n$ by default; R's `sd` divides by $n-1$. Use `ddof=1`.
+5. `.iloc` selects by integer position; `.loc` selects by label or by a boolean condition.
+6. Because the missing values are dropped silently. You might not notice how many there were, which can bias an analysis; always count and report them.
+:::
+
+## Using AI with this topic
+
+Good uses: asking an assistant to explain a traceback, to translate a snippet from R to Python and point out where behavior differs (a great use, given the table above), or to suggest a pandas method you do not know. Try this: take your solution to Exercise 3 in R from Tutorial 3 and your Python version, and ask an assistant to list differences in behavior; then verify its claims by running small examples. Be careful about invented functions, outdated pandas or NumPy syntax, and the silent R/Python differences listed above. See [Using AI responsibly](../docs/05-using-ai-responsibly.md).
+
+## Learning log
+
+Add an entry to your learning log:
+
+- Which Python ideas (arrays, indexing from 0, DataFrames, indentation) were easy because of R, and which were harder because of it?
+- Which error cost you the most time, and what did it turn out to mean?
+- Is your `python-fundamentals` project committed and pushed to GitHub?
+- If you used AI, what did you ask, and how did you check the answer?
+
+## Further reading
+
+- The official [Python Tutorial](https://docs.python.org/3/tutorial/) (use it as a reference).
+- *Python for Data Analysis*, 3rd edition, by Wes McKinney, free online at <https://wesmckinney.com/book/>: the standard book on pandas and NumPy.
+- The [NumPy quickstart](https://numpy.org/doc/stable/user/quickstart.html) and the [pandas getting-started guide](https://pandas.pydata.org/docs/getting_started/index.html).
+- The [Stats Field Guide](https://stats-field-guide.netlify.app/) for the statistical ideas behind the tests we ran (its code is in R).
