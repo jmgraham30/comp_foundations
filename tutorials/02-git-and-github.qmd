@@ -18,7 +18,7 @@ format:
 By the end of this tutorial you will be able to:
 
 1. Explain what a repository, a commit, a branch, and a remote are.
-2. Turn a project folder into a git repository and record its history with meaningful commits.
+2. Turn a project folder into a git repository and record its history with meaningful commits and well-written commit messages.
 3. See what has changed, and undo changes safely.
 4. Tell git which files never to track, and say why that matters for research data and passwords.
 5. Put a repository on GitHub, and clone, push, and pull.
@@ -115,15 +115,39 @@ If you run `git commit` without `-m`, git opens a text editor (often `vim`) and 
 
 ### Write good commit messages
 
-A commit message is a note to your future self and your collaborators.
+A commit message is a note to your future self and your collaborators. Months from now, `git log` is how you will answer "when did this change, and why?", and a log full of `update` and `fix` cannot answer it.
 
 | Weak | Better |
 |---|---|
 | `update` | `Add histogram of reaction times` |
 | `fix` | `Handle missing ages in cleaning script` |
 | `stuff` | `Remove outlier subject S07 (see notes)` |
+| `final version!!` | `Draft Results section with Table 1` |
 
-Good habits: one logical change per commit; start with a verb; say what and, when it isn't obvious, *why*; keep the first line under about 60 characters.
+**Best practices**
+
+1. **Use a short subject line.** Aim for 50 characters, and no more than about 70, so it displays fully in `git log --oneline` and on GitHub.
+2. **Start with a verb in the imperative mood**, as if giving a command: "Add", "Fix", "Remove", "Rename", "Update", "Refactor". A useful test: the subject should complete the sentence "If applied, this commit will ... ". So write `Add age filter`, not `Added age filter` or `Adding age filter`.
+3. **Capitalize the first word and do not end with a period.**
+4. **Say what changed and, when it is not obvious, why.** The diff already shows *what* changed line by line; the message should give the reason: `Exclude ages over 100 (data-entry errors)`.
+5. **One logical change per commit.** If you need the word "and" to describe a commit, it is probably two commits. Small, focused commits are easier to review, to understand, and to undo.
+6. **Never commit broken work to `main` with a vague message.** If code does not run yet, work on a branch, or say so: `WIP: start cleaning script` (and tidy up before you merge).
+7. **Do not put secrets or participant information in a message.** Messages are permanent and visible to everyone with access to the repository.
+
+**Longer messages.** When a change needs explanation, write a subject line, then a *blank line*, then a body in plain sentences that explains the motivation, what you tried, and anything a reader should know. Running `git commit` *without* `-m` opens an editor for this; or give `-m` twice (each `-m` becomes a paragraph):
+
+```bash
+git commit -m "Exclude ages over 100 from the analysis" -m "Three subjects have ages of 150 or more, which are data-entry errors (see notes/2027-02-03.md). They are set to missing in code; the raw file is unchanged."
+```
+
+**Referencing issues.** In a team project, a message may mention an issue number such as `Fix #12`; GitHub links the commit to the issue (and `Fixes #12` closes it when merged into `main`).
+
+**Optional: Conventional Commits.** Some teams add a prefix that names the kind of change, such as `feat:`, `fix:`, `docs:`, `refactor:`, or `test:` (for example `docs: explain how to render the report`). You do not need to use it, but you will see it in many projects. What matters most is that your whole team (even if it is a team of two) is consistent.
+
+::: {.callout-tip}
+## Try it
+Run `git log --oneline` in this repository's clone of the course (`comp_foundations`) or in any open-source project you use. Find one message you find clear and one that is not. What would you change in the unclear one?
+:::
 
 ## The core cycle: edit, status, add, commit
 
@@ -427,7 +451,7 @@ Positron has a **Source Control** panel (the branch icon in the left bar). It sh
 
 - **One project, one repository**, rooted at the project folder (see the [file system guide](../docs/02-filesystem-and-projects.md)).
 - **`git init` and `.gitignore` first**, before you add data or packages.
-- **Commit small and often**, with messages that say why.
+- **Commit small and often**, with messages that say why (an imperative subject line under about 50 characters; see [Write good commit messages](#write-good-commit-messages)).
 - **Pull before you start; push before you stop.** A push at the end of every session is your backup.
 - **Review `git diff` and `git status` before committing.**
 - **Never commit** sensitive data, passwords, or large raw data. If you do by accident, tell your mentor immediately rather than trying to hide it.
@@ -435,6 +459,7 @@ Positron has a **Source Control** panel (the branch icon in the left bar). It sh
 
 ## Common mistakes
 
+- Vague messages such as `update` or `fix`, or one huge commit that mixes unrelated changes.
 - Running git commands in the wrong folder (check with `pwd`; `git status` says "not a git repository" outside one).
 - Committing with `git add .` without checking what `.` includes (run `git status` first).
 - Forgetting to push, then finding the work is missing on another computer.
@@ -575,6 +600,30 @@ git pull
 :::
 :::
 
+::: {.callout-important}
+## Exercise 5: rewrite the messages
+Here are five commit messages from a student's log. Rewrite each one following the best practices above, inventing sensible details where needed:
+
+1. `fixed stuff`
+2. `Updated the analysis and also changed the plots and fixed the typo in the README.`
+3. `changes`
+4. `Adding new data cleaning`
+5. `final final v2`
+
+Then explain, in two sentences, what is wrong with message 2 besides its style.
+:::
+
+::: {.callout-tip collapse="true"}
+## Solution to Exercise 5
+Many answers are acceptable; compare yours with these.
+
+1. `Handle missing ages in cleaning script` (say *what* was fixed)
+2. This is three changes in one commit. Split it into `Update regression model to include site`, `Change plot colors to a colorblind-safe palette`, and `Fix typo in README`. Besides the style, the problem is that the commit mixes unrelated changes, so it cannot be reviewed or undone one piece at a time.
+3. `Add summary table of baseline characteristics`
+4. `Add data cleaning script` (imperative mood, not "Adding")
+5. `Draft final report with all figures` (describe the content; version names belong in tags or branches, not messages)
+:::
+
 ## Check your understanding
 
 1. What is the difference between `git add` and `git commit`?
@@ -583,6 +632,7 @@ git pull
 4. If you accidentally commit a file containing a password and push it, is deleting the file in the next commit enough? Why or why not?
 5. When would you use a branch?
 6. What do the lines `<<<<<<<`, `=======`, and `>>>>>>>` mean in a conflicted file?
+7. Rewrite `Fixed the bug in the age filter.` as a good commit subject line, and say why the new version is better.
 
 ::: {.callout-tip collapse="true"}
 ## Answers
@@ -592,6 +642,7 @@ git pull
 4. No. The password remains in the earlier commit's history, and anyone with access can read it. Treat it as exposed: change the password, and ask your mentor how to clean the history.
 5. For any experiment or change that takes more than one commit, or whenever someone else needs to review the work before it goes into `main`.
 6. They are markers git inserts to show the two competing versions: your current branch's version above `=======` and the incoming branch's version below it. You remove the markers and keep the text you want.
+7. For example `Fix age filter to include 18-year-olds`. It is in the imperative mood, has no final period, and says what the change does, so it reads as "If applied, this commit will fix..." and stays short in `git log --oneline`.
 :::
 
 ## Using AI with this topic
