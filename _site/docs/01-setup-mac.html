@@ -2,7 +2,7 @@
 <html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en"><head>
 
 <meta charset="utf-8">
-<meta name="generator" content="quarto-1.11.9">
+<meta name="generator" content="quarto-1.11.10">
 
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 
@@ -78,7 +78,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <script src="../site_libs/quarto-html/tippy.umd.min.js"></script>
 <script src="../site_libs/quarto-html/anchor.min.js"></script>
 <link href="../site_libs/quarto-html/tippy.css" rel="stylesheet">
-<link href="../site_libs/quarto-html/quarto-syntax-highlighting-63b5708e65d6cd79cd7618c58d0c21e7.css" rel="stylesheet" id="quarto-text-highlighting-styles">
+<link href="../site_libs/quarto-html/quarto-syntax-highlighting-c93025ad43199b37c97217bfed81a3d5.css" rel="stylesheet" id="quarto-text-highlighting-styles">
 <script src="../site_libs/bootstrap/bootstrap.min.js"></script>
 <link href="../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
 <link href="../site_libs/bootstrap/bootstrap-2d6878a0cbbbb92baba035c51c0899be.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
@@ -408,8 +408,8 @@ $ git config --global init.defaultBranch main</code></pre>
 <section id="folder-for-your-work" class="level2">
 <h2 class="anchored" data-anchor-id="folder-for-your-work">4. Folder for your work</h2>
 <p>Before installing more, create the place your projects will live. Read <a href="../docs/02-filesystem-and-projects.html">the file system guide</a> first if you haven’t; the short version:</p>
-<pre><code>$ mkdir -p ~/Documents/projects</code></pre>
-<p><strong>Do not</strong> keep projects inside iCloud Drive, Dropbox, or OneDrive folders. Syncing software conflicts with git and with package environments and can corrupt both. (On many Macs, <code>Desktop</code> and <code>Documents</code> are synced to iCloud by default. Check <em>System Settings → Apple ID → iCloud → iCloud Drive</em> and, if “Desktop &amp; Documents Folders” is on, create <code>~/projects</code> instead and use that everywhere you see <code>~/Documents/projects</code>.)</p>
+<pre><code>$ mkdir -p ~/projects</code></pre>
+<p><strong>Do not</strong> keep projects inside iCloud Drive, Dropbox, or OneDrive folders. Syncing software conflicts with git and with package environments and can corrupt both. On many Macs, <code>Desktop</code> and <code>Documents</code> are synced to iCloud, which is why we put <code>projects</code> directly in your home folder (<code>~</code>) instead. The tutorials all assume your work is in <code>~/projects</code>.</p>
 </section>
 <section id="r-with-rig" class="level2">
 <h2 class="anchored" data-anchor-id="r-with-rig">5. R, with rig</h2>
@@ -476,7 +476,7 @@ $ quarto check</code></pre>
 <section id="verify-your-setup" class="level2">
 <h2 class="anchored" data-anchor-id="verify-your-setup">10. Verify your setup</h2>
 <p>The file <a href="examples/check_setup.qmd"><code>check_setup.qmd</code></a> tests every tool you just installed and tells you what to fix. Create a throwaway test project:</p>
-<pre><code>$ cd ~/Documents/projects
+<pre><code>$ cd ~/projects
 $ mkdir setup-check &amp;&amp; cd setup-check
 $ uv init --bare
 $ uv add jupyter numpy pandas matplotlib</code></pre>

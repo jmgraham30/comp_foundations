@@ -363,7 +363,8 @@ cd bp-report
 git init
 uv init --bare
 uv add jupyter numpy pandas matplotlib seaborn scipy tabulate
-mkdir -p data/raw
+mkdir data
+mkdir data/raw
 cp ~/projects/comp_foundations/tutorials/data/raw/*.csv data/raw/
 cp ~/projects/comp_foundations/tutorials/examples/report/bp-report-python.qmd .
 cp ~/projects/comp_foundations/tutorials/examples/report/references.bib .
@@ -378,7 +379,8 @@ cd ~/projects
 mkdir bp-report
 cd bp-report
 git init
-mkdir -p data/raw
+mkdir data
+mkdir data/raw
 cp ~/projects/comp_foundations/tutorials/data/raw/*.csv data/raw/
 cp ~/projects/comp_foundations/tutorials/examples/report/bp-report-r.qmd .
 cp ~/projects/comp_foundations/tutorials/examples/report/references.bib .

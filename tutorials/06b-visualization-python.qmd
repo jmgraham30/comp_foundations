@@ -51,7 +51,10 @@ cd visualization-python
 git init
 uv init --bare
 uv add jupyter numpy pandas matplotlib seaborn
-mkdir -p data/raw output/figures
+mkdir data
+mkdir data/raw
+mkdir output
+mkdir output/figures
 cp ~/projects/comp_foundations/tutorials/data/raw/*.csv data/raw/
 ```
 

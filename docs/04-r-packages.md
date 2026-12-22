@@ -51,7 +51,7 @@ Commit `renv.lock` and `.Rprofile` to git. Don't commit `renv/library/` (the `.g
 
 - Run `renv::status()` if something seems out of sync.
 - Update deliberately: `renv::update("ggplot2")`, test, then `renv::snapshot()`.
-- Add `usethis::use_blank_slate()` once so R never saves or restores a hidden workspace.
+- Run `usethis::use_blank_slate()` once so R never saves or restores a hidden workspace. Do this *before* `renv::init()` (or outside any renv project): inside a new renv project, `usethis` is not available until you install it there.
 - Use `here::here("data", "raw", "file.csv")` to build file paths from the project root.
 
 ## 3. Finding and judging packages

@@ -81,10 +81,10 @@ $ gh auth status
 Before installing more, create the place your projects will live. Read [the file system guide](02-filesystem-and-projects.md) first if you haven't; the short version:
 
 ```
-$ mkdir -p ~/Documents/projects
+$ mkdir -p ~/projects
 ```
 
-**Do not** keep projects inside iCloud Drive, Dropbox, or OneDrive folders. Syncing software conflicts with git and with package environments and can corrupt both. (On many Macs, `Desktop` and `Documents` are synced to iCloud by default. Check *System Settings → Apple ID → iCloud → iCloud Drive* and, if "Desktop & Documents Folders" is on, create `~/projects` instead and use that everywhere you see `~/Documents/projects`.)
+**Do not** keep projects inside iCloud Drive, Dropbox, or OneDrive folders. Syncing software conflicts with git and with package environments and can corrupt both. On many Macs, `Desktop` and `Documents` are synced to iCloud, which is why we put `projects` directly in your home folder (`~`) instead. The tutorials all assume your work is in `~/projects`.
 
 ## 5. R, with rig
 
@@ -187,7 +187,7 @@ Open Positron from the Applications folder. On first launch it should find your 
 The file [`check_setup.qmd`](examples/check_setup.qmd) tests every tool you just installed and tells you what to fix. Create a throwaway test project:
 
 ```
-$ cd ~/Documents/projects
+$ cd ~/projects
 $ mkdir setup-check && cd setup-check
 $ uv init --bare
 $ uv add jupyter numpy pandas matplotlib

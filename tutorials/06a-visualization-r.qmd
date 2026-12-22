@@ -66,7 +66,10 @@ cd ~/projects
 mkdir visualization-r
 cd visualization-r
 git init
-mkdir -p data/raw output/figures
+mkdir data
+mkdir data/raw
+mkdir output
+mkdir output/figures
 cp ~/projects/comp_foundations/tutorials/data/raw/*.csv data/raw/
 ```
 

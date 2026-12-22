@@ -267,12 +267,38 @@ cat README.md
 Uncommitted edits cannot be recovered after a restore. Check `git diff` first. Stay away from `git reset --hard` and force-pushing (`git push --force`) until you understand them fully; they can erase history.
 :::
 
-`git revert` is the safe way to undo something already committed: it adds a *new* commit that cancels the old one, leaving the history intact.
+`git revert` is the safe way to undo something already committed: it adds a *new* commit that cancels the old one, leaving the history intact. To try it, first commit a mistake:
+
+::: {.panel-tabset}
+
+### Mac
 
 ```bash
-git revert HEAD --no-edit     # cancel the most recent commit
-git log --oneline
+echo "This line should not be here." >> README.md
+git add README.md
+git commit -m "Add a line by mistake"
 ```
+
+### Windows
+
+```powershell
+Add-Content README.md "This line should not be here."
+git add README.md
+git commit -m "Add a line by mistake"
+```
+
+:::
+
+Then check which commit is the most recent, and cancel it:
+
+```bash
+git log --oneline             # the top line should be "Add a line by mistake"
+git revert HEAD --no-edit     # cancel the most recent commit
+git log --oneline             # both the mistake and its reversal are recorded
+cat README.md                 # the line is gone
+```
+
+Always look at the log before you revert. `HEAD` is whatever you committed last, which may not be the commit you have in mind.
 
 (`HEAD` means "the current commit". You can instead give the short identifier from `git log --oneline`.)
 

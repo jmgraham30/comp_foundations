@@ -119,7 +119,7 @@ comp_foundations/
 ├── docs/                 # setup and orientation guides (Markdown)
 ├── tutorials/            # Quarto tutorials (.qmd)
 ├── _quarto.yml           # Quarto website configuration
-└── .github/workflows/    # publishes the website to GitHub Pages
+└── _site/                # the rendered website (Netlify publishes this folder)
 ```
 
 The same materials can be rendered as a website with `quarto preview` (see [Contributing](CONTRIBUTING.md)).

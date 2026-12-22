@@ -42,7 +42,9 @@ cd wrangling-python
 git init
 uv init --bare
 uv add jupyter numpy pandas matplotlib
-mkdir -p data/raw data/processed
+mkdir data
+mkdir data/raw
+mkdir data/processed
 ```
 
 Add `.venv/` to a `.gitignore` file. Next, copy the two data files for this tutorial into `data/raw`. They live in this course's repository under `tutorials/data/raw/` (clone the repository if you have not; see Tutorial 2). If your clone is in `~/projects/comp_foundations`:

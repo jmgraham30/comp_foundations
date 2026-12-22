@@ -2,7 +2,7 @@
 <html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en"><head>
 
 <meta charset="utf-8">
-<meta name="generator" content="quarto-1.11.9">
+<meta name="generator" content="quarto-1.11.10">
 
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 
@@ -78,7 +78,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <script src="../site_libs/quarto-html/tippy.umd.min.js"></script>
 <script src="../site_libs/quarto-html/anchor.min.js"></script>
 <link href="../site_libs/quarto-html/tippy.css" rel="stylesheet">
-<link href="../site_libs/quarto-html/quarto-syntax-highlighting-63b5708e65d6cd79cd7618c58d0c21e7.css" rel="stylesheet" id="quarto-text-highlighting-styles">
+<link href="../site_libs/quarto-html/quarto-syntax-highlighting-c93025ad43199b37c97217bfed81a3d5.css" rel="stylesheet" id="quarto-text-highlighting-styles">
 <script src="../site_libs/bootstrap/bootstrap.min.js"></script>
 <link href="../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
 <link href="../site_libs/bootstrap/bootstrap-2d6878a0cbbbb92baba035c51c0899be.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
@@ -421,7 +421,9 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a><span class="fu">git</span> init</span>
 <span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a><span class="ex">uv</span> init <span class="at">--bare</span></span>
 <span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a><span class="ex">uv</span> add jupyter numpy pandas matplotlib</span>
-<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a><span class="fu">mkdir</span> <span class="at">-p</span> data/raw data/processed</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a><span class="fu">mkdir</span> data</span>
+<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a><span class="fu">mkdir</span> data/raw</span>
+<span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a><span class="fu">mkdir</span> data/processed</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <p>Add <code>.venv/</code> to a <code>.gitignore</code> file. Next, copy the two data files for this tutorial into <code>data/raw</code>. They live in this course’s repository under <code>tutorials/data/raw/</code> (clone the repository if you have not; see Tutorial 2). If your clone is in <code>~/projects/comp_foundations</code>:</p>
 <div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb2"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="fu">cp</span> ~/projects/comp_foundations/tutorials/data/raw/<span class="pp">*</span>.csv data/raw/</span>
 <span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a><span class="fu">ls</span> data/raw</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
@@ -445,7 +447,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </section>
 <section id="step-1-read-and-look-before-touching-anything" class="level2">
 <h2 class="anchored" data-anchor-id="step-1-read-and-look-before-touching-anything">Step 1: Read and look, before touching anything</h2>
-<div id="91f49b9a" class="cell" data-execution_count="2">
+<div id="15677e8a" class="cell" data-execution_count="2">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb4"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> numpy <span class="im">as</span> np</span>
 <span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> pandas <span class="im">as</span> pd</span>
 <span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a></span>
@@ -457,7 +459,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <pre><code>((60, 6), (60, 4))</code></pre>
 </div>
 </div>
-<div id="b07ac585" class="cell" data-execution_count="3">
+<div id="9fe1a19c" class="cell" data-execution_count="3">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb6"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a>subjects_raw.head()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-display" data-execution_count="3">
 <div>
@@ -527,26 +529,26 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </div>
 </div>
 </div>
-<div id="df2453fd" class="cell" data-execution_count="4">
+<div id="b7593d7d" class="cell" data-execution_count="4">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb7"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a>subjects_raw.info()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
-<pre><code>&lt;class 'pandas.core.frame.DataFrame'&gt;
+<pre><code>&lt;class 'pandas.DataFrame'&gt;
 RangeIndex: 60 entries, 0 to 59
 Data columns (total 6 columns):
  #   Column           Non-Null Count  Dtype  
 ---  ------           --------------  -----  
- 0   Subject ID       60 non-null     object 
- 1   Sex              60 non-null     object 
+ 0   Subject ID       60 non-null     str    
+ 1   Sex              60 non-null     str    
  2   Age              57 non-null     float64
- 3   Treatment Group  60 non-null     object 
- 4   Site             60 non-null     object 
- 5   Enrolled         58 non-null     object 
-dtypes: float64(1), object(5)
-memory usage: 2.9+ KB</code></pre>
+ 3   Treatment Group  60 non-null     str    
+ 4   Site             60 non-null     str    
+ 5   Enrolled         58 non-null     str    
+dtypes: float64(1), str(5)
+memory usage: 2.9 KB</code></pre>
 </div>
 </div>
 <p>Look at what values the categorical columns really contain:</p>
-<div id="c23b53fb" class="cell" data-execution_count="5">
+<div id="b359e238" class="cell" data-execution_count="5">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb9"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a>subjects_raw[<span class="st">"Sex"</span>].value_counts()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-display" data-execution_count="5">
 <pre><code>Sex
@@ -559,7 +561,7 @@ M          4
 Name: count, dtype: int64</code></pre>
 </div>
 </div>
-<div id="2920262b" class="cell" data-execution_count="6">
+<div id="85531804" class="cell" data-execution_count="6">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb11"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a>subjects_raw[<span class="st">"Treatment Group"</span>].value_counts()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-display" data-execution_count="6">
 <pre><code>Treatment Group
@@ -572,7 +574,7 @@ DRUG        6
 Name: count, dtype: int64</code></pre>
 </div>
 </div>
-<div id="bdd64408" class="cell" data-execution_count="7">
+<div id="01cba3c3" class="cell" data-execution_count="7">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb13"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb13-1"><a href="#cb13-1" aria-hidden="true" tabindex="-1"></a>subjects_raw.describe()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-display" data-execution_count="7">
 <div>
@@ -624,7 +626,7 @@ Name: count, dtype: int64</code></pre>
 </div>
 </div>
 </div>
-<div id="e00a9a95" class="cell" data-execution_count="8">
+<div id="b4ba6900" class="cell" data-execution_count="8">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb14"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb14-1"><a href="#cb14-1" aria-hidden="true" tabindex="-1"></a>subjects_raw.isna().<span class="bu">sum</span>()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-display" data-execution_count="8">
 <pre><code>Subject ID         0
@@ -636,7 +638,7 @@ Enrolled           2
 dtype: int64</code></pre>
 </div>
 </div>
-<div id="2c5a4251" class="cell" data-execution_count="9">
+<div id="ec9b6d5c" class="cell" data-execution_count="9">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb16"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb16-1"><a href="#cb16-1" aria-hidden="true" tabindex="-1"></a>bp_raw.head()</span>
 <span id="cb16-2"><a href="#cb16-2" aria-hidden="true" tabindex="-1"></a>bp_raw.describe()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-display" data-execution_count="9">
@@ -814,7 +816,7 @@ dtype: int64</code></pre>
 <section id="step-2-clean-the-column-names" class="level2">
 <h2 class="anchored" data-anchor-id="step-2-clean-the-column-names">Step 2: Clean the column names</h2>
 <p>Consistent names (lowercase, no spaces) make code easier to write. We will write a small function, since we need it twice:</p>
-<div id="2c6973d3" class="cell" data-execution_count="10">
+<div id="b7593770" class="cell" data-execution_count="10">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb17"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb17-1"><a href="#cb17-1" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> clean_names(df):</span>
 <span id="cb17-2"><a href="#cb17-2" aria-hidden="true" tabindex="-1"></a>    <span class="co">"""Lowercase column names, and replace spaces and symbols with underscores."""</span></span>
 <span id="cb17-3"><a href="#cb17-3" aria-hidden="true" tabindex="-1"></a>    out <span class="op">=</span> df.copy()</span>
@@ -834,7 +836,7 @@ dtype: int64</code></pre>
 <section id="step-3-fix-inconsistent-categories" class="level2">
 <h2 class="anchored" data-anchor-id="step-3-fix-inconsistent-categories">Step 3: Fix inconsistent categories</h2>
 <p>String methods live under <code>.str</code>. Lowercasing and trimming whitespace fixes many problems; a dictionary maps what is left:</p>
-<div id="a136877e" class="cell" data-execution_count="11">
+<div id="60f06469" class="cell" data-execution_count="11">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb19"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb19-1"><a href="#cb19-1" aria-hidden="true" tabindex="-1"></a>subjects[<span class="st">"sex"</span>] <span class="op">=</span> (subjects[<span class="st">"sex"</span>].<span class="bu">str</span>.strip().<span class="bu">str</span>.lower().<span class="bu">str</span>[<span class="dv">0</span>]</span>
 <span id="cb19-2"><a href="#cb19-2" aria-hidden="true" tabindex="-1"></a>                   .<span class="bu">map</span>({<span class="st">"f"</span>: <span class="st">"female"</span>, <span class="st">"m"</span>: <span class="st">"male"</span>}))</span>
 <span id="cb19-3"><a href="#cb19-3" aria-hidden="true" tabindex="-1"></a>subjects[<span class="st">"treatment_group"</span>] <span class="op">=</span> subjects[<span class="st">"treatment_group"</span>].<span class="bu">str</span>.strip().<span class="bu">str</span>.lower()</span>
@@ -847,7 +849,7 @@ male      27
 Name: count, dtype: int64</code></pre>
 </div>
 </div>
-<div id="39dfc0b5" class="cell" data-execution_count="12">
+<div id="48d8b01f" class="cell" data-execution_count="12">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb21"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb21-1"><a href="#cb21-1" aria-hidden="true" tabindex="-1"></a>subjects[<span class="st">"treatment_group"</span>].value_counts()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-display" data-execution_count="12">
 <pre><code>treatment_group
@@ -857,7 +859,7 @@ Name: count, dtype: int64</code></pre>
 </div>
 </div>
 <p><strong>Check after every fix.</strong> If the mapping had missed a spelling, the value would have become <code>NaN</code>, and <code>value_counts()</code> (which hides <code>NaN</code> by default) might not have shown it. Use <code>dropna=False</code> when you want to see them:</p>
-<div id="dd9a67ff" class="cell" data-execution_count="13">
+<div id="be3cb38e" class="cell" data-execution_count="13">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb23"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb23-1"><a href="#cb23-1" aria-hidden="true" tabindex="-1"></a>subjects[<span class="st">"sex"</span>].value_counts(dropna<span class="op">=</span><span class="va">False</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-display" data-execution_count="13">
 <pre><code>sex
@@ -869,7 +871,7 @@ Name: count, dtype: int64</code></pre>
 </section>
 <section id="step-4-impossible-values-missing-codes-and-dates" class="level2">
 <h2 class="anchored" data-anchor-id="step-4-impossible-values-missing-codes-and-dates">Step 4: Impossible values, missing codes, and dates</h2>
-<div id="b4219493" class="cell" data-execution_count="14">
+<div id="0b2ae0bf" class="cell" data-execution_count="14">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb25"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb25-1"><a href="#cb25-1" aria-hidden="true" tabindex="-1"></a><span class="co"># ages outside a plausible range (18-100) become missing</span></span>
 <span id="cb25-2"><a href="#cb25-2" aria-hidden="true" tabindex="-1"></a>subjects[<span class="st">"age"</span>] <span class="op">=</span> subjects[<span class="st">"age"</span>].where(subjects[<span class="st">"age"</span>].between(<span class="dv">18</span>, <span class="dv">100</span>))</span>
 <span id="cb25-3"><a href="#cb25-3" aria-hidden="true" tabindex="-1"></a></span>
@@ -898,7 +900,7 @@ Name: count, dtype: int64</code></pre>
 <tr class="even">
 <th data-quarto-table-cell-role="th">mean</th>
 <td>42.571429</td>
-<td>2026-02-15 08:41:22.758620672</td>
+<td>2026-02-15 08:41:22.758620</td>
 </tr>
 <tr class="odd">
 <th data-quarto-table-cell-role="th">min</th>
@@ -950,7 +952,7 @@ Name: count, dtype: int64</code></pre>
 </div>
 </div>
 <p>Dates behave like numbers you can subtract:</p>
-<div id="5b83c50b" class="cell" data-execution_count="15">
+<div id="419677b8" class="cell" data-execution_count="15">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb26"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb26-1"><a href="#cb26-1" aria-hidden="true" tabindex="-1"></a>reference <span class="op">=</span> pd.Timestamp(<span class="st">"2026-04-01"</span>)</span>
 <span id="cb26-2"><a href="#cb26-2" aria-hidden="true" tabindex="-1"></a>subjects[<span class="st">"days_enrolled"</span>] <span class="op">=</span> (reference <span class="op">-</span> subjects[<span class="st">"enrolled"</span>]).dt.days</span>
 <span id="cb26-3"><a href="#cb26-3" aria-hidden="true" tabindex="-1"></a>subjects[[<span class="st">"subject_id"</span>, <span class="st">"enrolled"</span>, <span class="st">"days_enrolled"</span>]].head()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
@@ -1007,7 +1009,7 @@ Name: count, dtype: int64</code></pre>
 </section>
 <section id="step-5-duplicates" class="level2">
 <h2 class="anchored" data-anchor-id="step-5-duplicates">Step 5: Duplicates</h2>
-<div id="f4dcac37" class="cell" data-execution_count="16">
+<div id="3228f3f9" class="cell" data-execution_count="16">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb27"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb27-1"><a href="#cb27-1" aria-hidden="true" tabindex="-1"></a>bp <span class="op">=</span> clean_names(bp_raw)</span>
 <span id="cb27-2"><a href="#cb27-2" aria-hidden="true" tabindex="-1"></a>bp.duplicated().<span class="bu">sum</span>()            <span class="co"># number of exact duplicate rows</span></span>
 <span id="cb27-3"><a href="#cb27-3" aria-hidden="true" tabindex="-1"></a>bp[bp.duplicated(keep<span class="op">=</span><span class="va">False</span>)]    <span class="co"># show the duplicated rows</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
@@ -1049,7 +1051,7 @@ Name: count, dtype: int64</code></pre>
 </div>
 </div>
 </div>
-<div id="761769f9" class="cell" data-execution_count="17">
+<div id="f8c42cac" class="cell" data-execution_count="17">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb29"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb29-1"><a href="#cb29-1" aria-hidden="true" tabindex="-1"></a>bp <span class="op">=</span> bp.drop_duplicates()</span>
 <span id="cb29-2"><a href="#cb29-2" aria-hidden="true" tabindex="-1"></a>bp.shape</span>
 <span id="cb29-3"><a href="#cb29-3" aria-hidden="true" tabindex="-1"></a>bp[<span class="st">"subject_id"</span>].is_unique       <span class="co"># now each participant appears once</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
@@ -1063,7 +1065,7 @@ Name: count, dtype: int64</code></pre>
 </section>
 <section id="step-6-filtering-sorting-and-new-columns" class="level2">
 <h2 class="anchored" data-anchor-id="step-6-filtering-sorting-and-new-columns">Step 6: Filtering, sorting, and new columns</h2>
-<div id="8123393a" class="cell" data-execution_count="18">
+<div id="9d35fd6e" class="cell" data-execution_count="18">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb32"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb32-1"><a href="#cb32-1" aria-hidden="true" tabindex="-1"></a>subjects.query(<span class="st">"treatment_group == 'drug' and age &gt; 50"</span>).sort_values(<span class="st">"age"</span>).head()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-display" data-execution_count="18">
 <div>
@@ -1139,7 +1141,7 @@ Name: count, dtype: int64</code></pre>
 </div>
 </div>
 </div>
-<div id="f4c8ddf0" class="cell" data-execution_count="19">
+<div id="01a88766" class="cell" data-execution_count="19">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb33"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb33-1"><a href="#cb33-1" aria-hidden="true" tabindex="-1"></a>subjects[<span class="st">"age_band"</span>] <span class="op">=</span> pd.cut(subjects[<span class="st">"age"</span>],</span>
 <span id="cb33-2"><a href="#cb33-2" aria-hidden="true" tabindex="-1"></a>                              bins<span class="op">=</span>[<span class="dv">17</span>, <span class="dv">29</span>, <span class="dv">44</span>, <span class="dv">59</span>, <span class="dv">100</span>],</span>
 <span id="cb33-3"><a href="#cb33-3" aria-hidden="true" tabindex="-1"></a>                              labels<span class="op">=</span>[<span class="st">"18-29"</span>, <span class="st">"30-44"</span>, <span class="st">"45-59"</span>, <span class="st">"60+"</span>])</span>
@@ -1154,7 +1156,7 @@ NaN       4
 Name: count, dtype: int64</code></pre>
 </div>
 </div>
-<div id="7a89acf0" class="cell" data-execution_count="20">
+<div id="96c66c6d" class="cell" data-execution_count="20">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb35"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb35-1"><a href="#cb35-1" aria-hidden="true" tabindex="-1"></a>subjects[<span class="st">"older"</span>] <span class="op">=</span> np.where(subjects[<span class="st">"age"</span>] <span class="op">&gt;=</span> <span class="dv">50</span>, <span class="st">"50+"</span>, <span class="st">"under 50"</span>)</span>
 <span id="cb35-2"><a href="#cb35-2" aria-hidden="true" tabindex="-1"></a>pd.crosstab(subjects[<span class="st">"older"</span>], subjects[<span class="st">"treatment_group"</span>])</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-display" data-execution_count="20">
@@ -1196,7 +1198,7 @@ Name: count, dtype: int64</code></pre>
 <section id="step-7-reshape-from-wide-to-long" class="level2">
 <h2 class="anchored" data-anchor-id="step-7-reshape-from-wide-to-long">Step 7: Reshape from wide to long</h2>
 <p><code>melt</code> turns the three week columns into rows:</p>
-<div id="ba1f1fb7" class="cell" data-execution_count="21">
+<div id="f9209fba" class="cell" data-execution_count="21">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb36"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb36-1"><a href="#cb36-1" aria-hidden="true" tabindex="-1"></a>bp_long <span class="op">=</span> bp.melt(id_vars<span class="op">=</span><span class="st">"subject_id"</span>, var_name<span class="op">=</span><span class="st">"visit"</span>, value_name<span class="op">=</span><span class="st">"sbp"</span>)</span>
 <span id="cb36-2"><a href="#cb36-2" aria-hidden="true" tabindex="-1"></a>bp_long.head()</span>
 <span id="cb36-3"><a href="#cb36-3" aria-hidden="true" tabindex="-1"></a>bp_long.shape</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
@@ -1254,7 +1256,7 @@ Name: count, dtype: int64</code></pre>
 </div>
 </div>
 <p>The week number is hidden inside text like <code>sbp_week4</code>. Extract it, and convert the <code>-99</code> code to a real missing value:</p>
-<div id="ebd84a88" class="cell" data-execution_count="22">
+<div id="172dbab4" class="cell" data-execution_count="22">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb38"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb38-1"><a href="#cb38-1" aria-hidden="true" tabindex="-1"></a>bp_long[<span class="st">"week"</span>] <span class="op">=</span> bp_long[<span class="st">"visit"</span>].<span class="bu">str</span>.extract(<span class="vs">r"week</span><span class="kw">(</span><span class="dv">\d</span><span class="op">+</span><span class="kw">)</span><span class="vs">"</span>, expand<span class="op">=</span><span class="va">False</span>).astype(<span class="bu">int</span>)</span>
 <span id="cb38-2"><a href="#cb38-2" aria-hidden="true" tabindex="-1"></a>bp_long[<span class="st">"sbp"</span>] <span class="op">=</span> bp_long[<span class="st">"sbp"</span>].replace(<span class="op">-</span><span class="dv">99</span>, np.nan)</span>
 <span id="cb38-3"><a href="#cb38-3" aria-hidden="true" tabindex="-1"></a>bp_long <span class="op">=</span> bp_long.drop(columns<span class="op">=</span><span class="st">"visit"</span>)</span>
@@ -1315,7 +1317,7 @@ Name: count, dtype: int64</code></pre>
 </div>
 </div>
 </div>
-<div id="8c295df5" class="cell" data-execution_count="23">
+<div id="7e1c6acc" class="cell" data-execution_count="23">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb39"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb39-1"><a href="#cb39-1" aria-hidden="true" tabindex="-1"></a>bp_long[<span class="st">"sbp"</span>].isna().<span class="bu">sum</span>()      <span class="co"># missing measurements</span></span>
 <span id="cb39-2"><a href="#cb39-2" aria-hidden="true" tabindex="-1"></a>bp_long[<span class="st">"sbp"</span>].describe()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-display" data-execution_count="23">
@@ -1334,7 +1336,7 @@ Name: sbp, dtype: float64</code></pre>
 </div>
 </div>
 <p>The opposite direction, long to wide, is <code>pivot</code>:</p>
-<div id="989d334a" class="cell" data-execution_count="24">
+<div id="132490c3" class="cell" data-execution_count="24">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb42"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb42-1"><a href="#cb42-1" aria-hidden="true" tabindex="-1"></a>bp_wide_again <span class="op">=</span> bp_long.pivot(index<span class="op">=</span><span class="st">"subject_id"</span>, columns<span class="op">=</span><span class="st">"week"</span>, values<span class="op">=</span><span class="st">"sbp"</span>)</span>
 <span id="cb42-2"><a href="#cb42-2" aria-hidden="true" tabindex="-1"></a>bp_wide_again.head()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-display" data-execution_count="24">
@@ -1420,7 +1422,7 @@ Name: sbp, dtype: float64</code></pre>
 </tbody>
 </table>
 <p>First, find out how well the two tables match:</p>
-<div id="676a9eea" class="cell" data-execution_count="25">
+<div id="201347f4" class="cell" data-execution_count="25">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb43"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb43-1"><a href="#cb43-1" aria-hidden="true" tabindex="-1"></a>check <span class="op">=</span> subjects.merge(bp_long, on<span class="op">=</span><span class="st">"subject_id"</span>, how<span class="op">=</span><span class="st">"outer"</span>, indicator<span class="op">=</span><span class="va">True</span>)</span>
 <span id="cb43-2"><a href="#cb43-2" aria-hidden="true" tabindex="-1"></a>check.drop_duplicates(<span class="st">"subject_id"</span>)[<span class="st">"_merge"</span>].value_counts()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-display" data-execution_count="25">
@@ -1432,20 +1434,22 @@ Name: count, dtype: int64</code></pre>
 </div>
 </div>
 <p><code>both</code> means the participant is in both tables; <code>left_only</code> is in <code>subjects</code> only; <code>right_only</code> is in <code>bp_long</code> only. Look at the unmatched ones directly (this is called an <em>anti-join</em>):</p>
-<div id="7b9527ec" class="cell" data-execution_count="26">
+<div id="81798c6a" class="cell" data-execution_count="26">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb45"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb45-1"><a href="#cb45-1" aria-hidden="true" tabindex="-1"></a>subjects.loc[<span class="op">~</span>subjects[<span class="st">"subject_id"</span>].isin(bp_long[<span class="st">"subject_id"</span>]), <span class="st">"subject_id"</span>].tolist()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-display" data-execution_count="26">
 <pre><code>['S007', 'S031', 'S052']</code></pre>
 </div>
 </div>
-<div id="7e3e9375" class="cell" data-execution_count="27">
+<div id="1776fc4a" class="cell" data-execution_count="27">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb47"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb47-1"><a href="#cb47-1" aria-hidden="true" tabindex="-1"></a>bp_long.loc[<span class="op">~</span>bp_long[<span class="st">"subject_id"</span>].isin(subjects[<span class="st">"subject_id"</span>]), <span class="st">"subject_id"</span>].unique()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-display" data-execution_count="27">
-<pre><code>array(['S061', 'S062'], dtype=object)</code></pre>
+<pre><code>&lt;StringArray&gt;
+['S061', 'S062']
+Length: 2, dtype: str</code></pre>
 </div>
 </div>
 <p>Now join, and tell pandas what relationship you <em>expect</em>, so that it raises an error if the data disagree:</p>
-<div id="498cef30" class="cell" data-execution_count="28">
+<div id="17946142" class="cell" data-execution_count="28">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb49"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb49-1"><a href="#cb49-1" aria-hidden="true" tabindex="-1"></a>analysis <span class="op">=</span> subjects.merge(bp_long, on<span class="op">=</span><span class="st">"subject_id"</span>, how<span class="op">=</span><span class="st">"inner"</span>, validate<span class="op">=</span><span class="st">"1:m"</span>)</span>
 <span id="cb49-2"><a href="#cb49-2" aria-hidden="true" tabindex="-1"></a>analysis.shape</span>
 <span id="cb49-3"><a href="#cb49-3" aria-hidden="true" tabindex="-1"></a>analysis[<span class="st">"subject_id"</span>].nunique()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
@@ -1473,7 +1477,7 @@ Name: count, dtype: int64</code></pre>
 </section>
 <section id="step-9-grouped-summaries" class="level2">
 <h2 class="anchored" data-anchor-id="step-9-grouped-summaries">Step 9: Grouped summaries</h2>
-<div id="24f6f648" class="cell" data-execution_count="29">
+<div id="d09b5cf3" class="cell" data-execution_count="29">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb52"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb52-1"><a href="#cb52-1" aria-hidden="true" tabindex="-1"></a>summary <span class="op">=</span> (analysis</span>
 <span id="cb52-2"><a href="#cb52-2" aria-hidden="true" tabindex="-1"></a>           .groupby([<span class="st">"treatment_group"</span>, <span class="st">"week"</span>])</span>
 <span id="cb52-3"><a href="#cb52-3" aria-hidden="true" tabindex="-1"></a>           .agg(n<span class="op">=</span>(<span class="st">"sbp"</span>, <span class="st">"count"</span>),</span>
@@ -1553,7 +1557,7 @@ Name: count, dtype: int64</code></pre>
 </div>
 </div>
 <p><code>count</code> counts non-missing values. To see missing counts as well, use <code>size()</code> for all rows, or <code>isna().sum()</code>. As a more readable table:</p>
-<div id="500b81ce" class="cell" data-execution_count="30">
+<div id="6ee52a2e" class="cell" data-execution_count="30">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb53"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb53-1"><a href="#cb53-1" aria-hidden="true" tabindex="-1"></a>summary.pivot(index<span class="op">=</span><span class="st">"week"</span>, columns<span class="op">=</span><span class="st">"treatment_group"</span>, values<span class="op">=</span><span class="st">"mean_sbp"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-display" data-execution_count="30">
 <div>
@@ -1598,7 +1602,7 @@ Name: count, dtype: int64</code></pre>
 <section id="step-10-make-it-repeatable-a-pipeline" class="level2">
 <h2 class="anchored" data-anchor-id="step-10-make-it-repeatable-a-pipeline">Step 10: Make it repeatable: a pipeline</h2>
 <p>Everything we did can be written as <strong>functions</strong> that take the raw file and return the clean table. Writing the steps as a <em>method chain</em> (each step feeds the next) makes the logic easy to read from top to bottom:</p>
-<div id="caf9d4a2" class="cell" data-execution_count="31">
+<div id="cd96f4db" class="cell" data-execution_count="31">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb54"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb54-1"><a href="#cb54-1" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> clean_subjects(path):</span>
 <span id="cb54-2"><a href="#cb54-2" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> (pd.read_csv(path)</span>
 <span id="cb54-3"><a href="#cb54-3" aria-hidden="true" tabindex="-1"></a>            .pipe(clean_names)</span>
@@ -1631,7 +1635,7 @@ Name: count, dtype: int64</code></pre>
 <section id="add-checks" class="level3">
 <h3 class="anchored" data-anchor-id="add-checks">Add checks</h3>
 <p>A good pipeline <em>tests its own assumptions</em>, so that a surprise in new data stops the script instead of corrupting your results:</p>
-<div id="14e7ec14" class="cell" data-execution_count="32">
+<div id="c95135ca" class="cell" data-execution_count="32">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb56"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb56-1"><a href="#cb56-1" aria-hidden="true" tabindex="-1"></a><span class="cf">assert</span> subjects2[<span class="st">"subject_id"</span>].is_unique, <span class="st">"duplicate subject IDs"</span></span>
 <span id="cb56-2"><a href="#cb56-2" aria-hidden="true" tabindex="-1"></a><span class="cf">assert</span> <span class="bu">set</span>(subjects2[<span class="st">"sex"</span>].dropna()) <span class="op">&lt;=</span> {<span class="st">"female"</span>, <span class="st">"male"</span>}, <span class="st">"unexpected sex labels"</span></span>
 <span id="cb56-3"><a href="#cb56-3" aria-hidden="true" tabindex="-1"></a><span class="cf">assert</span> <span class="bu">set</span>(subjects2[<span class="st">"treatment_group"</span>]) <span class="op">==</span> {<span class="st">"drug"</span>, <span class="st">"placebo"</span>}, <span class="st">"unexpected group labels"</span></span>
@@ -1646,7 +1650,7 @@ Name: count, dtype: int64</code></pre>
 <section id="save-the-cleaned-data" class="level3">
 <h3 class="anchored" data-anchor-id="save-the-cleaned-data">Save the cleaned data</h3>
 <p>Cleaned data go to <code>data/processed</code>, never over the raw files. (Here we use a temporary folder so the tutorial leaves no files behind; in your project, write to <code>data/processed</code>.)</p>
-<div id="70b10287" class="cell" data-execution_count="33">
+<div id="6e7f0534" class="cell" data-execution_count="33">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb58"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb58-1"><a href="#cb58-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> tempfile</span>
 <span id="cb58-2"><a href="#cb58-2" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> pathlib <span class="im">import</span> Path</span>
 <span id="cb58-3"><a href="#cb58-3" aria-hidden="true" tabindex="-1"></a></span>
@@ -1701,7 +1705,7 @@ Name: count, dtype: int64</code></pre>
 </div>
 <div id="callout-7" class="callout-7-contents callout-collapse collapse">
 <div class="callout-body-container callout-body">
-<div id="b3163c94" class="cell" data-execution_count="34">
+<div id="8f0b2d2a" class="cell" data-execution_count="34">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb61"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb61-1"><a href="#cb61-1" aria-hidden="true" tabindex="-1"></a>pd.crosstab(subjects[<span class="st">"site"</span>], subjects[<span class="st">"treatment_group"</span>])</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-display" data-execution_count="34">
 <div>
@@ -1770,7 +1774,7 @@ Name: count, dtype: int64</code></pre>
 </div>
 <div id="callout-9" class="callout-9-contents callout-collapse collapse">
 <div class="callout-body-container callout-body">
-<div id="db85c1ea" class="cell" data-execution_count="35">
+<div id="463019c9" class="cell" data-execution_count="35">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb62"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb62-1"><a href="#cb62-1" aria-hidden="true" tabindex="-1"></a>wide <span class="op">=</span> bp_long.pivot(index<span class="op">=</span><span class="st">"subject_id"</span>, columns<span class="op">=</span><span class="st">"week"</span>, values<span class="op">=</span><span class="st">"sbp"</span>)</span>
 <span id="cb62-2"><a href="#cb62-2" aria-hidden="true" tabindex="-1"></a>change <span class="op">=</span> (wide[<span class="dv">8</span>] <span class="op">-</span> wide[<span class="dv">0</span>]).rename(<span class="st">"change_8wk"</span>).reset_index()</span>
 <span id="cb62-3"><a href="#cb62-3" aria-hidden="true" tabindex="-1"></a>chg <span class="op">=</span> change.merge(subjects[[<span class="st">"subject_id"</span>, <span class="st">"treatment_group"</span>]], on<span class="op">=</span><span class="st">"subject_id"</span>)</span>
@@ -1842,7 +1846,7 @@ Name: count, dtype: int64</code></pre>
 </div>
 <div id="callout-11" class="callout-11-contents callout-collapse collapse">
 <div class="callout-body-container callout-body">
-<div id="2985d5a9" class="cell" data-execution_count="36">
+<div id="394b3e07" class="cell" data-execution_count="36">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb63"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb63-1"><a href="#cb63-1" aria-hidden="true" tabindex="-1"></a>no_bp <span class="op">=</span> subjects.loc[<span class="op">~</span>subjects[<span class="st">"subject_id"</span>].isin(bp_long[<span class="st">"subject_id"</span>]), <span class="st">"subject_id"</span>].tolist()</span>
 <span id="cb63-2"><a href="#cb63-2" aria-hidden="true" tabindex="-1"></a>no_bp</span>
 <span id="cb63-3"><a href="#cb63-3" aria-hidden="true" tabindex="-1"></a>bp_long[<span class="st">"sbp"</span>].isna().<span class="bu">sum</span>()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
@@ -1881,7 +1885,7 @@ Name: count, dtype: int64</code></pre>
 </div>
 <div id="callout-13" class="callout-13-contents callout-collapse collapse">
 <div class="callout-body-container callout-body">
-<div id="98b59cbb" class="cell" data-execution_count="37">
+<div id="455df718" class="cell" data-execution_count="37">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb66"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb66-1"><a href="#cb66-1" aria-hidden="true" tabindex="-1"></a><span class="cf">assert</span> <span class="bu">set</span>(bp2[<span class="st">"week"</span>]) <span class="op">&lt;=</span> {<span class="dv">0</span>, <span class="dv">4</span>, <span class="dv">8</span>}, <span class="st">"unexpected week"</span></span>
 <span id="cb66-2"><a href="#cb66-2" aria-hidden="true" tabindex="-1"></a><span class="cf">assert</span> bp2.groupby(<span class="st">"subject_id"</span>).size().<span class="bu">max</span>() <span class="op">&lt;=</span> <span class="dv">3</span>, <span class="st">"more than 3 rows for someone"</span></span>
 <span id="cb66-3"><a href="#cb66-3" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">"OK"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>

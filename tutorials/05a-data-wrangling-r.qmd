@@ -39,7 +39,9 @@ cd ~/projects
 mkdir wrangling-r
 cd wrangling-r
 git init
-mkdir -p data/raw data/processed
+mkdir data
+mkdir data/raw
+mkdir data/processed
 ```
 
 Open the folder in Positron, and in the R console run:

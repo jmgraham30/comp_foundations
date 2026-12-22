@@ -45,12 +45,15 @@ cd r-fundamentals
 git init
 ```
 
-Open the folder in Positron with *File → Open Folder…*. In the R console, set up the project's package library and a clean-session habit (explained in the [R guide](../docs/04-r-packages.md)):
+Open the folder in Positron with *File → Open Folder…*. In the R console, run these lines one at a time, in this order. They set a clean-session habit and create the project's package library (both explained in the [R guide](../docs/04-r-packages.md)):
 
 ```r
-renv::init()
-usethis::use_blank_slate()
+usethis::use_blank_slate()                  # never save or restore a hidden workspace
+renv::init()                                # give this project its own package library
+install.packages(c("knitr", "rmarkdown"))   # needed to render Quarto documents that use R
 ```
+
+The new project library starts out nearly empty. Packages you installed during setup are *not* visible inside it, which is why we install `knitr` and `rmarkdown` again here, and why `use_blank_slate()` comes before `renv::init()`.
 
 Now create a new file called `r-fundamentals.qmd` and give it this header:
 
@@ -60,6 +63,12 @@ title: "R fundamentals practice"
 format: html
 ---
 ````
+
+Save the file, then record the project's package versions in `renv.lock`:
+
+```r
+renv::snapshot()
+```
 
 Add a section heading for each section below (`## Variables`, `## Vectors`, and so on). In each section, type the examples into code chunks of your own, run them (in Positron, `Ctrl/⌘ + Enter` runs the current line), and then **change something and predict what will happen before running**.
 

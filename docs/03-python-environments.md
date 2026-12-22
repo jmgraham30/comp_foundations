@@ -56,7 +56,8 @@ To choose a specific Python version for the project: `uv python pin 3.12` and th
 Most of your work will be analyses, not libraries. Use a bare project:
 
 ```
-mkdir eeg-study && cd eeg-study
+mkdir eeg-study
+cd eeg-study
 git init
 uv init --bare
 uv add jupyter
